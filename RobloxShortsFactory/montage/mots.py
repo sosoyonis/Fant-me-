@@ -32,4 +32,4 @@ def caler(texte, reco, fin):
 if __name__ == "__main__":
     M = caler(open(sys.argv[1], encoding="utf-8").read(), json.load(open(sys.argv[2])), float(sys.argv[4]))
     json.dump(M, open(sys.argv[3], "w", encoding="utf-8"), ensure_ascii=False)
-    print(len(M), "mots ;", [m for m in M if n(m[0]) in ("rang", "naël", "poing", "toute", "salle", "quelquun", "frappe", "entendue")])
+    print(len(M), "mots ;", [m for m in M if n(m[0]) in ("rang", "nael", "poing", "toute", "salle", "quelquun", "frappe", "entendue")])

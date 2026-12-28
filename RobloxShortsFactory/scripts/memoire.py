@@ -46,7 +46,7 @@ def verifier(m, ep, b):
         if i in myst and n < myst[i]["revelation"]: E.append("%s révélé trop tôt (prévu épisode %d)" % (i, myst[i]["revelation"]))
     sc = ep["scenario"]
     d = sum(s["duree"] for s in sc)
-    if not 30 <= d <= 90: E.append("durée %d s hors de 30-90 s" % d)
+    if not 30 <= d <= 120: E.append("durée %d s hors de 30-120 s" % d)
     if sc[0]["role"] != "hook" or sc[-1]["role"] != "cliffhanger": E.append("il faut commencer par un hook et finir par un cliffhanger")
     for s in sc:
         r = len(s["narration"].split()) / s["duree"]

@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 QUALITE = {
-    "brouillon": dict(taille=[216, 384], fps=8, samples=6, rebonds=1, flou=False, seuil=.2, eevee_si_gpu=True),
+    "brouillon": dict(taille=[540, 960], fps=12, samples=3, rebonds=1, flou=False, seuil=.3, eevee_si_gpu=True),
     "eco": dict(taille=[270, 480], fps=12, samples=10, rebonds=2, flou=False, seuil=.1, eevee_si_gpu=True),
     "standard": dict(taille=[1080, 1920], fps=24, samples=4, rebonds=2, flou=True, seuil=.2, eevee_si_gpu=True),
     "cinema": dict(taille=[1080, 1920], fps=30, samples=96, rebonds=5, flou=True, seuil=.02)}
@@ -159,7 +159,7 @@ def produire(path, a):
         sys.path.insert(0, os.path.join(ROOT, "montage"))
         from sous_titres import ass
         mots = json.load(open(os.path.join(ROOT, st["audio"]["mots"]), encoding="utf-8"))
-        open(base + ".ass", "w", encoding="utf-8").write(ass(mots, st["audio"].get("importants", []), duree))
+        open(base + ".ass", "w", encoding="utf-8").write(ass(mots, st["audio"].get("importants", []), duree, special=st["audio"].get("replique")))
         e = lambda x: os.path.relpath(x, ROOT).replace(os.sep, "/")                    # chemins relatifs : évite les ':' de Windows dans les filtres
         st_f = ",ass=%s:fontsdir=assets/fonts" % e(base + ".ass")
         son = ["-i", base + ".wav"]

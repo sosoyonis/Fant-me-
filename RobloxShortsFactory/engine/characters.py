@@ -5,7 +5,8 @@ from base import *
 EXPR = {  # ouverture des yeux, taille iris, sourcils (hauteur, inclinaison), bouche ouverte (l, h), courbe (-1 triste .. 1 sourire)
     "neutre": (1, 1, 0, 0, 0, 0, .15), "peur": (1.3, .6, .05, -.35, .10, .07, 0), "surpris": (1.35, .75, .07, -.1, .09, .12, 0),
     "determine": (.72, 1, -.03, .38, 0, 0, -.35), "cri": (.8, .9, -.03, .45, .17, .13, 0), "sourire": (.85, 1, .02, 0, 0, 0, 1),
-    "triste": (.75, 1, 0, -.35, 0, 0, -1), "ferme": (.08, 1, -.01, 0, 0, 0, 0), "rire": (.1, 1, .05, 0, .16, .12, 0)}
+    "triste": (.75, 1, 0, -.35, 0, 0, -1), "blase": (.42, .9, .01, 0, 0, 0, -.12), "malin": (.7, 1, .03, .22, 0, 0, 1.15), "parle": (.95, 1, .03, .05, .13, .1, 0), "crie": (.85, .95, .02, .3, .17, .15, 0),
+    "ferme": (.08, 1, -.01, 0, 0, 0, 0), "rire": (.1, 1, .05, 0, .16, .12, 0)}
 PEAUX = ("#F0C9A4", "#C98A62", "#8A5636", "#5A3622", "#E0AE84")
 CHEVEUX = ("#1E1714", "#5A3420", "#8C5A2C", "#B9472A", "#D8C08A", "#3A3A46")
 HAUTS = ("#8C3B4A", "#3E6B5C", "#C08A3A", "#4A5C8C", "#7A4B8C", "#9A9488", "#B0563A")
@@ -185,6 +186,10 @@ class Perso:
         ball("sclere", (0, 0, 0), (.2, .02, .24), mat("sclere", "#F4EFE4", .25, emit=.35), self.oeil)
         ball("iris", (0, -.008, 0), (.12, .02, .15), mat("iris_or", "#FFB62E", .2, emit=2.2), self.oeil)
         ball("pupille", (0, -.014, 0), (.055, .018, .09), mat("pupille", "#050508", .2), self.oeil)
+        self.doigts = empty("doigts", (.0, -.33, .44), t)
+        peau_ = mat("peau_lys", "#C98A62", .42)
+        boxes("doigts", [((-.055, -.06, z), (.115, .055, .042), (0, 0, .12)) for z in (.085, .03, -.025, -.08)], peau_, self.doigts, .014, 3)
+        boxes("doigts2", [((-.107, -.035, z), (.045, .07, .042)) for z in (.085, .03, -.025, -.08)], peau_, self.doigts, .014, 3)
         boxes("ferrures", [((0, -.365, z), (.5, .03, .055)) for z in (.24, .64)] + [((x * .285, -.33, .44), (.07, .1, .74)) for x in (1, -1)] + [((0, -.33, .81), (.64, .1, .08)), ((0, -.33, .09), (.64, .1, .08))], plaque, t, .012)
         for s, x in (("g", 1), ("d", -1)):
             boxes("bras", [((x * .04, 0, -.15), (.4, .42, .5))], roc, J["bras_" + s], .05)
@@ -239,6 +244,7 @@ class Perso:
         self.pm = sc.get("marque", [[0, 3]])                                  # intensité de la marque : [[t, force], ...]
         self.pf = sc.get("fissure", [[0, 0]])                                 # ouverture de la porte du Portier 0..1
         self.oeil_on = sc.get("oeil", False)
+        self.pd = sc.get("doigts")                                            # doigts qui sortent de la porte : [[t, 0..1], ...]
 
     @staticmethod
     def _piste(piste, t, f, fondu):
@@ -258,7 +264,7 @@ class Perso:
         for s in "gd":
             sg = 1 if s == "g" else -1
             J["bras_" + s].rotation_euler = (-g("bras_" + s), -sg * (.07 + g("ecart_" + s)), 0)
-            J["coude_" + s].rotation_euler = (-g("coude_" + s), 0, sg * g("rentre_" + s))
+            J["coude_" + s].rotation_euler = (-g("coude_" + s), 0, -sg * g("rentre_" + s))
             J["jambe_" + s].rotation_euler = (-g("jambe_" + s), -sg * (.03 + g("ouvre")), 0)
             J["genou_" + s].rotation_euler = (g("genou_" + s), 0, 0)
         J["torse"].rotation_euler = (g("penche"), g("roulis"), g("vrille"))
@@ -300,6 +306,10 @@ class Perso:
                 e.location = (x0 + s * .07 * k, -.335 - .05 * k * (i % 2 + .4), .44)
                 e.rotation_euler = (.12 * k * (i % 2), s * (.3 if abs(x0) < .1 else .1) * k, 0)
                 key(e, f, "location", "rotation_euler")
+            g_ = self._piste(self.pd, t, lambda a: {"a": a[1]}, .16)["a"] if self.pd else 0
+            self.doigts.scale = (max(.001, g_),) * 3
+            self.doigts.location = (-.02, -.3 - .1 * g_, .37)
+            key(self.doigts, f, "scale", "location")
             self.oeil.scale = (1, 1, 1 if (t % 1.9) > .12 else .1) if self.oeil_on else (.001,) * 3
             key(self.oeil, f, "scale")
             e = next(n for n in self.fente.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Emission Strength"]
@@ -308,6 +318,11 @@ class Perso:
 
     def _visage(self, t, f):
         q = self._piste(self.ex, t, lambda e: dict(enumerate(EXPR[e[1]])), .12)
+        nom = [e for e in self.ex if e[0] <= t + 1e-6 or e is self.ex[0]][-1][1]
+        if nom in ("parle", "crie"):                                         # la bouche articule
+            m = abs(math.sin(t * 15.5)) * (.65 + .35 * math.sin(t * 6.3 + 1))
+            q = dict(q)
+            q[4], q[5] = q[4] * (.7 + .3 * m), q[5] * (.25 + .95 * m)
         cl = (t + .1) % 2.8                                                  # clignement
         o = q[0] * (abs(cl - .08) / .08 if cl < .16 else 1)
         for e in self.yeux:

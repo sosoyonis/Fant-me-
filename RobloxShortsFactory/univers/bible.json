@@ -1,7 +1,7 @@
 {
  "univers": "Le Registre",
- "pitch": "Des Seuils s'ouvrent dans les villes. Chaque adolescent reçoit une Marque, et le Registre lui attribue un rang. Naël, 16 ans, reçoit un rang qui n'existe pas : Zéro.",
- "originalite": "Aucun nom, pouvoir, personnage ou scène repris d'une oeuvre existante. Pas d'armée d'ombres, pas de nécromancien : le pouvoir de Naël se paie en encaissant les coups.",
+ "pitch": "Des Seuils s'ouvrent dans les villes. À 16 ans, on touche la pierre du Registre et elle donne un rang. Nael reçoit un rang qui n'existe pas : Zéro. Il raconte lui-même son histoire.",
+ "originalite": "Aucun nom, pouvoir, personnage ou scène repris d'une oeuvre existante. Pas d'armée d'ombres, pas de nécromancien : le pouvoir de Nael se paie en encaissant les coups.",
  "rangs": [
   "Zéro",
   "Argile",
@@ -31,8 +31,8 @@
  "regles": [
   "Les Seuils existent depuis 10 ans. La Marque et le rang arrivent le jour des 16 ans ; un rang élevé donne une forte puissance dès le niveau 1.",
   "Puissance = force + corps + vitesse + volonté.",
-  "Un niveau gagné = 3 points à répartir. Un chasseur normal plafonne au maximum de son rang ; Naël n'a pas de plafond, mais son rang affiché reste Zéro.",
-  "ÉCHO (Naël) : un coup encaissé et survécu est mémorisé, puis rendu une seule fois. Il doit donc prendre un vrai risque avant chaque coup puissant.",
+  "Un niveau gagné = 3 points à répartir. Un chasseur normal plafonne au maximum de son rang ; Nael n'a pas de plafond, mais son rang affiché reste Zéro.",
+  "ÉCHO (Nael) : un coup encaissé et survécu est mémorisé, puis rendu une seule fois. Il doit donc prendre un vrai risque avant chaque coup puissant.",
   "Nombre d'échos stockés = 1 au départ, +1 tous les 5 niveaux. Garder un écho trop longtemps lui fait du mal.",
   "Une compétence ne peut pas servir avant l'épisode où elle est débloquée.",
   "Une quête refusée ou ratée a toujours un prix visible."
@@ -71,7 +71,7 @@
  "antagonistes": {
   "Le Portier": "colosse à la porte dans la poitrine ; il ne tue pas, il enferme",
   "Maître Corvin": "chef de La Balance, charmant, sait ce qu'est le rang Zéro",
-  "Ilan": "meilleur ami de Naël, rang Or, trahison prévue épisode 6"
+  "Ilan": "meilleur ami de Nael, rang Or, trahison prévue épisode 6"
  },
  "mysteres": [
   {
@@ -98,13 +98,28 @@
   },
   {
    "id": "M3",
-   "question": "Qui est derrière la porte du Portier ?",
-   "reponse_secrete": "La soeur de Naël, Lys, disparue il y a 6 ans.",
+   "question": "Lys a été enterrée il y a six ans : qui est derrière la porte, et qui est dans la tombe ?",
+   "reponse_secrete": "Lys est vivante, enfermée par le Portier. La tombe est vide : Maître Corvin a fait effacer sa page du Registre.",
    "indices": [
     1,
     4
    ],
    "revelation": 8
   }
- ]
+ ],
+ "narration": {
+  "voix": "Hugo – Punchy French Creator (ElevenLabs, eleven_v4), id 3Tp5mYhT9wrfnry9pzvV",
+  "regle": "Tout est raconté par Nael à la première personne, avec humour et autodérision. L'épisode 1 commence par « Dans ce monde... » et contient « Moi, c'est Nael. »",
+  "replique": "Le huss, hussard, hussard iconique ! (une fois par épisode, juste avant de rendre le coup, après un silence)"
+ },
+ "fiche_nael": {
+  "age": 16,
+  "visuel": "modèle unique assets/characters/nael.json, ne jamais changer : tête cubique, cheveux bleu nuit en piques avec mèche blanche, yeux ambre, manteau bleu, sangle brune, écharpe jaune, croix dorée sur la main droite",
+  "caractere": "drôle, se moque de lui-même, têtu, loyal ; cache sa peine derrière l'humour",
+  "histoire": "élevé par sa grande soeur Lys, enterrée il y a 6 ans ; son écharpe est tout ce qui lui reste d'elle"
+ },
+ "personnages_secondaires": {
+  "Lys": "grande soeur de Nael, assets/characters/lys.json, officiellement morte il y a 6 ans, enfermée dans le Portier",
+  "Ilan": "meilleur ami, blond, lumineux, un peu vantard"
+ }
 }

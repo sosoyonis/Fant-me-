@@ -147,7 +147,67 @@ def vaincu(t):
     return dict(bascule=-.35, jambe_g=1.02, jambe_d=.92, genou_g=.05, genou_d=.15, ouvre=.42, bras_g=-.1, bras_d=.1, ecart_g=.45, ecart_d=.4, coude_g=.3, coude_d=.3, tete=.55 + b, penche=b)
 
 
-POSES = dict(vaincu=vaincu, rire=rire, acclamer=acclamer, toucher=toucher, voir_main=voir_main, serrer=serrer, porter=porter, au_sol=au_sol, relever=relever, coup=coup, encaisser=encaisser, projete=projete,
+def esquive(t):
+    """plongeon bas sur le côté, bras écartés (le déplacement vient du trajet)"""
+    k = _s(t / .16) * (1 - .75 * _s((t - .65) / .35))
+    return dict(roulis=.75 * k, penche=.35 * k, tete_roulis=-.4 * k, tete=-.2 * k, bras_g=.6 * k, bras_d=.3 * k, ecart_g=1.1 * k, ecart_d=.9 * k, coude_g=.4, coude_d=.6,
+                jambe_g=1.0 * k, genou_g=1.4 * k, jambe_d=-.5 * k, genou_d=.5 * k, ouvre=.35 * k, saut=.35 * sin(min(1, t / .45) * pi))
+
+
+def frapper(t):
+    """gros coup du bras droit de haut en bas : impact à 0,55 s"""
+    a, b = _s(t / .36), _s((t - .4) / .15) ** 2
+    return dict(bras_d=2.8 * a - 1.75 * b, coude_d=.9 * a - .7 * b, bras_g=-.3 * a, coude_g=.8, penche=-.25 * a + .95 * b, vrille=-.45 * a + .8 * b, tete=-.3 * b,
+                jambe_g=.35 + .3 * b, genou_g=.35 + .4 * b, jambe_d=-.3, genou_d=.3, ouvre=.12)
+
+
+def balayer(t):
+    """revers horizontal du bras gauche : passage à 0,5 s"""
+    a, b = _s(t / .32), _s((t - .36) / .26)
+    return dict(vrille=.9 * a - 1.8 * b, bras_g=1.35 * a, ecart_g=1.2 * a - 1.5 * b, coude_g=.5 * a - .4 * b, bras_d=-.3 * a, coude_d=.9, penche=.3 * a + .1 * b, jambe_g=.4, genou_g=.4, jambe_d=-.35, genou_d=.35, ouvre=.15, tete_vrille=-.5 * a + 1. * b)
+
+
+def echarpe(t):
+    """remonte son écharpe à deux mains"""
+    k, r = _s(t / .3), sin(min(1, max(0, t - .4) / .35) * pi)
+    return dict(attendre(t), bras_g=1.25 * k + .18 * r, bras_d=1.2 * k + .18 * r, coude_g=1.85 * k, coude_d=1.85 * k, rentre_g=.55 * k, rentre_d=.55 * k, tete=.2 * k - .32 * r, penche=.05 * k - .08 * r)
+
+
+def offrir(t):
+    """tend les deux mains vers quelqu'un de plus petit"""
+    k, r = _s(t / .25), sin(t * 5) * .06
+    return dict(attendre(t), bras_g=1.15 * k + r, bras_d=1.15 * k - r, coude_g=.35 * k, coude_d=.35 * k, ecart_g=-.2 * k, ecart_d=-.2 * k, penche=.22 * k, tete=.12 * k, jambe_g=.2 * k, genou_g=.25 * k)
+
+
+def biceps(t):
+    v = sin(t * 40) * .02 * _s(t / .4)
+    k = _s(t / .25)
+    return dict(bras_g=.25 * k, bras_d=.25 * k, ecart_g=1.45 * k + v, ecart_d=1.45 * k - v, coude_g=2.1 * k, coude_d=2.1 * k, penche=-.12 * k + v, tete=.1 * k + v, jambe_g=.1, jambe_d=-.1, ouvre=.15 * k)
+
+
+def danse(t):
+    """petite danse de la victoire : hanches, bras moulinés, rebonds"""
+    a = t * 9.5
+    s, c = sin(a), cos(a)
+    return dict(roulis=.22 * s, vrille=.35 * s, tete_roulis=-.25 * s, tete=-.08, bras_g=1.5 + .8 * s, bras_d=1.5 - .8 * s, coude_g=1.5 + .3 * c, coude_d=1.5 - .3 * c, rentre_g=.4, rentre_d=.4,
+                jambe_g=.45 * max(0, s), genou_g=.8 * max(0, s), jambe_d=.45 * max(0, -s), genou_d=.8 * max(0, -s), saut=.12 * abs(c), penche=.06, ouvre=.12)
+
+
+def fier(t):
+    """une main sur la hanche, l'autre pouce vers soi"""
+    k = _s(t / .28)
+    return dict(attendre(t), bras_d=.95 * k, coude_d=2.05 * k, rentre_d=.75 * k, bras_g=-.25 * k, ecart_g=.75 * k, coude_g=1.35 * k, rentre_g=.8 * k, tete=-.12 * k, tete_roulis=.12 * k, penche=-.08 * k)
+
+
+def iconique(t):
+    """la pose signature : balancement, bras lancé vers le ciel puis doigt pointé sur l'adversaire, un accent par mot"""
+    a, b, c = _s(t / .18), _s((t - .7) / .16), _s((t - 1.55) / .16)
+    w = sin(t * 11) * .05
+    return dict(bras_d=2.7 * a - .5 * b - .65 * c, coude_d=.35 * b * (1 - c), ecart_d=.35 * a - .3 * c, bras_g=-.25 * a, ecart_g=.8 * a, coude_g=1.35 * a, rentre_g=.8 * a, vrille=-.3 * a + .55 * b - .15 * c + w,
+                roulis=.16 * a - .32 * b + .16 * c, tete_roulis=-.12 * a + .3 * b - .25 * c, tete=-.22 * a + .15 * c, penche=-.18 * a + .3 * c, jambe_g=.35 * b, genou_g=.3 * b, jambe_d=-.2 * b, ouvre=.2 * a, saut=.18 * sin(_s(t / .2) * pi) + .16 * sin(b * pi) + .22 * sin(c * pi))
+
+
+POSES = dict(offrir=offrir, esquive=esquive, frapper=frapper, balayer=balayer, echarpe=echarpe, biceps=biceps, danse=danse, fier=fier, iconique=iconique, vaincu=vaincu, rire=rire, acclamer=acclamer, toucher=toucher, voir_main=voir_main, serrer=serrer, porter=porter, au_sol=au_sol, relever=relever, coup=coup, encaisser=encaisser, projete=projete,
              attendre=attendre, surpris=surpris, peur=peur, regarder=regarder, celebrer=celebrer, pointer=pointer, pouvoir=pouvoir, garde=garde, sauter=sauter,
              tomber=tomber, rugir=rugir, marteler=marteler,
              marcher=lambda t: cycle(t, 7, .5, .7, .06, .45, .35, 0), courir=lambda t: cycle(t, 13, .95, 1.35, .32, 1.0, 1.5, .1),

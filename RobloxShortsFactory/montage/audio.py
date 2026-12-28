@@ -4,7 +4,23 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sons import SONS, SR, moyenne, musique, norme
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VOL = dict(montee=.2, extinction=.2, tremblement=.3, boum=.85, colonne=.7, impact=.6, pas=.55, grave=.6, rugir=.5, toc=.75, foule_rire=.3, foule_joie=.3, foule_peur=.22, choeur=.25, acouphene=.2, coeur=.7, brillance=.25, interface=.25, pas_leger=.25, course=.35, victoire=.3, energie=.3, suspense=.3)
+VOL = dict(fanfare=.55, ouverture=.5, montee=.2, extinction=.2, tremblement=.3, boum=.85, colonne=.7, impact=.6, pas=.55, grave=.6, rugir=.5, toc=.75, foule_rire=.3, foule_joie=.3, foule_peur=.22, choeur=.25, acouphene=.2, coeur=.7, brillance=.25, interface=.25, pas_leger=.25, course=.35, victoire=.3, energie=.3, suspense=.3)
+
+
+def lire(f, canaux=1, filtre="anull"):
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-af", filtre, "-ac", str(canaux), "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.float32).reshape(-1, canaux).T.astype(float)
+
+
+def son(nom):
+    """fichier assets/audio/sfx/<nom>.mp3 s'il existe, sinon synthèse"""
+    f = os.path.join(ROOT, "assets", "audio", "sfx", nom + ".mp3")
+    if not os.path.exists(f):
+        return norme(SONS[nom]())
+    x = lire(f)[0]
+    k = int(.15 * SR)
+    x[-k:] = x[-k:] * np.linspace(1, 0, k)
+    return norme(x)
 
 
 def mixer(st):
@@ -14,16 +30,29 @@ def mixer(st):
     v = np.zeros(n)
     x = np.frombuffer(r.stdout, np.float32)[:n]
     v[:len(x)] = x
+    vv = np.ones(n)                                                         # rehausse des passages chuchotés
+    for a, w in st["audio"].get("volume_voix", []):
+        vv[int(a * SR):] = w
+    v = v * moyenne(vv, int(.1 * SR))
     k = int(.12 * SR)
     pres = np.clip(moyenne(np.abs(v), k) * 14, 0, 1)      # présence de la voix
     pres = moyenne(pres, 2 * k)
-    m = musique(fin, st["audio"].get("intensite", [[0, .5]]))
-    m = m / np.abs(m).max() * .43 * (1 - .5 * pres)
+    if st["audio"].get("musique"):
+        x = lire(os.path.join(ROOT, st["audio"]["musique"]), 2, "loudnorm=I=-16:TP=-2:LRA=11")[:, :n]
+        m = np.zeros((2, n))
+        m[:, :x.shape[1]] = x
+        vol = np.ones(n)
+        for a, w in st["audio"].get("volume_musique", []):
+            vol[int(a * SR):] = w
+        m = m * moyenne(vol, int(.18 * SR)) * .62 * (1 - .62 * pres) * np.minimum(1, (fin - np.arange(n) / SR) / .5)
+    else:
+        m = musique(fin, st["audio"].get("intensite", [[0, .5]]))
+        m = m / np.abs(m).max() * .43 * (1 - .5 * pres)
     fx, cache, rnd = np.zeros((2, n)), {}, np.random.default_rng(1)
     for s in st["scenes"]:
         for t, nom, vol in s.get("sons", []):
             if nom not in cache:
-                cache[nom] = norme(SONS[nom]())
+                cache[nom] = son(nom)
             y = cache[nom] * vol * VOL.get(nom, .4)
             a = int((s["debut"] + t) * SR)
             y = y[:n - a]

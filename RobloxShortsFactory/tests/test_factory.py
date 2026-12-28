@@ -19,7 +19,7 @@ class T(unittest.TestCase):
         for n, f in POSES.items():
             for i in range(60): self.assertTrue(all(abs(v) < 4 for v in f(i / 20).values()), n)
     def ep(self): return J("univers", "ep01.json")
-    M = {"dernier_episode": 0, "personnages": {"nael": {"nom": "Naël", "etat": "vivant", "rang": "Zéro", "niveau": 1, "stats": {"force": 2, "corps": 4, "vitesse": 2, "volonté": 2}, "competences": []}}, "mysteres_ouverts": [], "indices_donnes": [], "evenements": []}
+    M = {"dernier_episode": 0, "personnages": {"nael": {"nom": "Nael", "etat": "vivant", "rang": "Zéro", "niveau": 1, "stats": {"force": 2, "corps": 4, "vitesse": 2, "volonté": 2}, "competences": []}}, "mysteres_ouverts": [], "indices_donnes": [], "evenements": []}
     def test_episode_1(self): self.assertEqual(memoire.verifier(self.M, self.ep(), J("univers", "bible.json"))[0], [])
     def test_memoire_refuse_triche(self):
         e = self.ep(); e["changements"]["personnages"]["nael"]["stats"]["force"] = 99; e["changements"]["revelations"] = ["M1"]

@@ -232,4 +232,44 @@ def vide(o):
     return []
 
 
-DECORS = {"donjon": donjon, "ville": ville, "ceremonie": ceremonie, "vide": vide}
+def colline(o):
+    """Colline aux herbes hautes, grand arbre et clôture. Jour doré (souvenir) ou nuit (option tombe)."""
+    rnd, nuit = random.Random(4), o.get("tombe")
+    herbe = mat("herbe", "#2B4634" if nuit else "#7FA046", .9, bump=.6, scale=9, vary=.2)
+    boxes("sol", [((x * 2.4, y * 2.4 - 4, -.35 - .02 * (x * x) + .05 * math.sin(x + y * 2)), (2.38, 2.38, .8)) for x in range(-7, 8) for y in range(12)], herbe, None, .05)
+    for i, c in enumerate(("#355C40", "#24402F") if nuit else ("#9CBF52", "#6E9440")):
+        spikes("brins", [((x, y, 0), (rnd.uniform(-.3, .3), rnd.uniform(-.3, .3), 1), rnd.uniform(.12, .34), .03) for x, y in ((rnd.uniform(-8, 8), rnd.uniform(-5, 16)) for _ in range(900)) if abs(x) > .9 or y > 1.2], mat("brin%d" % i, c, .8), None, 3, 0)
+    if not nuit:
+        for i, c in enumerate(("#F4F1E8", "#F2A71B", "#E4788C")):
+            boxes("fleurs", [((x, y, .22), (.09, .09, .07)) for x, y in ((rnd.uniform(-6, 6), rnd.uniform(-3, 12)) for _ in range(45)) if abs(x) > .9], mat("fleur%d" % i, c, .7), None, .02)
+    bois = mat("ecorce", "#4A3428", .9, bump=.9, scale=9, vary=.2)
+    boxes("arbre", [((3.4, 6, 1.8), (.8, .8, 4)), ((2.7, 6, 3.6), (1.8, .36, .36), (0, .5, 0)), ((4.2, 6.1, 3.7), (1.6, .34, .34), (0, -.6, 0))], bois, None, .08)
+    for i, c in enumerate(("#23402F", "#1B3226", "#2C4C36") if nuit else ("#E0983A", "#C9772B", "#EDB64C")):
+        boxes("feuillage", [((3.4 + rnd.uniform(-2.3, 2.3), 6 + rnd.uniform(-1.6, 1.6), 5 + rnd.uniform(-.9, 1.4)), [rnd.uniform(.9, 1.7)] * 3, (0, 0, rnd.uniform(0, 1.5))) for _ in range(9)], mat("feuille%d" % i, c, .8, bump=.7, scale=7, vary=.2), None, .12)
+    boxes("cloture", [((x * 1.3 - 9, 9.5, .7), (.16, .16, 1.5)) for x in range(15)] + [((0, 9.5, z), (19, .08, .14)) for z in (.6, 1.1)], bois, None, .02)
+    if nuit:
+        pierre = mat("pierre", "#8D93A6", .75, bump=.6, scale=8, vary=.15)
+        boxes("tombe", [((0, 1.6, .12), (1.7, .9, .3)), ((0, 1.7, .95), (1.25, .32, 1.5)), ((0, 1.7, 1.78), (.95, .32, .3))], pierre, None, .06, 3)
+        boxes("tombes", [((x, y, .55), (.8, .25, 1.2), (0, rnd.uniform(-.1, .1), 0)) for x, y in ((-3, 4.5), (-5, 6.5), (1.4, 7.5), (-1.6, 7), (5.8, 4))], pierre, None, .06)
+        for tx, z, s in (("LYS", 1.12, .5), ("grande soeur de Nael", .8, .155)):
+            c = bpy.data.curves.new("txt", "FONT")
+            c.body, c.size, c.align_x, c.extrude = tx.replace("oe", "\u0153"), s, "CENTER", .012
+            c.font = bpy.data.fonts.load(FONT, check_existing=True)
+            c.materials.append(mat("grave", "#20242F", .6))
+            q = bpy.data.objects.new("txt", c)
+            bpy.context.scene.collection.objects.link(q)
+            q.location, q.rotation_euler = (0, 1.53, z), (math.pi / 2, 0, 0)
+        boxes("bougies", [((x, 1.0, .2), (.13, .13, .3)) for x in (-.95, .98)], mat("cire", "#EFE6D2", .5), None, .03)
+        boxes("flammes", [((x, 1.0, .43), (.06, .06, .13)) for x in (-.95, .98)], mat("flamme", "#FFC25A", emit=14), None, .02)
+        for x in (-.95, .98):
+            light("POINT", (x, .85, .6), 26, "#FFB45A", .1)
+        light("AREA", (-6, 8, 11), 1500, "#7E9BFF", 5, (0, 1, .5))
+        light("AREA", (4, -6, 7), 260, "#9FB4FF", 4, (0, 1, .8))
+    else:
+        ball("soleil", (-3.2, 26, 5.2), (4, .2, 4), mat("soleil", "#FFD27A", emit=9))
+        light("AREA", (-5, 13, 8), 2600, "#FFB45E", 5, (0, 0, 1))
+        light("AREA", (4, -6, 6), 420, "#FFE0B8", 4, (0, 0, 1.2))
+    return []
+
+
+DECORS = {"colline": colline, "donjon": donjon, "ville": ville, "ceremonie": ceremonie, "vide": vide}
