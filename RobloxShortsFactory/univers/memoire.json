@@ -1,6 +1,64 @@
-{"dernier_episode": 0,
+{
+ "dernier_episode": 0,
  "personnages": {
-  "nael": {"nom": "Naël", "etat": "vivant", "rang": "Zéro", "niveau": 1, "stats": {"force": 2, "corps": 4, "vitesse": 2, "volonté": 2}, "competences": [], "objets": ["écharpe de sa soeur Lys"], "relations": {"ilan": "meilleur ami"}},
-  "ilan": {"nom": "Ilan", "etat": "vivant", "rang": "Or", "niveau": 31, "stats": {"force": 90, "corps": 60, "vitesse": 80, "volonté": 50}, "competences": ["Lame solaire"], "objets": [], "relations": {"nael": "meilleur ami"}},
-  "portier": {"nom": "Le Portier", "etat": "vivant", "rang": "Obsidienne", "niveau": 60, "stats": {"force": 220, "corps": 260, "vitesse": 40, "volonté": 80}, "competences": ["Martèlement", "Enfermer"], "objets": [], "relations": {}}},
- "mysteres_ouverts": [], "indices_donnes": [], "evenements": []}
+  "nael": {
+   "nom": "Naël",
+   "etat": "vivant",
+   "rang": "Zéro",
+   "niveau": 1,
+   "stats": {
+    "force": 2,
+    "corps": 4,
+    "vitesse": 2,
+    "volonté": 2
+   },
+   "competences": [],
+   "objets": [
+    "écharpe de sa soeur Lys"
+   ],
+   "relations": {
+    "ilan": "meilleur ami"
+   }
+  },
+  "ilan": {
+   "nom": "Ilan",
+   "etat": "vivant",
+   "rang": "Or",
+   "niveau": 1,
+   "stats": {
+    "force": 90,
+    "corps": 60,
+    "vitesse": 80,
+    "volonté": 50
+   },
+   "competences": [
+    "Lame solaire"
+   ],
+   "objets": [],
+   "relations": {
+    "nael": "meilleur ami"
+   }
+  },
+  "portier": {
+   "nom": "Le Portier",
+   "etat": "vivant",
+   "rang": "Obsidienne",
+   "niveau": 60,
+   "stats": {
+    "force": 220,
+    "corps": 260,
+    "vitesse": 40,
+    "volonté": 80
+   },
+   "competences": [
+    "Martèlement",
+    "Enfermer"
+   ],
+   "objets": [],
+   "relations": {}
+  }
+ },
+ "mysteres_ouverts": [],
+ "indices_donnes": [],
+ "evenements": []
+}

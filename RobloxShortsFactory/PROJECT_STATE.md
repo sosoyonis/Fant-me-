@@ -11,7 +11,7 @@
 **Vitesse mesurée** (4 coeurs, sans GPU) : eco ~3 s/image à 12 i/s ; standard ~12 s/image à 24 i/s, soit ~4 h pour 50 s. Cinéma 1080p non mesuré.
 
 **Problèmes connus**
-- PC de l'utilisateur non audité (aucun ordinateur relié) : jamais testé sous Windows.
+- L utilisateur est sur téléphone (Galaxy S24) : tous les rendus se font dans la session cloud, sans GPU.
 - Standard = 540x960 agrandi en 1080x1920 et 24 i/s sans GPU ; petits textes des panneaux peu nets.
 
-**Prochaine étape** : validation du style et du scénario `univers/ep01.json`, audit du PC, puis phase 3.
+**Validé** : style, Naël, histoire ép. 1. **Prochaine étape** : recevoir le MP3 de la voix (texte `univers/ep01_voix.txt`), puis décors ville et cérémonie, Ilan et figurants, sous-titres, sons.

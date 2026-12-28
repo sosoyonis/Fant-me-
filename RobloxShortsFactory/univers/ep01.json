@@ -1,13 +1,82 @@
-{"episode": 1, "titre": "Le rang qui n'existe pas", "duree_visee": 50, "statut": "a_valider",
+{
+ "episode": 1,
+ "titre": "Le rang qui n'existe pas",
+ "duree_visee": 84,
+ "statut": "histoire validée, voix attendue",
  "scenario": [
-  {"role": "hook", "duree": 3, "narration": "Le Registre lui a donné un rang qui n'existe pas.", "action": "Naël, minuscule, face au Portier qui sort du portail."},
-  {"role": "héros", "duree": 7, "narration": "Trois heures plus tôt, tout le monde recevait sa Marque. Ilan, son meilleur ami : rang Or. Naël ? Zéro. Toute la salle a ri.", "action": "Marques qui s'allument une à une ; celle de Naël clignote et s'éteint."},
-  {"role": "anomalie", "duree": 7, "narration": "Alors quand un Seuil s'est ouvert, ils l'ont envoyé porter les sacs. Et la porte s'est refermée derrière lui.", "action": "Naël chargé de sacs, l'équipe s'enfuit, le portail claque."},
-  {"role": "menace", "duree": 8, "narration": "Le Portier ne tue jamais personne. Il fait pire. Il enferme. Et dans sa poitrine, quelqu'un frappait.", "action": "Gros plan sur la porte dans la poitrine, trois coups sourds. L'écharpe de Naël se tend vers elle."},
-  {"role": "coup encaissé", "duree": 7, "narration": "Le poing est tombé. Naël aurait dû mourir. Mais le Registre a écrit une seule ligne : coup mémorisé.", "action": "Impact, poussière, silence. Naël debout, panneau ÉCHO 1/1."},
-  {"role": "démonstration", "duree": 9, "narration": "Le même poing. La même force. Mais cette fois, c'est Naël qui frappe.", "action": "Aura dorée, poing géant fantôme, le Portier traverse trois colonnes."},
-  {"role": "cliffhanger", "duree": 8, "narration": "La porte s'est fissurée. Et derrière, une voix a dit son prénom. Une voix qu'il n'avait pas entendue depuis six ans.", "action": "Un oeil doré dans la fissure, même couleur que ceux de Naël. Coupe au noir."}],
+  {
+   "role": "hook",
+   "duree": 5.4,
+   "narration": "Ce garçon a reçu le pire rang du monde. Un rang... qui n'existe même pas.",
+   "action": "Naël minuscule face au Portier qui sort du portail."
+  },
+  {
+   "role": "introduction",
+   "duree": 20.0,
+   "narration": "Il y a dix ans, des portails se sont ouverts dans nos villes. On les appelle les Seuils. Derrière, il n'y a que des monstres. Alors, le jour de tes seize ans, une Marque apparaît sur ta main, et le Registre te donne un rang. Argile, si tu es faible. Astre, si tu es une légende.",
+   "action": "Portail géant au-dessus de la ville, silhouettes de monstres, marque qui s'allume, panneau des rangs."
+  },
+  {
+   "role": "héros",
+   "duree": 11.8,
+   "narration": "Ce jour-là, Ilan touche la pierre. Rang Or ! La salle explose de joie. Puis vient Naël, son meilleur ami. Sa Marque clignote... et s'éteint. Rang Zéro. Toute la salle éclate de rire.",
+   "action": "Cérémonie : Ilan en lumière dorée, puis Naël, marque éteinte, foule qui rit."
+  },
+  {
+   "role": "abandon",
+   "duree": 11.8,
+   "narration": "Le soir même, un Seuil s'ouvre. Une équipe emmène Naël, juste pour porter les sacs. Mais quand le sol se met à trembler, ils s'enfuient tous. Et le portail se referme derrière eux.",
+   "action": "Naël chargé de sacs, l'équipe court, le portail claque."
+  },
+  {
+   "role": "menace",
+   "duree": 10.0,
+   "narration": "Naël est seul. Face à lui : le Portier. Ce monstre ne tue personne. Il fait pire. Il enferme. Et dans sa poitrine, derrière une porte... quelqu'un frappe.",
+   "action": "Contre-plongée sur le colosse, gros plan porte, trois coups sourds."
+  },
+  {
+   "role": "coup encaissé",
+   "duree": 7.5,
+   "narration": "Le poing s'abat. Naël aurait dû mourir. Mais il se relève. Et devant ses yeux, une seule ligne s'affiche. Coup mémorisé.",
+   "action": "Impact, poussière, Naël debout, panneau ÉCHO 1/1."
+  },
+  {
+   "role": "démonstration",
+   "duree": 8.2,
+   "narration": "Alors, il serre le poing. Même force. Même puissance. Sauf que cette fois... c'est lui qui frappe ! Le colosse traverse trois colonnes.",
+   "action": "Aura dorée, poing géant fantôme, le Portier projeté."
+  },
+  {
+   "role": "cliffhanger",
+   "duree": 8.9,
+   "narration": "La porte se fissure. Et derrière, une voix murmure : Naël ? Cette voix, il la connaît. Il ne l'a pas entendue... depuis six ans.",
+   "action": "Oeil doré dans la fissure, coupe au noir."
+  }
+ ],
  "changements": {
-  "personnages": {"nael": {"niveau": 2, "stats": {"force": 3, "corps": 6, "vitesse": 2, "volonté": 2}, "competences+": ["Écho"]}},
-  "indices": ["M1", "M3"],
-  "evenements": ["Naël reçoit le rang Zéro devant tout le monde", "L'équipe l'abandonne dans le Seuil", "Naël réveille Écho et fissure la porte du Portier", "Une voix connue l'appelle derrière la porte"]}}
+  "personnages": {
+   "nael": {
+    "niveau": 2,
+    "stats": {
+     "force": 3,
+     "corps": 6,
+     "vitesse": 2,
+     "volonté": 2
+    },
+    "competences+": [
+     "Écho"
+    ]
+   }
+  },
+  "indices": [
+   "M1",
+   "M3"
+  ],
+  "evenements": [
+   "Naël reçoit le rang Zéro devant tout le monde",
+   "L'équipe l'abandonne dans le Seuil",
+   "Naël réveille Écho et fissure la porte du Portier",
+   "Une voix connue l'appelle derrière la porte"
+  ]
+ }
+}
