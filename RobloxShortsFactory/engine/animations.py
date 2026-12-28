@@ -66,7 +66,7 @@ def sauter(t):
 
 def tomber(t):
     k = _s(t / .45) ** 2
-    return dict(bascule=-1.45 * k, saut=-.55 * k, bras_g=1.6 * _s(t / .2), bras_d=1.2 * _s(t / .2), ecart_g=.6 * k, ecart_d=.6 * k, jambe_g=.3 * k, genou_g=.6 * k, tete=.3 * k)
+    return dict(bascule=-1.45 * k, bras_g=1.6 * _s(t / .2), bras_d=1.2 * _s(t / .2), ecart_g=.6 * k, ecart_d=.6 * k, jambe_g=.3 * k, genou_g=.6 * k, tete=.3 * k)
 
 
 def rugir(t):
@@ -82,7 +82,73 @@ def marteler(t):
                 jambe_g=.35 + .35 * b, genou_g=.35 + .6 * b, jambe_d=-.2 + .4 * b, genou_d=.2 + .75 * b, ouvre=.15)
 
 
-POSES = dict(attendre=attendre, surpris=surpris, peur=peur, regarder=regarder, celebrer=celebrer, pointer=pointer, pouvoir=pouvoir, garde=garde, sauter=sauter,
+def rire(t):
+    s = sin(t * 17) * .05
+    return dict(penche=.18 + .16 * sin(t * 2.6) + s, tete=-.15 + s, bras_g=.75 + s, coude_g=1.75, rentre_g=.7, bras_d=1.35 + s, coude_d=.25, jambe_g=.12, genou_g=.15)
+
+
+def acclamer(t):
+    j = abs(sin(t * 7))
+    return dict(bras_g=2.7 + .2 * j, bras_d=2.7 - .2 * j, coude_g=.5 * j, coude_d=.4 * j, ecart_g=.25, ecart_d=.25, saut=.2 * j, tete=-.2, genou_g=.35 * j, genou_d=.35 * j)
+
+
+def toucher(t):
+    k = _s(t / .45)
+    return dict(attendre(t), bras_d=1.55 * k, coude_d=.35 * (1 - k) + .05, penche=.14 * k, jambe_g=.25 * k, genou_g=.25 * k, tete=-.1 * k)
+
+
+def voir_main(t):
+    """lève la main droite devant soi et la regarde"""
+    k = _s(t / .3)
+    return dict(attendre(t), bras_d=1.0 * k, coude_d=1.35 * k, rentre_d=.45 * k, tete=.22 * k, tete_vrille=-.18 * k)
+
+
+def serrer(t):
+    k, v = _s(t / .3), sin(t * 42) * .014 * _s((t - .3) / .4)
+    return dict(voir_main(t), penche=.12 * k + v, bras_d=1.05 * k + v, coude_d=1.5 * k, bras_g=-.2 * k, coude_g=.9 * k, jambe_g=.35 * k, genou_g=.35 * k, jambe_d=-.25 * k, genou_d=.15 * k)
+
+
+def porter(t):
+    d = cycle(t, 6, .4, .6, .3, 0, 0, 0)
+    d.update(bras_g=.75, bras_d=.75, coude_g=2.0, coude_d=2.0, rentre_g=.3, rentre_d=.3)
+    return d
+
+
+def au_sol(t):
+    b = sin(t * 5) * .03
+    return dict(jambe_g=1.5, genou_g=1.55, jambe_d=-.05, genou_d=1.5, penche=.62 + b, bras_g=.9, coude_g=.35, bras_d=.35, coude_d=.1, tete=.35)
+
+
+def relever(t):
+    a, b, k = au_sol(t), attendre(t), _s((t - .15) / .7)
+    b.update(penche=-.04, tete=-.12, bras_g=-.05, bras_d=-.05, ecart_g=.2, ecart_d=.2, coude_g=.5, coude_d=.5)
+    return {n: a.get(n, 0) * (1 - k) + b.get(n, 0) * k for n in set(a) | set(b)}
+
+
+def coup(t):
+    """arme (0-0,35 s) puis frappe du poing droit : impact à 0,45 s"""
+    a, b = _s(t / .32), _s((t - .35) / .1)
+    return dict(vrille=-.6 * a + 1.15 * b, penche=.1 * a + .22 * b, bras_d=-.55 * a + 2.05 * b, coude_d=1.9 * a - 1.85 * b, bras_g=.9 * a - 1.2 * b, coude_g=1.3 * a - .3 * b,
+                jambe_g=.35 * a + .35 * b, genou_g=.4 * a + .15 * b, jambe_d=-.3 * a - .3 * b, genou_d=.35 * a - .15 * b, tete=-.1, tete_vrille=.5 * a - .9 * b)
+
+
+def encaisser(t):
+    v = sin(t * 60) * .02 * exp(-t * 2)
+    return dict(garde(t), bras_g=1.6 + v, bras_d=1.6 - v, coude_g=1.5, coude_d=1.5, rentre_g=.75, rentre_d=.75, penche=.25 + v, vrille=0, tete=.25, tete_vrille=0)
+
+
+def projete(t):
+    k = _s(t / .2)
+    return dict(bascule=-.75 * k - .5 * t, bras_g=1.7 * k, bras_d=1.7 * k, ecart_g=.3 * k, ecart_d=.3 * k, jambe_g=1.0 * k, jambe_d=.8 * k, genou_g=.4 * k, genou_d=.5 * k, tete=.4 * k, saut=.6 * sin(min(1, t / 1.1) * pi))
+
+
+def vaincu(t):
+    b = sin(t * 2) * .02
+    return dict(bascule=-.35, jambe_g=1.02, jambe_d=.92, genou_g=.05, genou_d=.15, ouvre=.42, bras_g=-.1, bras_d=.1, ecart_g=.45, ecart_d=.4, coude_g=.3, coude_d=.3, tete=.55 + b, penche=b)
+
+
+POSES = dict(vaincu=vaincu, rire=rire, acclamer=acclamer, toucher=toucher, voir_main=voir_main, serrer=serrer, porter=porter, au_sol=au_sol, relever=relever, coup=coup, encaisser=encaisser, projete=projete,
+             attendre=attendre, surpris=surpris, peur=peur, regarder=regarder, celebrer=celebrer, pointer=pointer, pouvoir=pouvoir, garde=garde, sauter=sauter,
              tomber=tomber, rugir=rugir, marteler=marteler,
              marcher=lambda t: cycle(t, 7, .5, .7, .06, .45, .35, 0), courir=lambda t: cycle(t, 13, .95, 1.35, .32, 1.0, 1.5, .1),
              pas_lourd=lambda t: cycle(t, 4, .4, .55, .16, .3, .5, 0))

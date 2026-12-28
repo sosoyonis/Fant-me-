@@ -1,0 +1,2 @@
+{"type": "humain", "armure": true, "variantes": true, "varier": ["peau", "cheveux", "meche"],
+ "couleurs": {"haut": "#5A2430", "bas": "#26262E", "peau": "#C98A62", "cuir": "#2C1E1A", "accent": "#A9ADB8", "metal": "#B9C0CC", "cheveux": "#2A1C18", "meche": "#2A1C18", "yeux": "#4A6A5A", "yeux_force": 0, "marque": "#8FA8C8", "lame": "#C9D4E4"}}

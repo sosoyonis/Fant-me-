@@ -5,14 +5,27 @@ from base import *
 EXPR = {  # ouverture des yeux, taille iris, sourcils (hauteur, inclinaison), bouche ouverte (l, h), courbe (-1 triste .. 1 sourire)
     "neutre": (1, 1, 0, 0, 0, 0, .15), "peur": (1.3, .6, .05, -.35, .10, .07, 0), "surpris": (1.35, .75, .07, -.1, .09, .12, 0),
     "determine": (.72, 1, -.03, .38, 0, 0, -.35), "cri": (.8, .9, -.03, .45, .17, .13, 0), "sourire": (.85, 1, .02, 0, 0, 0, 1),
-    "triste": (.75, 1, 0, -.35, 0, 0, -1), "ferme": (.08, 1, -.01, 0, 0, 0, 0)}
+    "triste": (.75, 1, 0, -.35, 0, 0, -1), "ferme": (.08, 1, -.01, 0, 0, 0, 0), "rire": (.1, 1, .05, 0, .16, .12, 0)}
+PEAUX = ("#F0C9A4", "#C98A62", "#8A5636", "#5A3622", "#E0AE84")
+CHEVEUX = ("#1E1714", "#5A3420", "#8C5A2C", "#B9472A", "#D8C08A", "#3A3A46")
+HAUTS = ("#8C3B4A", "#3E6B5C", "#C08A3A", "#4A5C8C", "#7A4B8C", "#9A9488", "#B0563A")
+COUPES = ("piques", "lisse", "court", "long", "chignon")
 
 
 class Perso:
-    def __init__(self, pid, modele):
+    def __init__(self, pid, modele, sc={}):
         self.id = pid
         d = json.load(open(os.path.join(ROOT, "assets", "characters", modele + ".json"), encoding="utf-8"))
-        self.d, self.s, self.c = d, d.get("echelle", 1.), d["couleurs"]
+        d.update({k: sc[k] for k in ("echelle", "coiffure", "sac") if k in sc})
+        c = d["couleurs"]
+        if d.get("variantes"):                                              # figurants : tirage reproductible selon "var"
+            r = random.Random(sc.get("var", 0) * 7919 + 13)
+            t = dict(peau=r.choice(PEAUX), cheveux=r.choice(CHEVEUX), haut=r.choice(HAUTS))
+            t["meche"] = t["cheveux"]
+            c.update({k: v for k, v in t.items() if k in d.get("varier", t)})
+            d["coiffure"], d["graine"] = sc.get("coiffure", r.choice(COUPES)), sc.get("var", 0)
+        c.update(sc.get("couleurs", {}))
+        self.d, self.s, self.c = d, d.get("echelle", 1.), c
         self.pts, self.tr, self.ch = 0, [], []
         r = self.root = empty(pid)
         r.scale = (self.s,) * 3
@@ -24,7 +37,7 @@ class Perso:
             J["coude_" + s] = empty("coude", (0, 0, -.38), J["bras_" + s])
             J["jambe_" + s] = empty("jambe", (x * .205, 0, 0), J["bassin"])
             J["genou_" + s] = empty("genou", (0, 0, -.4), J["jambe_" + s])
-        self.visage = None
+        self.visage = self.marque = self.lattes = None
         getattr(self, "_" + d["type"])(random.Random(d.get("graine", 1)))
 
     # ---- modèles
@@ -51,6 +64,25 @@ class Perso:
         noir, blanc = mat("noir", "#08080C", .25), mat("blanc", "#FAFAFA", .3)
         self._corps(tissu, bas, peau, cuir, mat("semelle", c.get("semelle", "#D8D2C4"), .7))
         t = J["torse"]
+        self.pans, self.echarpe = [], []
+        if self.d.get("leger"):
+            boxes("details", [((0, -.222, .42), (.1, .03, .78)), ((0, -.225, .74), (.5, .03, .12)), ((0, 0, .04), (.83, .45, .08))], acc, t, .012)
+        else:
+            self._tenue(c, J, t, acc, cuir, metal, tissu)
+        if self.d.get("armure"):
+            boxes("plastron", [((0, -.2, .5), (.62, .12, .5)), ((0, .2, .5), (.62, .1, .5))], metal, t, .04)
+            for s, x in (("g", 1), ("d", -1)):
+                boxes("epauliere", [((x * .05, 0, .08), (.5, .5, .2), (0, x * .2, 0)), ((x * .07, 0, -.06), (.44, .46, .1), (0, x * .2, 0))], metal, J["bras_" + s], .035)
+        if self.d.get("sac"):
+            sac = mat("sac", "#6B5536", .9, bump=.6, scale=30, vary=.3)
+            boxes("sac", [((0, .55, .55), (.95, .62, 1.15)), ((0, .52, 1.25), (.8, .5, .34)), ((.56, .5, .4), (.24, .42, .5)), ((-.56, .5, .4), (.24, .42, .5))], sac, t, .09, 3)
+            boxes("sangles", [((x * .27, -.23, .5), (.1, .04, .66)) for x in (1, -1)] + [((x * .25, .87, .55), (.08, .03, 1.18)) for x in (1, -1)] + [((0, .5, 1.5), (1.15, .22, .2))], cuir, t, .015)
+        self._tete(c, J, noir, blanc, peau, acc, rnd)
+        if c.get("lame"):
+            boxes("lame", [((0, -.62, -.42), (.035, .8, .12))], mat("lame", c["lame"], .15, 1.), J["coude_d"], .015)
+            boxes("garde", [((0, -.2, -.42), (.09, .06, .3)), ((0, -.05, -.42), (.07, .3, .07))], metal, J["coude_d"], .015)
+
+    def _tenue(self, c, J, t, acc, cuir, metal, tissu):
         # manteau : col, bords, ceinture, sangle, poches, boutons
         boxes("details", [((x * .13, -.222, .42), (.07, .03, .78)) for x in (1, -1)] + [((x * .27, -.225, .2), (.17, .03, .16)) for x in (1, -1)], acc, t, .012)
         boxes("cuirs", [((0, 0, .06), (.84, .46, .09)), ((0, -.232, .45), (.09, .03, .98), (0, .7, 0)), ((0, .232, .45), (.09, .03, .98), (0, -.7, 0)),
@@ -67,7 +99,6 @@ class Perso:
             boxes("ourlet", [((0, 0, -.53), (w + .01, .055, .05))], acc, e, .01)
             self.pans.append((e, dy, x))
         # écharpe
-        self.echarpe = []
         if d_ech := c.get("echarpe"):
             ec = mat("echarpe", d_ech, .9, bump=.45, scale=60)
             boxes("echarpe", [((0, -.02, .83), (.62, .56, .13), (.08, 0, .06)), ((0, 0, .75), (.68, .58, .1), (-.06, 0, -.05))], ec, t, .045, 3)
@@ -77,7 +108,8 @@ class Perso:
                     boxes("ech", [((0, .085, 0), (.17 - i * .008, .19, .035))], ec, p, .012)
                     self.echarpe.append((p, i, x))
                     p = empty("ech", (0, .17, 0), p)
-        # tête, visage, cheveux
+
+    def _tete(self, c, J, noir, blanc, peau, acc, rnd):
         h = J["tete"]
         boxes("tete", [((0, 0, .3), (.6, .56, .58))], peau, h, .11, 5)
         boxes("oreilles", [((x * .31, .02, .28), (.06, .12, .15)) for x in (1, -1)] + [((0, -.285, .25), (.05, .04, .06))], peau, h, .02, 3)
@@ -102,6 +134,24 @@ class Perso:
         boxes("trait", [((p * .075, 0, .03 * (p * p - .5)), (.026, .014, .018), (0, -p * .55, 0)) for p in pts], noir, self.trait, .004, 1)
         self.visage = True
         boxes("calotte", [((0, .05, .54), (.65, .54, .16)), ((0, .24, .36), (.65, .14, .42))], cheveux, h, .06, 3)
+        cp = self.d.get("coiffure", "piques")
+        if cp != "piques":
+            B = [((0, -.02, .63), (.67, .6, .14)), ((0, .27, .42), (.66, .14, .46)), ((.32, .08, .47), (.07, .42, .28)), ((-.32, .08, .47), (.07, .42, .28))]
+            if cp in ("lisse", "chignon"):
+                B += [((x, -.24, .62), (.2, .2, .2), (.35, .25, 0)) for x in (-.21, -.02, .18)] + [((.03, .02, .73), (.5, .46, .1), (-.1, 0, 0))]
+            if cp == "long":
+                B += [((0, .3, .1), (.68, .16, .7)), ((.33, .14, .18), (.1, .3, .62)), ((-.33, .14, .18), (.1, .3, .62)), ((0, -.28, .58), (.6, .08, .14))]
+            if cp == "chignon":
+                B += [((0, .26, .8), (.3, .3, .28))]
+            boxes("cheveux", B, cheveux, h, .05, 3)
+            if cp == "lisse":
+                boxes("meche", [((-.12, -.27, .68), (.16, .2, .12), (.35, .3, 0))], mat("meche", c["meche"], .5), h, .04)
+        else:
+            self._piques(c, h, cheveux, rnd)
+        self.marque = mat("marque", c["marque"], .3, emit=6)                  # marque du Registre sur la main droite
+        boxes("marque", [((-.152, 0, -.38), (.012, .13, .025)), ((-.152, 0, -.38), (.012, .025, .13)), ((0, .162, -.38), (.15, .012, .03)), ((0, .162, -.38), (.03, .012, .15))], self.marque, J["coude_d"], 0)
+
+    def _piques(self, c, h, cheveux, rnd):
         sp, meche = [], []
         for ring, n, z, ln, r in ((.27, 11, .55, .34, .13), (.17, 8, .6, .42, .13), (.05, 4, .62, .46, .13)):
             for i in range(n):
@@ -114,12 +164,6 @@ class Perso:
             sp.append(((x, -.24, .6), (x * .5 + .08, -.42, -.75), rnd.uniform(.2, .28), .085))
         spikes("cheveux", sp, cheveux, h)
         spikes("meche", meche + [((-.17, -.25, .62), (-.12, -.45, -.75), .36, .075)], mat("meche", c["meche"], .5), h)
-        # marque du Registre sur la main droite
-        self.marque = mat("marque", c["marque"], .3, emit=6)
-        boxes("marque", [((-.152, 0, -.38), (.012, .13, .025)), ((-.152, 0, -.38), (.012, .025, .13))], self.marque, J["coude_d"], 0)
-        if c.get("lame"):
-            boxes("lame", [((0, -.62, -.42), (.035, .8, .12))], mat("lame", c["lame"], .15, 1.), J["coude_d"], .015)
-            boxes("garde", [((0, -.2, -.42), (.09, .06, .3)), ((0, -.05, -.42), (.07, .3, .07))], metal, J["coude_d"], .015)
 
     def _colosse(self, rnd):
         c, J = self.c, self.J
@@ -130,8 +174,17 @@ class Perso:
         t = J["torse"]
         boxes("torse", [((0, 0, .32), (.86, .56, .66)), ((0, .02, .74), (1.16, .68, .36)), ((0, .1, .95), (.8, .5, .2))], roc, t, .05)
         # la porte dans la poitrine, sa lumière filtre par les jointures
-        boxes("fente", [((0, -.3, .44), (.5, .06, .64))], glow, t, 0)
-        boxes("porte", [((x, -.335, .44), (.1, .05, .58)) for x in (-.18, -.06, .06, .18)], bois, t, .01)
+        self.fente = mat("fente", c["lueur"], emit=7)
+        boxes("fente", [((0, -.29, .44), (.5, .04, .64))], self.fente, t, 0)
+        self.lattes = []
+        for x in (-.18, -.06, .06, .18):
+            e = empty("latte", (x, -.335, .44), t)
+            boxes("porte", [((0, 0, .15), (.1, .05, .29)), ((0, 0, -.15), (.1, .05, .29))], bois, e, .01)
+            self.lattes.append((e, x))
+        self.oeil = empty("oeil", (0, -.315, .44), t)
+        ball("sclere", (0, 0, 0), (.2, .02, .24), mat("sclere", "#F4EFE4", .25, emit=.35), self.oeil)
+        ball("iris", (0, -.008, 0), (.12, .02, .15), mat("iris_or", "#FFB62E", .2, emit=2.2), self.oeil)
+        ball("pupille", (0, -.014, 0), (.055, .018, .09), mat("pupille", "#050508", .2), self.oeil)
         boxes("ferrures", [((0, -.365, z), (.5, .03, .055)) for z in (.24, .64)] + [((x * .285, -.33, .44), (.07, .1, .74)) for x in (1, -1)] + [((0, -.33, .81), (.64, .1, .08)), ((0, -.33, .09), (.64, .1, .08))], plaque, t, .012)
         for s, x in (("g", 1), ("d", -1)):
             boxes("bras", [((x * .04, 0, -.15), (.4, .42, .5))], roc, J["bras_" + s], .05)
@@ -172,10 +225,10 @@ class Perso:
     def tete(self, t, z=1.12):
         """centre du visage (z=1.12 depuis le bassin) en coordonnées monde, approché : sert de cible aux caméras"""
         x, y = self.pos(t)
-        return Vector((x, y, (.8 + z) * self.s))
+        return Vector((x, y, self.z + (.8 + z) * self.s))
 
     def prepare(self, sc):
-        self.lisse = sc.get("lisse", False)
+        self.lisse, self.z = sc.get("lisse", False), sc.get("z", 0)
         self.tr = [tuple(p) for p in sc.get("trajet", [[0, *sc.get("pos", [0, 0])]])]
         self.angle = sc.get("angle", [[0, 0]])
         self.angle = self.angle if isinstance(self.angle, list) else [[0, self.angle]]
@@ -183,6 +236,9 @@ class Perso:
         self.ex = sc.get("expressions", [[0, "neutre"]])
         self.regard = sc.get("regard", [0, 0])
         self.vent = sc.get("vent", .35)
+        self.pm = sc.get("marque", [[0, 3]])                                  # intensité de la marque : [[t, force], ...]
+        self.pf = sc.get("fissure", [[0, 0]])                                 # ouverture de la porte du Portier 0..1
+        self.oeil_on = sc.get("oeil", False)
 
     @staticmethod
     def _piste(piste, t, f, fondu):
@@ -208,14 +264,15 @@ class Perso:
         J["torse"].rotation_euler = (g("penche"), g("roulis"), g("vrille"))
         J["tete"].rotation_euler = (g("tete"), g("tete_roulis"), g("tete_vrille"))
         # ancrage au sol : la jambe la plus basse touche toujours z=0
-        bas = 0
+        bas = .23
         for s in "gd":
-            a, b = g("jambe_" + s), g("jambe_" + s) - g("genou_" + s)
+            a = g("jambe_" + s) - g("bascule")
+            b = a - g("genou_" + s)
             bas = max(bas, .4 * math.cos(a) + .4 * math.cos(b) + .2 * abs(math.sin(b)))
         J["bassin"].location = (0, 0, bas + g("saut"))
         J["bassin"].rotation_euler = (g("bascule"), 0, 0)
         x, y = self.pos(t)
-        self.root.location = (x, y, 0)
+        self.root.location = (x, y, self.z)
         a = self._piste(self.angle, t, lambda q: {"a": math.radians(q[1])}, .35)["a"]
         self.root.rotation_euler = (0, 0, a)
         key(self.root, f, "location", "rotation_euler")
@@ -233,6 +290,21 @@ class Perso:
             key(e, f, "rotation_euler")
         if self.visage:
             self._visage(t, f)
+            e = next(n for n in self.marque.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Emission Strength"]
+            e.default_value = self._piste(self.pm, t, lambda a: {"a": a[1]}, .12)["a"]
+            e.keyframe_insert("default_value", frame=f)
+        if self.lattes:
+            k = self._piste(self.pf, t, lambda a: {"a": a[1]}, .1)["a"]
+            for i, (e, x0) in enumerate(self.lattes):
+                s = -1 if x0 < 0 else 1
+                e.location = (x0 + s * .07 * k, -.335 - .05 * k * (i % 2 + .4), .44)
+                e.rotation_euler = (.12 * k * (i % 2), s * (.3 if abs(x0) < .1 else .1) * k, 0)
+                key(e, f, "location", "rotation_euler")
+            self.oeil.scale = (1, 1, 1 if (t % 1.9) > .12 else .1) if self.oeil_on else (.001,) * 3
+            key(self.oeil, f, "scale")
+            e = next(n for n in self.fente.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Emission Strength"]
+            e.default_value = .5 if self.oeil_on else 7 + 25 * min(k, .5)
+            e.keyframe_insert("default_value", frame=f)
 
     def _visage(self, t, f):
         q = self._piste(self.ex, t, lambda e: dict(enumerate(EXPR[e[1]])), .12)

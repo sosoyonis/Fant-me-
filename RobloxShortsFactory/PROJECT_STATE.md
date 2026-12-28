@@ -1,17 +1,20 @@
 # État du projet
-**Fonctionne (testé)** : scène JSON → 3D → MP4 1080x1920 muet ; cache par scène ; reprise ; contrôle qualité ; file d'attente (`--story a.json b.json`, non testée à plusieurs) ; mémoire narrative ; 6 tests.
-**Bibliothèque** : 2 personnages (Naël, Le Portier), 1 décor (donjon), 15 animations, 8 caméras, 6 effets, 8 expressions. Toutes les animations et caméras n'ont pas encore été vues à l'image.
-**Pas fait** : son, voix, sous-titres, interface, idée → vidéo automatique, 7 décors.
+**En cours** : épisode 1 « Le rang qui n'existe pas » (84 s, 44 plans). Voix reçue (Sid), découpage fait, brouillon à valider par l'utilisateur, puis rendu standard.
+
+**Fonctionne (testé)** : scène JSON → 3D → MP4 1080x1920 avec voix, musique, bruitages et sous-titres mot à mot ; cache par scène ; reprise ; rendu de plusieurs plans en parallèle (`--paralleles`) ; contrôle qualité image et son ; mémoire narrative ; 6 tests.
+**Bibliothèque** : Naël, Ilan, Le Portier, chasseurs et figurants à variantes (`var`) ; 4 décors (donjon, ville, ceremonie, vide) ; 27 animations ; 8 caméras ; 9 effets ; 30+ sons synthétisés.
+**Pas fait** : interface, idée → vidéo automatique, décors école, forêt, château, arène, maison, temple.
 
 **Décisions**
-- Personnages, décors et effets générés par code : gratuits, originaux, légers.
-- Sans GPU : Cycles CPU (plus rapide qu'Eevee logiciel, mesuré).
-- Univers « Le Registre », héros Naël, pouvoir Écho (encaisser un coup puis le rendre).
-
-**Vitesse mesurée** (4 coeurs, sans GPU) : eco ~3 s/image à 12 i/s ; standard ~12 s/image à 24 i/s, soit ~4 h pour 50 s. Cinéma 1080p non mesuré.
+- Tout est généré par code (3D, musique, bruitages) : gratuit et libre de droits.
+- Sans GPU : Cycles CPU. L'utilisateur est sur téléphone (Galaxy S24) : rendus dans la session cloud.
+- Plans calés sur la voix par `debut` (secondes), voir `projects/ep01_plans.py` (écrit `ep01.json`).
+- Voix : MP3 ElevenLabs fourni par l'utilisateur. Temps des mots : reconnaissance locale (sherpa-onnx + parakeet v3, modèle GitHub) puis `montage/mots.py`.
+- Univers « Le Registre » : voir `univers/bible.json`. Épisode à enregistrer avec `memoire.py valider` après publication.
 
 **Problèmes connus**
-- L utilisateur est sur téléphone (Galaxy S24) : tous les rendus se font dans la session cloud, sans GPU.
-- Standard = 540x960 agrandi en 1080x1920 et 24 i/s sans GPU ; petits textes des panneaux peu nets.
+- Toucher à `engine/` refait tous les plans : finir les réglages en brouillon avant le standard.
+- La reconnaissance de voix n'est pas encore un script du projet. Jamais testé sous Windows ni avec GPU.
+- Bruitages synthétiques (foule surtout) : à juger à l'oreille par l'utilisateur.
 
-**Validé** : style, Naël, histoire ép. 1. **Prochaine étape** : recevoir le MP3 de la voix (texte `univers/ep01_voix.txt`), puis décors ville et cérémonie, Ilan et figurants, sous-titres, sons.
+**Prochaine étape** : retours sur le brouillon, corrections, rendu standard.

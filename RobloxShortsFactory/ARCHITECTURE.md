@@ -8,7 +8,8 @@ engine/environments.py  décors                               engine/effects.py 
 assets/characters/      un JSON par personnage (couleurs, échelle)
 univers/                bible.json (règles), memoire.json (état), epNN.json (scénarios)
 projects/               vidéos décrites en JSON       cache/, exports/   générés, hors git
-scripts/                audit.py, memoire.py          tests/             tests sans rendu
+montage/                mots.py (texte calé sur la voix), sous_titres.py, sons.py, audio.py (mixage)
+scripts/                audit.py, memoire.py, planche.py (planche contact)          tests/             tests sans rendu
 ```
 **Cache** : dossier `cache/<vidéo>/<scène>_<qualité>_<empreinte>`. L'empreinte couvre la scène, ses personnages, la qualité et le moteur : seule une scène modifiée est refaite. Une image écrite n'est jamais refaite, donc relancer la commande = reprise.
 **Moteur** : GPU détecté → Eevee (eco, standard) ou Cycles GPU (cinema). Sans GPU → Cycles CPU.

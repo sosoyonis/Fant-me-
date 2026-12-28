@@ -60,7 +60,7 @@ class Scene:
         sc.view_settings.view_transform = "AgX"
         sc.view_settings.look = "AgX - Punchy"
         sc.view_settings.exposure = s.get("exposition", .85)
-        self.persos = {p["id"]: Perso(p["id"], p["modele"]) for p in s.get("persos", [])}
+        self.persos = {p["id"]: Perso(p["id"], p["modele"], p) for p in s.get("persos", [])}
         for p in s.get("persos", []):
             self.persos[p["id"]].prepare(p)
         A = DECORS[s["decor"]](s.get("options_decor", {}))
@@ -69,7 +69,7 @@ class Scene:
         A += [EFFETS[e["type"]](e, self) for e in s.get("effets", [])]
         A += [p.poser for p in self.persos.values()]
         A.append(cameras.installer(s["camera"], self, s["duree"]))
-        self.n = round(s["duree"] * q["fps"])
+        self.n = s.get("_n") or round(s["duree"] * q["fps"])
         for f in range(-1, self.n + 1):
             t = f / q["fps"]
             for a in A:

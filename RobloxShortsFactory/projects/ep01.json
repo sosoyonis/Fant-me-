@@ -1,0 +1,6140 @@
+{
+ "id": "ep01",
+ "titre": "Le rang qui n'existe pas",
+ "audio": {
+  "voix": "assets/audio/voix/ep01.mp3",
+  "mots": "univers/ep01_mots.json",
+  "importants": [
+   "pire",
+   "rang",
+   "seuils",
+   "monstres",
+   "marque",
+   "registre",
+   "argile",
+   "astre",
+   "légende",
+   "or",
+   "zéro",
+   "naël",
+   "portier",
+   "pire",
+   "enferme",
+   "frappe",
+   "mourir",
+   "relève",
+   "mémorisé",
+   "force",
+   "puissance",
+   "colosse",
+   "fissure",
+   "six"
+  ],
+  "intensite": [
+   [
+    0,
+    0.7
+   ],
+   [
+    5.6,
+    0.4
+   ],
+   [
+    10.6,
+    0.7
+   ],
+   [
+    13,
+    0.35
+   ],
+   [
+    24.5,
+    0.7
+   ],
+   [
+    27.6,
+    0.2
+   ],
+   [
+    32.4,
+    0.45
+   ],
+   [
+    36,
+    0.5
+   ],
+   [
+    41,
+    0.8
+   ],
+   [
+    46.2,
+    0.15
+   ],
+   [
+    47.4,
+    0.75
+   ],
+   [
+    53.4,
+    0.3
+   ],
+   [
+    57.2,
+    0.9
+   ],
+   [
+    58.5,
+    0.05
+   ],
+   [
+    60.3,
+    0.4
+   ],
+   [
+    65.8,
+    0.8
+   ],
+   [
+    69.5,
+    0.3
+   ],
+   [
+    70.7,
+    1
+   ],
+   [
+    74.3,
+    0.3
+   ],
+   [
+    78.2,
+    0.1
+   ],
+   [
+    81,
+    0.4
+   ]
+  ]
+ },
+ "scenes": [
+  {
+   "id": "p01",
+   "debut": 0,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 180,
+     "actions": [
+      [
+       0,
+       "attendre"
+      ],
+      [
+       1.5,
+       "surpris"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "vent": 0.7,
+     "pos": [
+      0,
+      -1.5
+     ]
+    },
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "pas_lourd"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "trajet": [
+      [
+       0,
+       0,
+       8.4
+      ],
+      [
+       3.04,
+       0,
+       4.6
+      ]
+     ]
+    }
+   ],
+   "camera": {
+    "type": "revelation",
+    "de": [
+     1.3,
+     -5.4,
+     0.7
+    ],
+    "vers": [
+     1.0,
+     -8.8,
+     2.2
+    ],
+    "vise_de": [
+     0,
+     -1.5,
+     1.5
+    ],
+    "cible": [
+     0,
+     3,
+     2.9
+    ],
+    "focale": 32,
+    "ouverture": 4,
+    "secousses": [
+     [
+      0.75,
+      0.06
+     ],
+     [
+      1.55,
+      0.08
+     ],
+     [
+      2.35,
+      0.1
+     ]
+    ]
+   },
+   "effets": [
+    {
+     "type": "portail"
+    },
+    {
+     "type": "particules",
+     "couleur": "#25E6D2",
+     "nombre": 45
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -2.6,
+      -3.6,
+      3.6
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.4
+     ],
+     "force": 260,
+     "couleur": "#FFB878",
+     "taille": 1
+    },
+    {
+     "pos": [
+      3,
+      -3,
+      5
+     ],
+     "vers": [
+      0,
+      5,
+      3.5
+     ],
+     "force": 700,
+     "couleur": "#9FB4FF",
+     "taille": 3
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "grave",
+     1
+    ],
+    [
+     0.75,
+     "pas",
+     0.8
+    ],
+    [
+     1.55,
+     "pas",
+     0.9
+    ],
+    [
+     2.35,
+     "pas",
+     1
+    ]
+   ],
+   "duree": 3.04
+  },
+  {
+   "id": "p02",
+   "debut": 3.04,
+   "decor": "vide",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "voir_main"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ],
+      [
+       1.1,
+       "triste"
+      ]
+     ],
+     "marque": [
+      [
+       0,
+       6
+      ],
+      [
+       1.2,
+       0.3
+      ]
+     ],
+     "pos": [
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "type": "gros_plan",
+    "cible": [
+     0,
+     0,
+     2.35
+    ],
+    "dist": 7.4,
+    "cote": -8,
+    "focale": 48
+   },
+   "effets": [
+    {
+     "type": "panneau",
+     "titre": "RANG ???",
+     "pos": [
+      0,
+      0.5,
+      4.15
+     ],
+     "t": 0.3,
+     "couleur": "#B9C4D6",
+     "sous": "Introuvable dans le Registre."
+    },
+    {
+     "type": "particules",
+     "couleur": "#B9C4D6",
+     "nombre": 20,
+     "pos": [
+      0,
+      1
+     ],
+     "zone": [
+      5,
+      4
+     ],
+     "hauteur": 4
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.2,
+      -2.8,
+      3.2
+     ],
+     "vers": [
+      0,
+      0,
+      1.6
+     ],
+     "force": 120.0,
+     "couleur": "#FFE3C4",
+     "taille": 1.4
+    },
+    {
+     "pos": [
+      -2.2,
+      1.6,
+      2.8
+     ],
+     "vers": [
+      0,
+      0,
+      1.7
+     ],
+     "force": 110.0,
+     "couleur": "#7FC8FF",
+     "taille": 0.8
+    }
+   ],
+   "sons": [
+    [
+     0.3,
+     "interface",
+     0.8
+    ],
+    [
+     1.2,
+     "extinction",
+     0.7
+    ]
+   ],
+   "duree": 2.56
+  },
+  {
+   "id": "p03",
+   "debut": 5.6,
+   "decor": "ville",
+   "persos": [
+    {
+     "id": "f0",
+     "modele": "figurant",
+     "angle": 180,
+     "actions": [
+      [
+       0.0,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "var": 1,
+     "pos": [
+      -1.4,
+      0
+     ]
+    },
+    {
+     "id": "f1",
+     "modele": "figurant",
+     "angle": 170,
+     "actions": [
+      [
+       -0.37,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "var": 4,
+     "pos": [
+      1.2,
+      1.4
+     ]
+    },
+    {
+     "id": "f2",
+     "modele": "figurant",
+     "angle": 185,
+     "actions": [
+      [
+       -0.74,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "var": 9,
+     "pos": [
+      0.1,
+      3.4
+     ]
+    }
+   ],
+   "camera": {
+    "type": "travelling",
+    "de": [
+     0.5,
+     -9,
+     1.5
+    ],
+    "vers": [
+     0.3,
+     -5.2,
+     1.0
+    ],
+    "cible": [
+     0,
+     9,
+     4.0
+    ],
+    "focale": 30,
+    "ouverture": 5.6,
+    "secousses": [
+     [
+      0.9,
+      0.08
+     ]
+    ]
+   },
+   "effets": [
+    {
+     "type": "portail",
+     "pos": [
+      0,
+      12,
+      4.6
+     ],
+     "rayon": 4,
+     "echelle": [
+      [
+       0,
+       0
+      ],
+      [
+       0.7,
+       0
+      ],
+      [
+       1.6,
+       1
+      ]
+     ]
+    },
+    {
+     "type": "flash",
+     "pos": [
+      0,
+      9,
+      5
+     ],
+     "t": 0.75,
+     "couleur": "#25E6D2",
+     "force": 4000
+    }
+   ],
+   "lumieres": [],
+   "sons": [
+    [
+     0.5,
+     "ouverture",
+     1
+    ]
+   ],
+   "duree": 3.2
+  },
+  {
+   "id": "p04",
+   "debut": 8.8,
+   "decor": "ville",
+   "persos": [
+    {
+     "id": "f0",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       0.0,
+       "courir"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "peur"
+      ]
+     ],
+     "var": 1,
+     "trajet": [
+      [
+       0,
+       -1.5,
+       3
+      ],
+      [
+       1.84,
+       -1.6500000000000001,
+       -3.5
+      ]
+     ]
+    },
+    {
+     "id": "f1",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -0.3,
+       "courir"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "peur"
+      ]
+     ],
+     "var": 4,
+     "trajet": [
+      [
+       0,
+       1.3,
+       4
+      ],
+      [
+       1.84,
+       1.4300000000000002,
+       -2.5
+      ]
+     ]
+    },
+    {
+     "id": "f2",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -0.6,
+       "courir"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "peur"
+      ]
+     ],
+     "var": 9,
+     "trajet": [
+      [
+       0,
+       -0.1,
+       6
+      ],
+      [
+       1.84,
+       -0.11000000000000001,
+       -0.5
+      ]
+     ]
+    },
+    {
+     "id": "f3",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -0.8999999999999999,
+       "courir"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "peur"
+      ]
+     ],
+     "var": 12,
+     "trajet": [
+      [
+       0,
+       2.3,
+       6.5
+      ],
+      [
+       1.84,
+       2.53,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "camera": {
+    "type": "contre_plongee",
+    "cible": [
+     0,
+     6,
+     3.2
+    ],
+    "dist": 13,
+    "haut": 0.7,
+    "cote": 4,
+    "focale": 34,
+    "ouverture": 5.6,
+    "main": 0.05
+   },
+   "effets": [
+    {
+     "type": "portail",
+     "pos": [
+      0,
+      12,
+      4.6
+     ],
+     "rayon": 4
+    },
+    {
+     "type": "particules",
+     "couleur": "#25E6D2",
+     "nombre": 30,
+     "pos": [
+      0,
+      5
+     ],
+     "zone": [
+      9,
+      14
+     ]
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      3,
+      -7,
+      4
+     ],
+     "vers": [
+      0,
+      0,
+      1.4
+     ],
+     "force": 350,
+     "couleur": "#FFD0A0",
+     "taille": 2
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "foule_peur",
+     0.6
+    ]
+   ],
+   "duree": 1.84
+  },
+  {
+   "id": "p05",
+   "debut": 10.64,
+   "decor": "ville",
+   "persos": [
+    {
+     "id": "m0",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       0.0,
+       "pas_lourd"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "trajet": [
+      [
+       0,
+       0,
+       6
+      ],
+      [
+       2.32,
+       0.0,
+       3
+      ]
+     ],
+     "echelle": 2.5,
+     "couleurs": {
+      "lueur": "#FF3B30",
+      "corps": "#2A2024"
+     }
+    },
+    {
+     "id": "m1",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       -0.5,
+       "pas_lourd"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "trajet": [
+      [
+       0,
+       -2.9,
+       8
+      ],
+      [
+       2.32,
+       -3.3349999999999995,
+       5
+      ]
+     ],
+     "echelle": 1.8,
+     "couleurs": {
+      "lueur": "#FF3B30",
+      "corps": "#2A2024"
+     }
+    },
+    {
+     "id": "m2",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       -1.0,
+       "pas_lourd"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "trajet": [
+      [
+       0,
+       2.9,
+       8.6
+      ],
+      [
+       2.32,
+       3.3349999999999995,
+       5.6
+      ]
+     ],
+     "echelle": 2.0,
+     "couleurs": {
+      "lueur": "#FF3B30",
+      "corps": "#2A2024"
+     }
+    }
+   ],
+   "camera": {
+    "type": "contre_plongee",
+    "cible": [
+     0,
+     5,
+     3.0
+    ],
+    "dist": 12,
+    "haut": 0.45,
+    "cote": -7,
+    "focale": 36,
+    "ouverture": 5.6,
+    "secousses": [
+     [
+      0.4,
+      0.07
+     ],
+     [
+      1.2,
+      0.09
+     ],
+     [
+      2.0,
+      0.09
+     ]
+    ]
+   },
+   "effets": [
+    {
+     "type": "portail",
+     "pos": [
+      0,
+      12,
+      4.6
+     ],
+     "rayon": 4,
+     "couleur": "#FF4A3A"
+    },
+    {
+     "type": "particules",
+     "couleur": "#FF3B30",
+     "nombre": 40,
+     "pos": [
+      0,
+      3
+     ],
+     "zone": [
+      9,
+      12
+     ]
+    }
+   ],
+   "lumieres": [],
+   "sons": [
+    [
+     0.1,
+     "rugir",
+     0.9
+    ],
+    [
+     0.4,
+     "pas",
+     0.8
+    ],
+    [
+     1.2,
+     "pas",
+     0.9
+    ]
+   ],
+   "duree": 2.32
+  },
+  {
+   "id": "p06",
+   "debut": 12.96,
+   "decor": "ceremonie",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "marcher"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "sourire"
+      ]
+     ],
+     "trajet": [
+      [
+       0,
+       -0.75,
+       -4.2
+      ],
+      [
+       1.92,
+       -0.75,
+       -6
+      ]
+     ]
+    },
+    {
+     "id": "ilan",
+     "modele": "ilan",
+     "angle": 0,
+     "actions": [
+      [
+       -0.2,
+       "marcher"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "sourire"
+      ]
+     ],
+     "trajet": [
+      [
+       0,
+       0.75,
+       -4.2
+      ],
+      [
+       1.92,
+       0.75,
+       -6
+      ]
+     ]
+    }
+   ],
+   "camera": {
+    "type": "travelling",
+    "de": [
+     0.4,
+     -9.6,
+     1.9
+    ],
+    "vers": [
+     0.3,
+     -11.2,
+     1.9
+    ],
+    "cible": [
+     0,
+     -5.4,
+     1.75
+    ],
+    "doux": false,
+    "focale": 40,
+    "ouverture": 2.8
+   },
+   "effets": [],
+   "lumieres": [
+    {
+     "pos": [
+      2.5,
+      -9.5,
+      3.6
+     ],
+     "vers": [
+      0,
+      -5.5,
+      1.6
+     ],
+     "force": 200,
+     "couleur": "#FFE3C4",
+     "taille": 2
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "pas_leger",
+     0.5
+    ]
+   ],
+   "duree": 1.92
+  },
+  {
+   "id": "p07",
+   "debut": 14.88,
+   "decor": "vide",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       -0.35,
+       "voir_main"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "surpris"
+      ]
+     ],
+     "marque": [
+      [
+       0,
+       0
+      ],
+      [
+       0.45,
+       14
+      ]
+     ],
+     "pos": [
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "type": "gros_plan",
+    "cible": [
+     -0.4,
+     -0.45,
+     1.72
+    ],
+    "dist": 3.1,
+    "cote": -20,
+    "focale": 58,
+    "ouverture": 2.2
+   },
+   "effets": [
+    {
+     "type": "flash",
+     "pos": [
+      -0.5,
+      -1.1,
+      1.6
+     ],
+     "t": 0.45,
+     "couleur": "#FFB52E",
+     "force": 60,
+     "chute": 1.5
+    },
+    {
+     "type": "particules",
+     "couleur": "#FFB52E",
+     "nombre": 26,
+     "pos": [
+      -0.4,
+      -0.4
+     ],
+     "zone": [
+      1.6,
+      1.2
+     ],
+     "hauteur": 3,
+     "taille": 0.02,
+     "t": 0.45
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.2,
+      -2.8,
+      3.2
+     ],
+     "vers": [
+      0,
+      0,
+      1.6
+     ],
+     "force": 84.0,
+     "couleur": "#FFE3C4",
+     "taille": 1.4
+    },
+    {
+     "pos": [
+      -2.2,
+      1.6,
+      2.8
+     ],
+     "vers": [
+      0,
+      0,
+      1.7
+     ],
+     "force": 77.0,
+     "couleur": "#7FC8FF",
+     "taille": 0.8
+    }
+   ],
+   "sons": [
+    [
+     0.4,
+     "brillance",
+     1
+    ]
+   ],
+   "duree": 1.44
+  },
+  {
+   "id": "p08",
+   "debut": 16.32,
+   "decor": "ceremonie",
+   "persos": [
+    {
+     "id": "f0",
+     "modele": "figurant",
+     "angle": 180,
+     "actions": [
+      [
+       0.0,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "var": 2,
+     "pos": [
+      -2.2,
+      -3.2
+     ]
+    },
+    {
+     "id": "f1",
+     "modele": "figurant",
+     "angle": 180,
+     "actions": [
+      [
+       -0.37,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "var": 7,
+     "pos": [
+      -0.9,
+      -3.6
+     ]
+    },
+    {
+     "id": "f2",
+     "modele": "figurant",
+     "angle": 180,
+     "actions": [
+      [
+       -0.74,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "var": 11,
+     "pos": [
+      0.9,
+      -3.4
+     ]
+    },
+    {
+     "id": "f3",
+     "modele": "figurant",
+     "angle": 180,
+     "actions": [
+      [
+       -1.1099999999999999,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "var": 5,
+     "pos": [
+      2.2,
+      -3.0
+     ]
+    },
+    {
+     "id": "g",
+     "modele": "figurant",
+     "angle": 180,
+     "actions": [
+      [
+       0,
+       "toucher"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "var": 21,
+     "z": 0.4,
+     "pos": [
+      0,
+      1.3
+     ]
+    }
+   ],
+   "camera": {
+    "type": "revelation",
+    "de": [
+     0,
+     -6.5,
+     1.6
+    ],
+    "vers": [
+     0,
+     -9.5,
+     3.4
+    ],
+    "cible": [
+     0,
+     4,
+     3.5
+    ],
+    "focale": 30,
+    "ouverture": 5.6
+   },
+   "effets": [],
+   "lumieres": [],
+   "sons": [
+    [
+     0,
+     "choeur",
+     0.7
+    ]
+   ],
+   "options_decor": {
+    "cristal": [
+     [
+      0,
+      "#8FD8FF",
+      3
+     ]
+    ]
+   },
+   "duree": 1.94
+  },
+  {
+   "id": "p09",
+   "debut": 18.26,
+   "decor": "vide",
+   "persos": [
+    {
+     "id": "g",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "peur"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "triste"
+      ]
+     ],
+     "var": 3,
+     "coiffure": "court",
+     "pos": [
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "type": "gros_plan",
+    "cible": [
+     0,
+     0,
+     2.3
+    ],
+    "dist": 7.2,
+    "cote": 10,
+    "focale": 48
+   },
+   "effets": [
+    {
+     "type": "panneau",
+     "titre": "ARGILE",
+     "pos": [
+      0,
+      0.5,
+      4.1
+     ],
+     "t": 0.05,
+     "couleur": "#B07A52",
+     "etiquette": "RANG 1 / 7",
+     "sous": "Faible."
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.2,
+      -2.8,
+      3.2
+     ],
+     "vers": [
+      0,
+      0,
+      1.6
+     ],
+     "force": 96.0,
+     "couleur": "#FFE3C4",
+     "taille": 1.4
+    },
+    {
+     "pos": [
+      -2.2,
+      1.6,
+      2.8
+     ],
+     "vers": [
+      0,
+      0,
+      1.7
+     ],
+     "force": 88.0,
+     "couleur": "#7FC8FF",
+     "taille": 0.8
+    }
+   ],
+   "sons": [
+    [
+     0.05,
+     "interface",
+     0.8
+    ]
+   ],
+   "options_decor": {
+    "couleur": "#8A5A3A",
+    "contre": 500
+   },
+   "duree": 1.92
+  },
+  {
+   "id": "p10",
+   "debut": 20.18,
+   "decor": "vide",
+   "persos": [
+    {
+     "id": "g",
+     "modele": "chasseur",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "pouvoir"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "determine"
+      ]
+     ],
+     "var": 8,
+     "couleurs": {
+      "haut": "#F0EDE4",
+      "accent": "#FFD36A",
+      "cheveux": "#F2F0EA",
+      "meche": "#F2F0EA",
+      "metal": "#F4CF7A"
+     },
+     "coiffure": "long",
+     "pos": [
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "type": "contre_plongee",
+    "cible": [
+     0,
+     0,
+     2.45
+    ],
+    "dist": 7.2,
+    "haut": 0.5,
+    "cote": -12,
+    "focale": 42,
+    "ouverture": 3
+   },
+   "effets": [
+    {
+     "type": "panneau",
+     "titre": "ASTRE",
+     "pos": [
+      0,
+      0.7,
+      4.35
+     ],
+     "t": 0.05,
+     "couleur": "#9FD0FF",
+     "etiquette": "RANG 7 / 7",
+     "sous": "Légende."
+    },
+    {
+     "type": "rayons",
+     "pos": [
+      0,
+      1.6,
+      1.6
+     ],
+     "couleur": "#9FD0FF",
+     "force": 3
+    },
+    {
+     "type": "aura",
+     "suivre": "g",
+     "couleur": "#9FD0FF",
+     "t": 0
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.2,
+      -2.8,
+      3.2
+     ],
+     "vers": [
+      0,
+      0,
+      1.6
+     ],
+     "force": 120.0,
+     "couleur": "#FFE3C4",
+     "taille": 1.4
+    },
+    {
+     "pos": [
+      -2.2,
+      1.6,
+      2.8
+     ],
+     "vers": [
+      0,
+      0,
+      1.7
+     ],
+     "force": 110.0,
+     "couleur": "#7FC8FF",
+     "taille": 0.8
+    }
+   ],
+   "sons": [
+    [
+     0.05,
+     "interface",
+     0.8
+    ],
+    [
+     0.6,
+     "montee",
+     0.8
+    ]
+   ],
+   "duree": 2.08
+  },
+  {
+   "id": "p11",
+   "debut": 22.26,
+   "decor": "ceremonie",
+   "persos": [
+    {
+     "id": "ilan",
+     "modele": "ilan",
+     "angle": 180,
+     "actions": [
+      [
+       0.2,
+       "toucher"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "determine"
+      ]
+     ],
+     "z": 0.4,
+     "pos": [
+      0,
+      1.25
+     ]
+    },
+    {
+     "id": "f0",
+     "modele": "figurant",
+     "angle": -100,
+     "actions": [
+      [
+       0.0,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "var": 2,
+     "pos": [
+      3.6,
+      2.6
+     ]
+    },
+    {
+     "id": "f1",
+     "modele": "figurant",
+     "angle": -110,
+     "actions": [
+      [
+       -0.37,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "var": 7,
+     "pos": [
+      3.9,
+      4.0
+     ]
+    }
+   ],
+   "camera": {
+    "type": "rotation",
+    "cible": [
+     0,
+     1.6,
+     1.9
+    ],
+    "cote": -62,
+    "tour": 22,
+    "dist": 5.4,
+    "haut": 0.2,
+    "focale": 38,
+    "ouverture": 2.8
+   },
+   "effets": [
+    {
+     "type": "flash",
+     "pos": [
+      0,
+      1.2,
+      2.2
+     ],
+     "t": 1.75,
+     "couleur": "#FFB52E",
+     "force": 500,
+     "chute": 3
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -3.5,
+      -1.5,
+      3.5
+     ],
+     "vers": [
+      0,
+      1.3,
+      1.8
+     ],
+     "force": 160,
+     "couleur": "#FFE3C4",
+     "taille": 1.5
+    }
+   ],
+   "sons": [
+    [
+     0.2,
+     "suspense",
+     0.7
+    ],
+    [
+     1.75,
+     "brillance",
+     1
+    ]
+   ],
+   "options_decor": {
+    "cristal": [
+     [
+      0,
+      "#8FD8FF",
+      2
+     ],
+     [
+      1.75,
+      "#FFB52E",
+      16
+     ]
+    ]
+   },
+   "duree": 2.32
+  },
+  {
+   "id": "p12",
+   "debut": 24.58,
+   "decor": "ceremonie",
+   "persos": [
+    {
+     "id": "ilan",
+     "modele": "ilan",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "celebrer"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "cri"
+      ]
+     ],
+     "marque": [
+      [
+       0,
+       12
+      ]
+     ],
+     "pos": [
+      0,
+      -1.2
+     ]
+    }
+   ],
+   "camera": {
+    "type": "contre_plongee",
+    "cible": [
+     0,
+     -1.2,
+     2.5
+    ],
+    "dist": 7,
+    "haut": 0.6,
+    "cote": 10,
+    "focale": 42,
+    "ouverture": 3
+   },
+   "effets": [
+    {
+     "type": "panneau",
+     "titre": "RANG OR",
+     "pos": [
+      0,
+      -0.4,
+      4.5
+     ],
+     "t": 0,
+     "etiquette": "REGISTRE",
+     "sous": "Ilan. Puissance 280."
+    },
+    {
+     "type": "rayons",
+     "pos": [
+      0,
+      0.6,
+      1.8
+     ]
+    },
+    {
+     "type": "particules",
+     "couleur": "#FFB52E",
+     "nombre": 40,
+     "pos": [
+      0,
+      -1
+     ],
+     "zone": [
+      5,
+      4
+     ],
+     "vitesse": -1.6,
+     "taille": 0.05
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.2,
+      -4.0,
+      3.2
+     ],
+     "vers": [
+      0,
+      -1.2,
+      1.6
+     ],
+     "force": 120.0,
+     "couleur": "#FFE3C4",
+     "taille": 1.4
+    },
+    {
+     "pos": [
+      -2.2,
+      0.40000000000000013,
+      2.8
+     ],
+     "vers": [
+      0,
+      -1.2,
+      1.7
+     ],
+     "force": 110.0,
+     "couleur": "#7FC8FF",
+     "taille": 0.8
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "interface",
+     1
+    ],
+    [
+     0,
+     "victoire",
+     0.8
+    ]
+   ],
+   "duree": 1.12
+  },
+  {
+   "id": "p13",
+   "debut": 25.7,
+   "decor": "ceremonie",
+   "persos": [
+    {
+     "id": "f0",
+     "modele": "figurant",
+     "angle": 5,
+     "actions": [
+      [
+       0.0,
+       "acclamer"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 2,
+     "pos": [
+      -2.3,
+      -5.8
+     ]
+    },
+    {
+     "id": "f1",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -0.37,
+       "acclamer"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 7,
+     "pos": [
+      -1.15,
+      -5.3
+     ]
+    },
+    {
+     "id": "f2",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -0.74,
+       "acclamer"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 11,
+     "pos": [
+      0,
+      -5.7
+     ]
+    },
+    {
+     "id": "f3",
+     "modele": "figurant",
+     "angle": -5,
+     "actions": [
+      [
+       -1.1099999999999999,
+       "acclamer"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 5,
+     "pos": [
+      1.15,
+      -5.2
+     ]
+    },
+    {
+     "id": "f4",
+     "modele": "figurant",
+     "angle": -5,
+     "actions": [
+      [
+       -1.48,
+       "acclamer"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 14,
+     "pos": [
+      2.3,
+      -5.8
+     ]
+    },
+    {
+     "id": "f5",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -1.85,
+       "acclamer"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 17,
+     "pos": [
+      -1.7,
+      -4.0
+     ]
+    },
+    {
+     "id": "f6",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -2.2199999999999998,
+       "acclamer"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 19,
+     "pos": [
+      -0.5,
+      -3.9
+     ]
+    },
+    {
+     "id": "f7",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -2.59,
+       "acclamer"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 23,
+     "pos": [
+      0.6,
+      -4.0
+     ]
+    },
+    {
+     "id": "f8",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -2.96,
+       "acclamer"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 26,
+     "pos": [
+      1.8,
+      -3.9
+     ]
+    }
+   ],
+   "camera": {
+    "type": "travelling",
+    "de": [
+     -1.6,
+     -11.4,
+     1.5
+    ],
+    "vers": [
+     1.4,
+     -10.8,
+     1.8
+    ],
+    "cible": [
+     0,
+     -5.4,
+     1.75
+    ],
+    "focale": 36,
+    "ouverture": 3.5
+   },
+   "effets": [
+    {
+     "type": "particules",
+     "couleur": "#FFB52E",
+     "nombre": 60,
+     "pos": [
+      0,
+      -6
+     ],
+     "zone": [
+      7,
+      6
+     ],
+     "vitesse": -1.8,
+     "taille": 0.055,
+     "hauteur": 4.5
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.5,
+      -11,
+      4
+     ],
+     "vers": [
+      0,
+      -5.5,
+      1.6
+     ],
+     "force": 320,
+     "couleur": "#FFE3C4",
+     "taille": 2.5
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "foule_joie",
+     1
+    ]
+   ],
+   "duree": 1.92
+  },
+  {
+   "id": "p14",
+   "debut": 27.62,
+   "decor": "ceremonie",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 12,
+     "actions": [
+      [
+       0,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "peur"
+      ],
+      [
+       1.1,
+       "sourire"
+      ]
+     ],
+     "regard": [
+      0.6,
+      0
+     ],
+     "pos": [
+      -0.75,
+      -4
+     ]
+    },
+    {
+     "id": "ilan",
+     "modele": "ilan",
+     "angle": -25,
+     "actions": [
+      [
+       0,
+       "acclamer"
+      ],
+      [
+       0.6,
+       "pointer"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "sourire"
+      ]
+     ],
+     "pos": [
+      0.75,
+      -3.9
+     ]
+    }
+   ],
+   "camera": {
+    "type": "gros_plan",
+    "cible": [
+     0,
+     -4,
+     1.7
+    ],
+    "dist": 5.4,
+    "cote": 6,
+    "focale": 44,
+    "ouverture": 2.2
+   },
+   "effets": [],
+   "lumieres": [
+    {
+     "pos": [
+      2.2,
+      -7,
+      3.4
+     ],
+     "vers": [
+      0,
+      -4,
+      1.6
+     ],
+     "force": 170,
+     "couleur": "#FFE3C4",
+     "taille": 1.6
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "pas_leger",
+     0.3
+    ]
+   ],
+   "duree": 2.24
+  },
+  {
+   "id": "p15",
+   "debut": 29.86,
+   "decor": "ceremonie",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       -0.4,
+       "voir_main"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "surpris"
+      ],
+      [
+       1.5,
+       "peur"
+      ]
+     ],
+     "marque": [
+      [
+       0,
+       12
+      ],
+      [
+       0.55,
+       1
+      ],
+      [
+       0.7,
+       12
+      ],
+      [
+       0.95,
+       0.6
+      ],
+      [
+       1.1,
+       9
+      ],
+      [
+       1.3,
+       1
+      ],
+      [
+       1.45,
+       5
+      ],
+      [
+       1.7,
+       0
+      ]
+     ],
+     "pos": [
+      0,
+      -3
+     ]
+    }
+   ],
+   "camera": {
+    "type": "zoom_dramatique",
+    "cible": [
+     -0.35,
+     -3.4,
+     1.75
+    ],
+    "dist": 3.6,
+    "dist2": 2.8,
+    "cote": -18,
+    "focale": 54,
+    "ouverture": 2
+   },
+   "effets": [],
+   "lumieres": [
+    {
+     "pos": [
+      2,
+      -5.6,
+      3
+     ],
+     "vers": [
+      0,
+      -3,
+      1.6
+     ],
+     "force": 90,
+     "couleur": "#FFE3C4",
+     "taille": 1.5
+    }
+   ],
+   "sons": [
+    [
+     0.55,
+     "gresille",
+     0.7
+    ],
+    [
+     1.1,
+     "gresille",
+     0.7
+    ],
+    [
+     1.7,
+     "extinction",
+     1
+    ]
+   ],
+   "duree": 2.56
+  },
+  {
+   "id": "p16",
+   "debut": 32.42,
+   "decor": "ceremonie",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "surpris"
+      ]
+     ],
+     "marque": [
+      [
+       0,
+       0
+      ]
+     ],
+     "pos": [
+      0,
+      -3
+     ]
+    }
+   ],
+   "camera": {
+    "type": "zoom_dramatique",
+    "cible": [
+     0,
+     -3,
+     2.55
+    ],
+    "dist": 7.6,
+    "dist2": 6.6,
+    "cote": 0,
+    "focale": 44,
+    "ouverture": 2.5
+   },
+   "effets": [
+    {
+     "type": "panneau",
+     "titre": "RANG ZÉRO",
+     "pos": [
+      0,
+      -2.4,
+      4.25
+     ],
+     "t": 0,
+     "couleur": "#B9C4D6",
+     "sous": "Aucune puissance détectée."
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.2,
+      -5.8,
+      3.2
+     ],
+     "vers": [
+      0,
+      -3,
+      1.6
+     ],
+     "force": 96.0,
+     "couleur": "#FFE3C4",
+     "taille": 1.4
+    },
+    {
+     "pos": [
+      -2.2,
+      -1.4,
+      2.8
+     ],
+     "vers": [
+      0,
+      -3,
+      1.7
+     ],
+     "force": 88.0,
+     "couleur": "#7FC8FF",
+     "taille": 0.8
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "grave",
+     1
+    ],
+    [
+     0,
+     "interface",
+     0.8
+    ]
+   ],
+   "ambiance_force": 0.25,
+   "duree": 0.98
+  },
+  {
+   "id": "p17",
+   "debut": 33.4,
+   "decor": "ceremonie",
+   "persos": [
+    {
+     "id": "f0",
+     "modele": "figurant",
+     "angle": 5,
+     "actions": [
+      [
+       0.0,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 2,
+     "pos": [
+      -2.3,
+      -5.8
+     ]
+    },
+    {
+     "id": "f1",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -0.37,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 7,
+     "pos": [
+      -1.15,
+      -5.3
+     ]
+    },
+    {
+     "id": "f2",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -0.74,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 11,
+     "pos": [
+      0,
+      -5.7
+     ]
+    },
+    {
+     "id": "f3",
+     "modele": "figurant",
+     "angle": -5,
+     "actions": [
+      [
+       -1.1099999999999999,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 5,
+     "pos": [
+      1.15,
+      -5.2
+     ]
+    },
+    {
+     "id": "f4",
+     "modele": "figurant",
+     "angle": -5,
+     "actions": [
+      [
+       -1.48,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 14,
+     "pos": [
+      2.3,
+      -5.8
+     ]
+    },
+    {
+     "id": "f5",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -1.85,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 17,
+     "pos": [
+      -1.7,
+      -4.0
+     ]
+    },
+    {
+     "id": "f6",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -2.2199999999999998,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 19,
+     "pos": [
+      -0.5,
+      -3.9
+     ]
+    },
+    {
+     "id": "f7",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -2.59,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 23,
+     "pos": [
+      0.6,
+      -4.0
+     ]
+    },
+    {
+     "id": "f8",
+     "modele": "figurant",
+     "angle": 0,
+     "actions": [
+      [
+       -2.96,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 26,
+     "pos": [
+      1.8,
+      -3.9
+     ]
+    }
+   ],
+   "camera": {
+    "type": "contre_plongee",
+    "cible": [
+     0,
+     -5.6,
+     1.7
+    ],
+    "dist": 5.6,
+    "haut": 0.8,
+    "cote": -12,
+    "focale": 34,
+    "ouverture": 3.5,
+    "main": 0.04
+   },
+   "effets": [],
+   "lumieres": [
+    {
+     "pos": [
+      -2.5,
+      -11,
+      4
+     ],
+     "vers": [
+      0,
+      -5.5,
+      1.6
+     ],
+     "force": 300,
+     "couleur": "#FFC8A0",
+     "taille": 2.5
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "foule_rire",
+     1
+    ]
+   ],
+   "duree": 1.2
+  },
+  {
+   "id": "p18",
+   "debut": 34.6,
+   "decor": "ceremonie",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "triste"
+      ],
+      [
+       0.8,
+       "ferme"
+      ]
+     ],
+     "marque": [
+      [
+       0,
+       0
+      ]
+     ],
+     "pos": [
+      0,
+      -3
+     ]
+    },
+    {
+     "id": "f0",
+     "modele": "figurant",
+     "angle": 40,
+     "actions": [
+      [
+       0.0,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 2,
+     "pos": [
+      -2.0,
+      -1.9
+     ]
+    },
+    {
+     "id": "f1",
+     "modele": "figurant",
+     "angle": 80,
+     "actions": [
+      [
+       -0.37,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 7,
+     "pos": [
+      -2.6,
+      -3.6
+     ]
+    },
+    {
+     "id": "f2",
+     "modele": "figurant",
+     "angle": -40,
+     "actions": [
+      [
+       -0.74,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 5,
+     "pos": [
+      2.0,
+      -1.8
+     ]
+    },
+    {
+     "id": "f3",
+     "modele": "figurant",
+     "angle": -80,
+     "actions": [
+      [
+       -1.1099999999999999,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 14,
+     "pos": [
+      2.6,
+      -3.5
+     ]
+    },
+    {
+     "id": "f4",
+     "modele": "figurant",
+     "angle": 12,
+     "actions": [
+      [
+       -1.48,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 17,
+     "pos": [
+      -0.8,
+      -0.9
+     ]
+    },
+    {
+     "id": "f5",
+     "modele": "figurant",
+     "angle": -12,
+     "actions": [
+      [
+       -1.85,
+       "rire"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "rire"
+      ]
+     ],
+     "var": 23,
+     "pos": [
+      0.9,
+      -0.8
+     ]
+    }
+   ],
+   "camera": {
+    "type": "rotation",
+    "cible": [
+     0,
+     -3,
+     1.6
+    ],
+    "cote": -14,
+    "tour": 24,
+    "dist": 7.2,
+    "dist2": 6.2,
+    "haut": 0.9,
+    "focale": 42,
+    "ouverture": 2
+   },
+   "effets": [],
+   "lumieres": [
+    {
+     "pos": [
+      0,
+      -6,
+      5
+     ],
+     "vers": [
+      0,
+      -3,
+      1.5
+     ],
+     "force": 200,
+     "couleur": "#A8C4FF",
+     "taille": 1
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "foule_rire",
+     0.8
+    ]
+   ],
+   "duree": 1.26
+  },
+  {
+   "id": "p19",
+   "debut": 35.86,
+   "decor": "ville",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 180,
+     "actions": [
+      [
+       0,
+       "attendre"
+      ],
+      [
+       1.2,
+       "surpris"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "vent": 0.8,
+     "pos": [
+      0.6,
+      -3.2
+     ]
+    }
+   ],
+   "camera": {
+    "type": "travelling",
+    "de": [
+     -0.8,
+     -8.6,
+     1.1
+    ],
+    "vers": [
+     -0.4,
+     -7.2,
+     1.5
+    ],
+    "cible": [
+     0,
+     8,
+     3.6
+    ],
+    "focale": 30,
+    "ouverture": 5.6,
+    "secousses": [
+     [
+      1.0,
+      0.09
+     ]
+    ]
+   },
+   "effets": [
+    {
+     "type": "portail",
+     "pos": [
+      0,
+      12,
+      4.6
+     ],
+     "rayon": 4,
+     "echelle": [
+      [
+       0,
+       0
+      ],
+      [
+       0.8,
+       0
+      ],
+      [
+       1.5,
+       1
+      ]
+     ]
+    },
+    {
+     "type": "flash",
+     "pos": [
+      0,
+      9,
+      5
+     ],
+     "t": 0.85,
+     "couleur": "#25E6D2",
+     "force": 4000
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -3,
+      -6,
+      4
+     ],
+     "vers": [
+      0.6,
+      -3,
+      1.4
+     ],
+     "force": 160,
+     "couleur": "#FFC890",
+     "taille": 1.2
+    }
+   ],
+   "sons": [
+    [
+     0.6,
+     "ouverture",
+     1
+    ]
+   ],
+   "duree": 2.16
+  },
+  {
+   "id": "p20",
+   "debut": 38.02,
+   "decor": "ville",
+   "persos": [
+    {
+     "id": "c0",
+     "modele": "chasseur",
+     "angle": 0,
+     "actions": [
+      [
+       0.0,
+       "marcher"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "determine"
+      ]
+     ],
+     "var": 1,
+     "trajet": [
+      [
+       0,
+       -1.25,
+       3.5
+      ],
+      [
+       2.96,
+       -1.25,
+       1.1
+      ]
+     ]
+    },
+    {
+     "id": "c1",
+     "modele": "chasseur",
+     "angle": 0,
+     "actions": [
+      [
+       -0.25,
+       "marcher"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "determine"
+      ]
+     ],
+     "var": 4,
+     "trajet": [
+      [
+       0,
+       0.05,
+       2.8
+      ],
+      [
+       2.96,
+       0.05,
+       0.3999999999999999
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "modele": "chasseur",
+     "angle": 0,
+     "actions": [
+      [
+       -0.5,
+       "marcher"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "determine"
+      ]
+     ],
+     "var": 6,
+     "trajet": [
+      [
+       0,
+       1.35,
+       3.6
+      ],
+      [
+       2.96,
+       1.35,
+       1.2000000000000002
+      ]
+     ]
+    },
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "porter"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "triste"
+      ]
+     ],
+     "trajet": [
+      [
+       0,
+       -0.6,
+       6.1
+      ],
+      [
+       2.96,
+       -0.6,
+       3.7
+      ]
+     ],
+     "sac": true
+    }
+   ],
+   "camera": {
+    "type": "travelling",
+    "de": [
+     1.6,
+     -3.4,
+     0.9
+    ],
+    "vers": [
+     -1.2,
+     -4.0,
+     1.5
+    ],
+    "cible": [
+     -0.1,
+     2.6,
+     1.7
+    ],
+    "focale": 36,
+    "ouverture": 4
+   },
+   "effets": [
+    {
+     "type": "portail",
+     "pos": [
+      0,
+      12,
+      4.6
+     ],
+     "rayon": 4
+    },
+    {
+     "type": "particules",
+     "couleur": "#25E6D2",
+     "nombre": 24,
+     "pos": [
+      0,
+      3
+     ],
+     "zone": [
+      8,
+      10
+     ]
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      3,
+      -3,
+      4
+     ],
+     "vers": [
+      0,
+      2.5,
+      1.5
+     ],
+     "force": 330,
+     "couleur": "#FFD0A0",
+     "taille": 2
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "pas_leger",
+     0.7
+    ]
+   ],
+   "duree": 2.96
+  },
+  {
+   "id": "p21",
+   "debut": 40.98,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "c0",
+     "modele": "chasseur",
+     "angle": 0,
+     "actions": [
+      [
+       0.0,
+       "surpris"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "peur"
+      ]
+     ],
+     "var": 1,
+     "trajet": [
+      [
+       0,
+       -1.25,
+       0.6
+      ],
+      [
+       1,
+       -1.25,
+       0.6
+      ]
+     ]
+    },
+    {
+     "id": "c1",
+     "modele": "chasseur",
+     "angle": 0,
+     "actions": [
+      [
+       -0.25,
+       "surpris"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "peur"
+      ]
+     ],
+     "var": 4,
+     "trajet": [
+      [
+       0,
+       0.05,
+       -0.09999999999999998
+      ],
+      [
+       1,
+       0.05,
+       -0.09999999999999998
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "modele": "chasseur",
+     "angle": 0,
+     "actions": [
+      [
+       -0.5,
+       "surpris"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "peur"
+      ]
+     ],
+     "var": 6,
+     "trajet": [
+      [
+       0,
+       1.35,
+       0.7
+      ],
+      [
+       1,
+       1.35,
+       0.7
+      ]
+     ]
+    },
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "peur"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "peur"
+      ]
+     ],
+     "sac": true,
+     "pos": [
+      -0.3,
+      2.6
+     ]
+    }
+   ],
+   "camera": {
+    "type": "plan_large",
+    "cible": [
+     0,
+     0.8,
+     1.7
+    ],
+    "dist": 7.6,
+    "haut": 0.2,
+    "cote": 8,
+    "focale": 36,
+    "ouverture": 4,
+    "secousses": [
+     [
+      0.05,
+      0.2
+     ],
+     [
+      0.6,
+      0.22
+     ],
+     [
+      1.2,
+      0.25
+     ]
+    ]
+   },
+   "effets": [
+    {
+     "type": "portail"
+    },
+    {
+     "type": "particules",
+     "couleur": "#8A8078",
+     "nombre": 60,
+     "pos": [
+      0,
+      0.5
+     ],
+     "zone": [
+      7,
+      6
+     ],
+     "vitesse": -3,
+     "taille": 0.09,
+     "force": 0,
+     "hauteur": 6
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.5,
+      -5,
+      4
+     ],
+     "vers": [
+      0,
+      0.5,
+      1.5
+     ],
+     "force": 260,
+     "couleur": "#FFD0A0",
+     "taille": 2
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "tremblement",
+     1
+    ]
+   ],
+   "duree": 1.76
+  },
+  {
+   "id": "p22",
+   "debut": 42.74,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "c0",
+     "modele": "chasseur",
+     "angle": 180,
+     "actions": [
+      [
+       0.0,
+       "courir"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "cri"
+      ]
+     ],
+     "var": 1,
+     "trajet": [
+      [
+       0,
+       -1.25,
+       1.5
+      ],
+      [
+       1.2,
+       -1.25,
+       9.0
+      ]
+     ]
+    },
+    {
+     "id": "c1",
+     "modele": "chasseur",
+     "angle": 180,
+     "actions": [
+      [
+       -0.25,
+       "courir"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "cri"
+      ]
+     ],
+     "var": 4,
+     "trajet": [
+      [
+       0,
+       0.05,
+       0.8
+      ],
+      [
+       1.2,
+       0.05,
+       8.3
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "modele": "chasseur",
+     "angle": 180,
+     "actions": [
+      [
+       -0.5,
+       "courir"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "cri"
+      ]
+     ],
+     "var": 6,
+     "trajet": [
+      [
+       0,
+       1.35,
+       1.6
+      ],
+      [
+       1.2,
+       1.35,
+       9.1
+      ]
+     ]
+    },
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 180,
+     "actions": [
+      [
+       0,
+       "surpris"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "surpris"
+      ]
+     ],
+     "sac": true,
+     "pos": [
+      -1.5,
+      -0.6
+     ]
+    }
+   ],
+   "camera": {
+    "type": "travelling",
+    "de": [
+     1.0,
+     -6.4,
+     1.2
+    ],
+    "vers": [
+     0.7,
+     -5.6,
+     1.4
+    ],
+    "cible": [
+     0,
+     2,
+     1.8
+    ],
+    "focale": 34,
+    "ouverture": 4,
+    "main": 0.05
+   },
+   "effets": [
+    {
+     "type": "portail"
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -2.5,
+      -5,
+      4
+     ],
+     "vers": [
+      0,
+      0,
+      1.5
+     ],
+     "force": 260,
+     "couleur": "#FFD0A0",
+     "taille": 2
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "course",
+     0.8
+    ],
+    [
+     0.1,
+     "tremblement",
+     0.5
+    ]
+   ],
+   "duree": 1.2
+  },
+  {
+   "id": "p23",
+   "debut": 43.94,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 180,
+     "actions": [
+      [
+       0,
+       "courir"
+      ],
+      [
+       1.45,
+       "pointer"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "trajet": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1.4,
+       0,
+       4.4
+      ]
+     ],
+     "vent": 1
+    }
+   ],
+   "camera": {
+    "type": "poursuite",
+    "cible": "nael",
+    "decalage": [
+     0.7,
+     -5.4,
+     0.3
+    ],
+    "focale": 34,
+    "ouverture": 4
+   },
+   "effets": [
+    {
+     "type": "portail",
+     "echelle": [
+      [
+       0,
+       1
+      ],
+      [
+       0.5,
+       0.95
+      ],
+      [
+       1.55,
+       0
+      ]
+     ]
+    },
+    {
+     "type": "flash",
+     "pos": [
+      0,
+      9,
+      3.7
+     ],
+     "t": 1.5,
+     "couleur": "#25E6D2",
+     "force": 1500
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -2.5,
+      -4,
+      4
+     ],
+     "vers": [
+      0,
+      1,
+      1.5
+     ],
+     "force": 200,
+     "couleur": "#FFD0A0",
+     "taille": 2
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "course",
+     0.7
+    ],
+    [
+     0.6,
+     "fermeture",
+     1
+    ],
+    [
+     1.55,
+     "impact",
+     0.9
+    ]
+   ],
+   "duree": 2.24
+  },
+  {
+   "id": "p24",
+   "debut": 46.18,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "regarder"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "peur"
+      ]
+     ],
+     "pos": [
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "type": "revelation",
+    "de": [
+     0,
+     -4.5,
+     1.6
+    ],
+    "vers": [
+     1.5,
+     -8.5,
+     6.2
+    ],
+    "cible": [
+     0,
+     0.5,
+     1.0
+    ],
+    "focale": 34,
+    "ouverture": 5
+   },
+   "effets": [
+    {
+     "type": "particules",
+     "couleur": "#8A8078",
+     "nombre": 20,
+     "vitesse": -0.4,
+     "force": 0
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      0,
+      -1,
+      8
+     ],
+     "vers": [
+      0,
+      0,
+      0
+     ],
+     "force": 420,
+     "couleur": "#A8C4FF",
+     "taille": 0.6
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "vent",
+     0.8
+    ]
+   ],
+   "ambiance_force": 0.25,
+   "duree": 1.28
+  },
+  {
+   "id": "p25",
+   "debut": 47.46,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 180,
+     "actions": [
+      [
+       0,
+       "surpris"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "vent": 0.8,
+     "pos": [
+      0.9,
+      -2.6
+     ]
+    },
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "rugir"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "pos": [
+      0,
+      3.2
+     ]
+    }
+   ],
+   "camera": {
+    "type": "contre_plongee",
+    "cible": [
+     0,
+     1.6,
+     3.3
+    ],
+    "dist": 9.4,
+    "haut": 0.7,
+    "cote": -12,
+    "focale": 30,
+    "ouverture": 5,
+    "secousses": [
+     [
+      0.35,
+      0.16
+     ]
+    ]
+   },
+   "effets": [
+    {
+     "type": "particules",
+     "couleur": "#25E6D2",
+     "nombre": 40
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -3,
+      -4,
+      5
+     ],
+     "vers": [
+      0,
+      3,
+      3.5
+     ],
+     "force": 700,
+     "couleur": "#FFB070",
+     "taille": 2
+    },
+    {
+     "pos": [
+      0,
+      8,
+      7
+     ],
+     "vers": [
+      0,
+      3,
+      4
+     ],
+     "force": 1400,
+     "couleur": "#25E6D2",
+     "taille": 3
+    }
+   ],
+   "sons": [
+    [
+     0.2,
+     "rugir",
+     1
+    ],
+    [
+     0,
+     "grave",
+     1
+    ]
+   ],
+   "duree": 2.0
+  },
+  {
+   "id": "p26",
+   "debut": 49.46,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "pos": [
+      0,
+      3
+     ]
+    }
+   ],
+   "camera": {
+    "type": "rotation",
+    "cible": [
+     0,
+     2.4,
+     4.75
+    ],
+    "cote": -28,
+    "tour": 24,
+    "dist": 6.6,
+    "dist2": 5.6,
+    "haut": -1.2,
+    "focale": 44,
+    "ouverture": 2.8
+   },
+   "effets": [
+    {
+     "type": "particules",
+     "couleur": "#25E6D2",
+     "nombre": 25,
+     "pos": [
+      0,
+      1
+     ],
+     "zone": [
+      6,
+      5
+     ],
+     "hauteur": 8
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -3,
+      -2,
+      6
+     ],
+     "vers": [
+      0,
+      3,
+      5.6
+     ],
+     "force": 500,
+     "couleur": "#FFB070",
+     "taille": 1.5
+    },
+    {
+     "pos": [
+      3,
+      6,
+      7
+     ],
+     "vers": [
+      0,
+      3,
+      5.6
+     ],
+     "force": 900,
+     "couleur": "#25E6D2",
+     "taille": 2
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "respiration",
+     0.9
+    ]
+   ],
+   "duree": 1.76
+  },
+  {
+   "id": "p27",
+   "debut": 51.22,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 180,
+     "actions": [
+      [
+       0,
+       "peur"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "vent": 0.4,
+     "pos": [
+      0.5,
+      -1.6
+     ]
+    },
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "pas_lourd"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "trajet": [
+      [
+       0,
+       0,
+       4.4
+      ],
+      [
+       2.16,
+       0,
+       3.0
+      ]
+     ]
+    }
+   ],
+   "camera": {
+    "type": "zoom_dramatique",
+    "cible": [
+     0,
+     2.5,
+     3.1
+    ],
+    "dist": 9.2,
+    "dist2": 6.8,
+    "haut": -0.8,
+    "cote": -8,
+    "focale": 38,
+    "ouverture": 3.5,
+    "secousses": [
+     [
+      0.7,
+      0.1
+     ],
+     [
+      1.5,
+      0.12
+     ]
+    ]
+   },
+   "effets": [],
+   "lumieres": [
+    {
+     "pos": [
+      -3,
+      -3,
+      5
+     ],
+     "vers": [
+      0,
+      3,
+      3.5
+     ],
+     "force": 600,
+     "couleur": "#FFB070",
+     "taille": 2
+    }
+   ],
+   "sons": [
+    [
+     0.7,
+     "pas",
+     1
+    ],
+    [
+     1.5,
+     "pas",
+     1
+    ],
+    [
+     1.2,
+     "chaines",
+     0.7
+    ]
+   ],
+   "duree": 2.16
+  },
+  {
+   "id": "p28",
+   "debut": 53.38,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "pos": [
+      0,
+      3
+     ]
+    }
+   ],
+   "camera": {
+    "type": "zoom_dramatique",
+    "cible": [
+     0,
+     2.05,
+     3.35
+    ],
+    "dist": 6.4,
+    "dist2": 3.4,
+    "cote": -10,
+    "focale": 44,
+    "ouverture": 2.5
+   },
+   "effets": [
+    {
+     "type": "particules",
+     "couleur": "#25E6D2",
+     "nombre": 30,
+     "pos": [
+      0,
+      1
+     ],
+     "zone": [
+      4,
+      2.5
+     ],
+     "hauteur": 6,
+     "taille": 0.022
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -2.4,
+      -1.5,
+      4.6
+     ],
+     "vers": [
+      0,
+      2.4,
+      3.4
+     ],
+     "force": 200,
+     "couleur": "#FFB070",
+     "taille": 1.2
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "suspense",
+     1
+    ]
+   ],
+   "duree": 2.6
+  },
+  {
+   "id": "p29",
+   "debut": 55.98,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "fissure": [
+      [
+       0,
+       0
+      ],
+      [
+       0.12,
+       0.42
+      ],
+      [
+       0.22,
+       0
+      ],
+      [
+       0.48,
+       0.42
+      ],
+      [
+       0.58,
+       0
+      ],
+      [
+       0.84,
+       0.42
+      ],
+      [
+       0.94,
+       0
+      ]
+     ],
+     "pos": [
+      0,
+      3
+     ]
+    }
+   ],
+   "camera": {
+    "type": "gros_plan",
+    "cible": [
+     0,
+     2.05,
+     3.35
+    ],
+    "dist": 3.2,
+    "cote": 8,
+    "focale": 50,
+    "ouverture": 2.5,
+    "secousses": [
+     [
+      0.12,
+      0.07
+     ],
+     [
+      0.48,
+      0.07
+     ],
+     [
+      0.84,
+      0.09
+     ]
+    ]
+   },
+   "effets": [],
+   "lumieres": [
+    {
+     "pos": [
+      -2.4,
+      -1.5,
+      4.6
+     ],
+     "vers": [
+      0,
+      2.4,
+      3.4
+     ],
+     "force": 170,
+     "couleur": "#FFB070",
+     "taille": 1.2
+    }
+   ],
+   "sons": [
+    [
+     0.12,
+     "toc",
+     1
+    ],
+    [
+     0.48,
+     "toc",
+     1
+    ],
+    [
+     0.84,
+     "toc",
+     1
+    ]
+   ],
+   "duree": 1.28
+  },
+  {
+   "id": "p30",
+   "debut": 57.26,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 180,
+     "actions": [
+      [
+       0,
+       "encaisser"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "vent": 1,
+     "pos": [
+      0,
+      -1.7
+     ]
+    },
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       -0.2,
+       "marteler"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "pos": [
+      0,
+      1.9
+     ]
+    }
+   ],
+   "camera": {
+    "type": "contre_plongee",
+    "cible": [
+     0,
+     0.6,
+     3.0
+    ],
+    "dist": 8.4,
+    "haut": 0.6,
+    "cote": -20,
+    "focale": 30,
+    "ouverture": 5,
+    "secousses": [
+     [
+      0.5,
+      0.35
+     ]
+    ]
+   },
+   "effets": [
+    {
+     "type": "onde",
+     "t": 0.5,
+     "pos": [
+      0,
+      -1.2
+     ],
+     "debris": 36
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -3,
+      -4,
+      5
+     ],
+     "vers": [
+      0,
+      2,
+      3
+     ],
+     "force": 600,
+     "couleur": "#FFB070",
+     "taille": 2
+    }
+   ],
+   "sons": [
+    [
+     0.15,
+     "souffle",
+     1
+    ],
+    [
+     0.5,
+     "boum",
+     1
+    ]
+   ],
+   "duree": 1.28
+  },
+  {
+   "id": "p31",
+   "debut": 58.54,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 25,
+     "actions": [
+      [
+       0,
+       "au_sol"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "ferme"
+      ]
+     ],
+     "vent": 0.2,
+     "pos": [
+      0,
+      -1.5
+     ]
+    }
+   ],
+   "camera": {
+    "type": "travelling",
+    "de": [
+     1.7,
+     -4.9,
+     0.5
+    ],
+    "vers": [
+     1.3,
+     -4.4,
+     0.8
+    ],
+    "cible": [
+     0,
+     -1.8,
+     1.05
+    ],
+    "focale": 42,
+    "ouverture": 2.2
+   },
+   "effets": [
+    {
+     "type": "particules",
+     "couleur": "#A89C90",
+     "nombre": 60,
+     "pos": [
+      0,
+      -1.5
+     ],
+     "zone": [
+      5,
+      4
+     ],
+     "vitesse": -0.5,
+     "taille": 0.05,
+     "force": 0,
+     "hauteur": 3
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -1.5,
+      -1,
+      5
+     ],
+     "vers": [
+      0,
+      -1.5,
+      0.8
+     ],
+     "force": 300,
+     "couleur": "#BFD0FF",
+     "taille": 0.8
+    },
+    {
+     "pos": [
+      2,
+      -4.6,
+      2.2
+     ],
+     "vers": [
+      0,
+      -1.6,
+      1
+     ],
+     "force": 130,
+     "couleur": "#FFD0A0",
+     "taille": 1
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "acouphene",
+     0.6
+    ]
+   ],
+   "ambiance_force": 0.3,
+   "duree": 1.76
+  },
+  {
+   "id": "p32",
+   "debut": 60.3,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 15,
+     "actions": [
+      [
+       0,
+       "relever"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "ferme"
+      ],
+      [
+       0.55,
+       "determine"
+      ]
+     ],
+     "vent": 0.8,
+     "pos": [
+      0,
+      -1.5
+     ]
+    },
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "pos": [
+      0,
+      5
+     ]
+    }
+   ],
+   "camera": {
+    "type": "contre_plongee",
+    "cible": [
+     0,
+     -1.5,
+     1.65
+    ],
+    "dist": 5.6,
+    "haut": 0.4,
+    "cote": 14,
+    "focale": 36,
+    "ouverture": 2.4
+   },
+   "effets": [
+    {
+     "type": "particules",
+     "couleur": "#A89C90",
+     "nombre": 30,
+     "pos": [
+      0,
+      -1.5
+     ],
+     "zone": [
+      5,
+      4
+     ],
+     "taille": 0.04,
+     "force": 0
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.2,
+      -4.3,
+      3.2
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.6
+     ],
+     "force": 120.0,
+     "couleur": "#FFE3C4",
+     "taille": 1.4
+    },
+    {
+     "pos": [
+      -2.2,
+      0.10000000000000009,
+      2.8
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.7
+     ],
+     "force": 110.0,
+     "couleur": "#7FC8FF",
+     "taille": 0.8
+    }
+   ],
+   "sons": [
+    [
+     0.1,
+     "montee",
+     0.7
+    ]
+   ],
+   "duree": 1.2
+  },
+  {
+   "id": "p33",
+   "debut": 61.5,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "surpris"
+      ],
+      [
+       1.6,
+       "determine"
+      ]
+     ],
+     "regard": [
+      0,
+      0.9
+     ],
+     "vent": 0.6,
+     "marque": [
+      [
+       0,
+       0
+      ],
+      [
+       1.4,
+       10
+      ]
+     ],
+     "pos": [
+      0,
+      -1.5
+     ]
+    }
+   ],
+   "camera": {
+    "type": "gros_plan",
+    "cible": [
+     0,
+     -1.5,
+     2.6
+    ],
+    "dist": 7.4,
+    "cote": -10,
+    "haut": -0.6,
+    "focale": 44,
+    "ouverture": 2.6
+   },
+   "effets": [
+    {
+     "type": "panneau",
+     "titre": "ANALYSE...",
+     "pos": [
+      0,
+      -0.8,
+      4.35
+     ],
+     "t": 0.6,
+     "etiquette": "REGISTRE",
+     "sous": "Erreur : cible toujours en vie.",
+     "lignes": [
+      [
+       "CORPS",
+       "4 > 6"
+      ],
+      [
+       "NIVEAU",
+       "1 > 2"
+      ]
+     ]
+    },
+    {
+     "type": "particules",
+     "couleur": "#FFB52E",
+     "nombre": 20,
+     "pos": [
+      0,
+      -1.5
+     ],
+     "zone": [
+      4,
+      3
+     ]
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.2,
+      -4.3,
+      3.2
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.6
+     ],
+     "force": 120.0,
+     "couleur": "#FFE3C4",
+     "taille": 1.4
+    },
+    {
+     "pos": [
+      -2.2,
+      0.10000000000000009,
+      2.8
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.7
+     ],
+     "force": 110.0,
+     "couleur": "#7FC8FF",
+     "taille": 0.8
+    }
+   ],
+   "sons": [
+    [
+     0.6,
+     "interface",
+     1
+    ],
+    [
+     1.4,
+     "brillance",
+     0.6
+    ]
+   ],
+   "duree": 2.96
+  },
+  {
+   "id": "p34",
+   "debut": 64.46,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "voir_main"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "determine"
+      ]
+     ],
+     "vent": 0.8,
+     "marque": [
+      [
+       0,
+       14
+      ]
+     ],
+     "pos": [
+      -0.1,
+      -1.5
+     ]
+    }
+   ],
+   "camera": {
+    "type": "zoom_dramatique",
+    "cible": [
+     0,
+     -1.3,
+     2.7
+    ],
+    "dist": 7.6,
+    "dist2": 6.4,
+    "cote": 6,
+    "haut": -0.7,
+    "focale": 44,
+    "ouverture": 2.6
+   },
+   "effets": [
+    {
+     "type": "panneau",
+     "titre": "ÉCHO 1/1",
+     "pos": [
+      0,
+      -0.8,
+      4.3
+     ],
+     "t": 0,
+     "etiquette": "COUP MÉMORISÉ",
+     "sous": "Le Portier. Force : 220."
+    },
+    {
+     "type": "particules",
+     "couleur": "#FFB52E",
+     "nombre": 30,
+     "pos": [
+      0,
+      -1.5
+     ],
+     "zone": [
+      4,
+      3
+     ]
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.2,
+      -4.3,
+      3.2
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.6
+     ],
+     "force": 120.0,
+     "couleur": "#FFE3C4",
+     "taille": 1.4
+    },
+    {
+     "pos": [
+      -2.2,
+      0.10000000000000009,
+      2.8
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.7
+     ],
+     "force": 110.0,
+     "couleur": "#7FC8FF",
+     "taille": 0.8
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "interface",
+     1
+    ],
+    [
+     0,
+     "impact",
+     0.7
+    ]
+   ],
+   "duree": 1.36
+  },
+  {
+   "id": "p35",
+   "debut": 65.82,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "serrer"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "determine"
+      ]
+     ],
+     "vent": 1,
+     "marque": [
+      [
+       0,
+       14
+      ],
+      [
+       0.6,
+       30
+      ]
+     ],
+     "pos": [
+      0,
+      -1.5
+     ]
+    }
+   ],
+   "camera": {
+    "type": "zoom_dramatique",
+    "cible": [
+     -0.25,
+     -1.9,
+     1.75
+    ],
+    "dist": 4.4,
+    "dist2": 3.4,
+    "cote": -16,
+    "focale": 46,
+    "ouverture": 2.2,
+    "secousses": [
+     [
+      0.6,
+      0.05
+     ],
+     [
+      1.1,
+      0.07
+     ]
+    ]
+   },
+   "effets": [
+    {
+     "type": "aura",
+     "suivre": "nael",
+     "t": 0.4
+    },
+    {
+     "type": "particules",
+     "couleur": "#FFB52E",
+     "nombre": 40,
+     "pos": [
+      0,
+      -1.5
+     ],
+     "zone": [
+      3,
+      2
+     ],
+     "vitesse": 1.5
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.2,
+      -4.3,
+      3.2
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.6
+     ],
+     "force": 84.0,
+     "couleur": "#FFE3C4",
+     "taille": 1.4
+    },
+    {
+     "pos": [
+      -2.2,
+      0.10000000000000009,
+      2.8
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.7
+     ],
+     "force": 77.0,
+     "couleur": "#7FC8FF",
+     "taille": 0.8
+    }
+   ],
+   "sons": [
+    [
+     0.2,
+     "montee",
+     1
+    ]
+   ],
+   "duree": 1.76
+  },
+  {
+   "id": "p36",
+   "debut": 67.58,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       -0.6,
+       "pouvoir"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "cri"
+      ]
+     ],
+     "vent": 1,
+     "pos": [
+      0,
+      -1.5
+     ]
+    }
+   ],
+   "camera": {
+    "type": "rotation",
+    "cible": [
+     0,
+     -1.2,
+     2.3
+    ],
+    "cote": -34,
+    "tour": 60,
+    "dist": 7,
+    "dist2": 6.2,
+    "haut": -1.1,
+    "focale": 36,
+    "ouverture": 3.5,
+    "secousses": [
+     [
+      0,
+      0.06
+     ],
+     [
+      0.9,
+      0.12
+     ]
+    ]
+   },
+   "effets": [
+    {
+     "type": "aura",
+     "suivre": "nael",
+     "t": -0.5
+    },
+    {
+     "type": "eclairs",
+     "suivre": "nael"
+    },
+    {
+     "type": "poing",
+     "t": 2.6,
+     "de": [
+      0,
+      0.6,
+      3.9
+     ],
+     "vers": [
+      0,
+      -3,
+      3.5
+     ],
+     "duree": 1,
+     "taille": 0.001
+    },
+    {
+     "type": "onde",
+     "t": 0.1,
+     "pos": [
+      0,
+      -1.5
+     ],
+     "couleur": "#FFB52E",
+     "debris": 22
+    },
+    {
+     "type": "particules",
+     "couleur": "#FFB52E",
+     "nombre": 45,
+     "pos": [
+      0,
+      -1
+     ],
+     "zone": [
+      6,
+      5
+     ],
+     "vitesse": 1.6
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.2,
+      -4.3,
+      3.2
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.6
+     ],
+     "force": 72.0,
+     "couleur": "#FFE3C4",
+     "taille": 1.4
+    },
+    {
+     "pos": [
+      -2.2,
+      0.10000000000000009,
+      2.8
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.7
+     ],
+     "force": 66.0,
+     "couleur": "#7FC8FF",
+     "taille": 0.8
+    }
+   ],
+   "sons": [
+    [
+     0.05,
+     "impact",
+     1
+    ],
+    [
+     0,
+     "energie",
+     1
+    ]
+   ],
+   "duree": 2.0
+  },
+  {
+   "id": "p37",
+   "debut": 69.58,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "garde"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "ferme"
+      ],
+      [
+       0.3,
+       "determine"
+      ]
+     ],
+     "vent": 1,
+     "pos": [
+      0,
+      -1.5
+     ]
+    }
+   ],
+   "camera": {
+    "type": "zoom_dramatique",
+    "cible": [
+     0,
+     -1.75,
+     1.93
+    ],
+    "dist": 3.4,
+    "dist2": 2.3,
+    "cote": 6,
+    "focale": 56,
+    "ouverture": 1.8
+   },
+   "effets": [
+    {
+     "type": "particules",
+     "couleur": "#FFB52E",
+     "nombre": 30,
+     "pos": [
+      0,
+      -1.8
+     ],
+     "zone": [
+      3,
+      1.5
+     ],
+     "hauteur": 3,
+     "vitesse": 1.2,
+     "taille": 0.022
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      1.6,
+      -3.6,
+      1.0
+     ],
+     "vers": [
+      0,
+      -1.6,
+      1.9
+     ],
+     "force": 80,
+     "couleur": "#FFB52E",
+     "taille": 0.8
+    },
+    {
+     "pos": [
+      -1.8,
+      -0.5,
+      3
+     ],
+     "vers": [
+      0,
+      -1.6,
+      1.9
+     ],
+     "force": 100,
+     "couleur": "#25E6D2",
+     "taille": 0.8
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "aspiration",
+     1
+    ]
+   ],
+   "duree": 1.12
+  },
+  {
+   "id": "p38",
+   "debut": 70.7,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 180,
+     "actions": [
+      [
+       0,
+       "coup"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "cri"
+      ]
+     ],
+     "vent": 1,
+     "pos": [
+      0,
+      -4.2
+     ]
+    },
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "surpris"
+      ],
+      [
+       0.75,
+       "projete"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "pos": [
+      0,
+      3.4
+     ]
+    }
+   ],
+   "camera": {
+    "type": "contre_plongee",
+    "cible": [
+     0,
+     0.4,
+     2.9
+    ],
+    "dist": 9.4,
+    "haut": 0.9,
+    "cote": -19,
+    "focale": 32,
+    "ouverture": 5,
+    "secousses": [
+     [
+      0.72,
+      0.35
+     ]
+    ]
+   },
+   "effets": [
+    {
+     "type": "poing",
+     "t": 0.42,
+     "de": [
+      0,
+      -3.4,
+      2.6
+     ],
+     "vers": [
+      0,
+      3.0,
+      3.2
+     ],
+     "duree": 0.3,
+     "taille": 1.25
+    },
+    {
+     "type": "onde",
+     "t": 0.42,
+     "pos": [
+      0,
+      -4
+     ],
+     "couleur": "#FFB52E",
+     "debris": 12
+    },
+    {
+     "type": "flash",
+     "pos": [
+      0,
+      1,
+      3.3
+     ],
+     "t": 0.72,
+     "couleur": "#FFB52E",
+     "force": 5000,
+     "chute": 5
+    },
+    {
+     "type": "aura",
+     "suivre": "nael",
+     "t": -1
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -4,
+      -5,
+      5
+     ],
+     "vers": [
+      0,
+      1,
+      2.5
+     ],
+     "force": 600,
+     "couleur": "#FFD0A0",
+     "taille": 2
+    }
+   ],
+   "sons": [
+    [
+     0.3,
+     "souffle",
+     1
+    ],
+    [
+     0.72,
+     "boum",
+     1
+    ]
+   ],
+   "duree": 1.44
+  },
+  {
+   "id": "p39",
+   "debut": 72.14,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       -0.1,
+       "projete"
+      ],
+      [
+       1.6,
+       "vaincu"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "trajet": [
+      [
+       0,
+       3.6,
+       -4
+      ],
+      [
+       1.5,
+       3.7,
+       9.2
+      ]
+     ]
+    }
+   ],
+   "camera": {
+    "type": "travelling",
+    "de": [
+     -2.6,
+     -7.2,
+     2.0
+    ],
+    "vers": [
+     -1.6,
+     -3.4,
+     2.4
+    ],
+    "cible": [
+     3.4,
+     3.6,
+     2.8
+    ],
+    "focale": 28,
+    "ouverture": 5.6,
+    "secousses": [
+     [
+      0.42,
+      0.2
+     ],
+     [
+      0.86,
+      0.22
+     ],
+     [
+      1.3,
+      0.3
+     ]
+    ]
+   },
+   "effets": [
+    {
+     "type": "flash",
+     "pos": [
+      2.4,
+      -0.4,
+      3
+     ],
+     "t": 0.42,
+     "couleur": "#FFB52E",
+     "force": 1600,
+     "chute": 8
+    },
+    {
+     "type": "flash",
+     "pos": [
+      2.4,
+      3.4,
+      3
+     ],
+     "t": 0.86,
+     "couleur": "#FFB52E",
+     "force": 1600,
+     "chute": 8
+    },
+    {
+     "type": "flash",
+     "pos": [
+      2.4,
+      7,
+      3
+     ],
+     "t": 1.3,
+     "couleur": "#FFB52E",
+     "force": 1600,
+     "chute": 8
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -3,
+      -6,
+      6
+     ],
+     "vers": [
+      3,
+      3,
+      2.5
+     ],
+     "force": 1100,
+     "couleur": "#FFD0A0",
+     "taille": 3
+    }
+   ],
+   "sons": [
+    [
+     0.42,
+     "colonne",
+     1
+    ],
+    [
+     0.86,
+     "colonne",
+     1
+    ],
+    [
+     1.3,
+     "boum",
+     1
+    ]
+   ],
+   "options_decor": {
+    "casse": [
+     [
+      1,
+      0.6,
+      0.4
+     ],
+     [
+      1,
+      4.4,
+      0.84
+     ],
+     [
+      1,
+      8.2,
+      1.28
+     ]
+    ]
+   },
+   "duree": 2.16
+  },
+  {
+   "id": "p40",
+   "debut": 74.3,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "vaincu"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "fissure": [
+      [
+       0,
+       0
+      ],
+      [
+       0.35,
+       0.4
+      ],
+      [
+       0.5,
+       0.3
+      ],
+      [
+       0.8,
+       1
+      ]
+     ],
+     "pos": [
+      0,
+      5
+     ]
+    }
+   ],
+   "camera": {
+    "type": "zoom_dramatique",
+    "cible": [
+     0,
+     4.5,
+     1.9
+    ],
+    "dist": 5.4,
+    "dist2": 3.9,
+    "cote": -8,
+    "haut": 0.9,
+    "focale": 42,
+    "ouverture": 2.5,
+    "secousses": [
+     [
+      0.35,
+      0.06
+     ],
+     [
+      0.8,
+      0.1
+     ]
+    ]
+   },
+   "effets": [
+    {
+     "type": "particules",
+     "couleur": "#8A8078",
+     "nombre": 30,
+     "pos": [
+      0,
+      3
+     ],
+     "zone": [
+      4,
+      3
+     ],
+     "vitesse": -0.6,
+     "taille": 0.04,
+     "force": 0
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -2.6,
+      0.5,
+      4
+     ],
+     "vers": [
+      0,
+      4.6,
+      2.1
+     ],
+     "force": 260,
+     "couleur": "#BFD0FF",
+     "taille": 1.2
+    }
+   ],
+   "sons": [
+    [
+     0.35,
+     "craque",
+     0.8
+    ],
+    [
+     0.8,
+     "craque",
+     1
+    ]
+   ],
+   "duree": 1.76
+  },
+  {
+   "id": "p41",
+   "debut": 76.06,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 180,
+     "actions": [
+      [
+       0,
+       "marcher"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "trajet": [
+      [
+       0,
+       0.2,
+       -0.6
+      ],
+      [
+       2.1,
+       0.1,
+       0.9
+      ]
+     ],
+     "vent": 0.3
+    },
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "vaincu"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "fissure": [
+      [
+       0,
+       1
+      ]
+     ],
+     "pos": [
+      0,
+      5
+     ]
+    }
+   ],
+   "camera": {
+    "type": "travelling",
+    "de": [
+     1.5,
+     -5.4,
+     1.5
+    ],
+    "vers": [
+     1.1,
+     -3.9,
+     1.7
+    ],
+    "cible": [
+     0,
+     3,
+     1.95
+    ],
+    "focale": 36,
+    "ouverture": 3.5
+   },
+   "effets": [
+    {
+     "type": "particules",
+     "couleur": "#25E6D2",
+     "nombre": 20,
+     "pos": [
+      0,
+      3
+     ],
+     "zone": [
+      4,
+      4
+     ]
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -2.6,
+      0.5,
+      4
+     ],
+     "vers": [
+      0,
+      4.6,
+      2.1
+     ],
+     "force": 260,
+     "couleur": "#BFD0FF",
+     "taille": 1.2
+    }
+   ],
+   "sons": [
+    [
+     0,
+     "suspense",
+     1
+    ],
+    [
+     0,
+     "pas_leger",
+     0.4
+    ]
+   ],
+   "ambiance_force": 0.3,
+   "duree": 2.14
+  },
+  {
+   "id": "p42",
+   "debut": 78.2,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "vaincu"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "fissure": [
+      [
+       0,
+       1
+      ]
+     ],
+     "oeil": true,
+     "pos": [
+      0,
+      5
+     ]
+    }
+   ],
+   "camera": {
+    "type": "zoom_dramatique",
+    "cible": [
+     0,
+     4.45,
+     2.2
+    ],
+    "dist": 2.7,
+    "dist2": 2.3,
+    "cote": 0,
+    "haut": 0.8,
+    "focale": 50,
+    "ouverture": 2.8
+   },
+   "effets": [
+    {
+     "type": "flash",
+     "pos": [
+      -0.3,
+      3.4,
+      2.4
+     ],
+     "t": 0,
+     "couleur": "#FFB52E",
+     "force": 40,
+     "chute": 0.3
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -1.5,
+      2,
+      3.2
+     ],
+     "vers": [
+      0,
+      4.6,
+      2.1
+     ],
+     "force": 45,
+     "couleur": "#FFE0B0",
+     "taille": 0.6
+    }
+   ],
+   "sons": [
+    [
+     0.1,
+     "coeur",
+     1
+    ]
+   ],
+   "ambiance_force": 0.25,
+   "duree": 0.98
+  },
+  {
+   "id": "p43",
+   "debut": 79.18,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "attendre"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "surpris"
+      ],
+      [
+       0.9,
+       "triste"
+      ]
+     ],
+     "regard": [
+      0,
+      -0.3
+     ],
+     "vent": 0.3,
+     "pos": [
+      0,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "type": "zoom_dramatique",
+    "cible": [
+     0,
+     -0.2,
+     1.85
+    ],
+    "dist": 4.2,
+    "dist2": 3.3,
+    "cote": -8,
+    "focale": 52,
+    "ouverture": 1.8
+   },
+   "effets": [
+    {
+     "type": "particules",
+     "couleur": "#25E6D2",
+     "nombre": 20,
+     "pos": [
+      0,
+      0
+     ],
+     "zone": [
+      3,
+      3
+     ],
+     "hauteur": 3,
+     "taille": 0.02
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      1.4,
+      -3,
+      1.2
+     ],
+     "vers": [
+      0,
+      0,
+      1.8
+     ],
+     "force": 70,
+     "couleur": "#FFB52E",
+     "taille": 0.8
+    },
+    {
+     "pos": [
+      -2,
+      1.4,
+      3
+     ],
+     "vers": [
+      0,
+      0,
+      1.8
+     ],
+     "force": 120,
+     "couleur": "#7FC8FF",
+     "taille": 0.8
+    }
+   ],
+   "sons": [
+    [
+     0.2,
+     "coeur",
+     1
+    ],
+    [
+     1.0,
+     "coeur",
+     1
+    ]
+   ],
+   "duree": 1.76
+  },
+  {
+   "id": "p44",
+   "debut": 80.94,
+   "decor": "donjon",
+   "persos": [
+    {
+     "id": "portier",
+     "modele": "portier",
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "vaincu"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "neutre"
+      ]
+     ],
+     "fissure": [
+      [
+       0,
+       1
+      ]
+     ],
+     "oeil": true,
+     "pos": [
+      0,
+      5
+     ]
+    }
+   ],
+   "camera": {
+    "type": "zoom_dramatique",
+    "cible": [
+     0,
+     4.45,
+     2.2
+    ],
+    "dist": 4.8,
+    "dist2": 1.9,
+    "cote": 0,
+    "haut": 0.8,
+    "focale": 50,
+    "ouverture": 2.8
+   },
+   "effets": [
+    {
+     "type": "particules",
+     "couleur": "#FFB52E",
+     "nombre": 20,
+     "pos": [
+      0,
+      3.6
+     ],
+     "zone": [
+      3,
+      1.5
+     ],
+     "taille": 0.015,
+     "vitesse": 0.25
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -1.5,
+      2,
+      3.2
+     ],
+     "vers": [
+      0,
+      4.6,
+      2.1
+     ],
+     "force": 45,
+     "couleur": "#FFE0B0",
+     "taille": 0.6
+    }
+   ],
+   "sons": [
+    [
+     0.1,
+     "coeur",
+     0.9
+    ],
+    [
+     0.9,
+     "coeur",
+     1
+    ],
+    [
+     1.7,
+     "coeur",
+     1
+    ],
+    [
+     2.5,
+     "grave",
+     1
+    ]
+   ],
+   "ambiance_force": 0.25,
+   "duree": 3.36
+  }
+ ]
+}

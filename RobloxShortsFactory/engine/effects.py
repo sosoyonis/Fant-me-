@@ -45,8 +45,9 @@ def portail(p, S):
     bm = bmesh.new()
     bmesh.ops.create_circle(bm, cap_ends=True, segments=64, radius=R)
     from base import _obj
-    _obj("vortex", bm, m, piv, 0)
-    torus("anneau", (0, 0, .02), R, .07, mat("anneau", c, emit=9), piv)
+    ech = p.get("echelle", [[0, 1]])
+    dedans = [_obj("vortex", bm, m, piv, 0)]
+    dedans += [torus("anneau", (0, 0, .02), R, .07, mat("anneau", c, emit=9), piv)]
     n = 22
     boxes("cadre", [((math.cos(a) * (R + .42), math.sin(a) * (R + .42), .1), (.75, .98, .7), (0, 0, a)) for a in [2 * math.pi * i / n for i in range(n)]],
           mat("cadre", "#3A3644", .7, bump=.9, scale=6, vary=.4), piv, .06)
@@ -56,7 +57,12 @@ def portail(p, S):
     def a(t, f):
         mul.inputs[2].default_value = t * 1.5
         mul.inputs[2].keyframe_insert("default_value", frame=f)
-        li.data.energy = p.get("lumiere", 1100) * (1 + .1 * math.sin(t * 9))
+        i = max([k for k, q in enumerate(ech) if q[0] <= t + 1e-6] or [0])          # ouverture / fermeture : echelle [[t, taille], ...] interpolée
+        e = ech[i][1] if i + 1 >= len(ech) else ech[i][1] + (ech[i + 1][1] - ech[i][1]) * smooth((t - ech[i][0]) / (ech[i + 1][0] - ech[i][0]))
+        for o in dedans:
+            o.scale = (max(.001, e),) * 3
+            key(o, f, "scale")
+        li.data.energy = p.get("lumiere", 1100) * e * (1 + .1 * math.sin(t * 9))
         li.data.keyframe_insert("energy", frame=f)
     return a
 
@@ -131,7 +137,7 @@ def aura(p, S):
     def a(t, f):
         u = t - p.get("t", 0)
         k = smooth(u / .25) if u > 0 else 0
-        piv.location = (*P.pos(t), 0)
+        piv.location = (*P.pos(t), P.z)
         key(piv, f, "location")
         for i, o in enumerate(A):
             z = (t * .9 + i / 3) % 1
@@ -209,4 +215,52 @@ def panneau(p, S):
     return a
 
 
-EFFETS = dict(portail=portail, particules=particules, onde=onde, aura=aura, eclairs=eclairs, panneau=panneau)
+def poing(p, S):
+    """Écho : poing géant d'énergie qui part de A et traverse B entre t et t+duree"""
+    c = p.get("couleur", OR)
+    piv = empty("poing", p["de"])
+    m = mat("echo", "#6B3A06", .3, emit=0, cracks=(c, 9))
+    g = mat("echo2", c, emit=1.8)
+    boxes("poing", [((0, 0, 0), (1.3, 1.1, 1.3))] + [((x * .33 - .5, -.62, -.12), (.29, .5, .9)) for x in range(4)] + [((.72, -.2, .1), (.3, .8, .4)), ((0, .9, 0), (.95, .8, .95))], m, piv, .1, 3)
+    boxes("poing2", [((0, 1.32, 0), (1.15, .1, 1.15)), ((0, 1.6, 0), (.8, .1, .8)), ((0, 1.95, 0), (.5, .08, .5))], g, piv, .01)
+    a_, b_ = Vector(p["de"]), Vector(p["vers"])
+    piv.rotation_euler = (b_ - a_).to_track_quat("-Y", "Z").to_euler()
+    li = light("POINT", (0, -1.2, .6), 0, c, .6, parent=piv)
+
+    def a(t, f):
+        u = (t - p.get("t", 0)) / p.get("duree", .35)
+        k = max(0, min(1, u))
+        piv.location = a_.lerp(b_, k ** 1.6)
+        s = p.get("taille", 1.6) * (smooth((t - p.get("t", 0) + .3) / .3)) * (1 - smooth((u - 1.4) / .8))
+        piv.scale = (max(.001, s),) * 3
+        key(piv, f, "location", "scale")
+        li.data.energy = 500 * min(1, max(0, s))
+        li.data.keyframe_insert("energy", frame=f)
+    return a
+
+
+def flash(p, S):
+    """éclat de lumière bref (impact, révélation)"""
+    li = light("POINT", p["pos"], 0, p.get("couleur", "#FFFFFF"), .5)
+
+    def a(t, f):
+        u = t - p.get("t", 0)
+        li.data.energy = p.get("force", 1500) * math.exp(-u * p.get("chute", 7)) if u >= 0 else 0
+        li.data.keyframe_insert("energy", frame=f)
+    return a
+
+
+def rayons(p, S):
+    """gerbe de lames de lumière tournant derrière un sujet"""
+    piv = empty("rayons", p["pos"])
+    n = 14
+    boxes("rayon", [((math.cos(a) * 2.6, 0, math.sin(a) * 2.6), (.05 + .06 * (i % 3), .01, 3.6), (0, math.pi / 2 - a, 0)) for i, a in enumerate([2 * math.pi * i / n for i in range(n)])], mat("rayon", p.get("couleur", OR), emit=p.get("force", 4)), piv, 0)
+
+    def a(t, f):
+        k = smooth((t - p.get("t", 0)) / .25) + .001
+        piv.scale, piv.rotation_euler = (k * p.get("taille", 1),) * 3, (0, t * .5, 0)
+        key(piv, f, "scale", "rotation_euler")
+    return a
+
+
+EFFETS = dict(poing=poing, flash=flash, rayons=rayons, portail=portail, particules=particules, onde=onde, aura=aura, eclairs=eclairs, panneau=panneau)
