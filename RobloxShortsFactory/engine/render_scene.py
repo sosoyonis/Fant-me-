@@ -75,7 +75,7 @@ class Scene:
             for a in A:
                 a(max(0, t), f)
         import grade
-        if not grade.compositor(haze=(9., 32., s.get("brume", .55)), haze_color=s.get("brume_couleur", "#16384A"), bloom=.4, vignette=.4, sat=1.15, contrast=0):
+        if not grade.compositor(haze=(9., 32., s.get("brume", .32)), haze_color=s.get("brume_couleur", "#16384A"), bloom=.4, vignette=.4, sat=1.15, contrast=0):
             raise SystemExit("etalonnage impossible")
 
 

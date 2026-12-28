@@ -183,9 +183,9 @@ def panneau(p, S):
     piv = empty("panneau", p["pos"])
     piv.rotation_euler = (math.pi / 2, 0, math.radians(p.get("angle", 0)))
     lig = p.get("lignes", [])
-    W, H = 2.0, 1.22 + .3 * len(lig)
-    boxes("fond", [((0, -H / 2, -.03), (W, H, .02))], mat("fond", "#07080F", .3), piv, .02)
-    g = mat("bord", c, emit=3.5)
+    W, H = 2.0, 1.3 + .34 * len(lig)
+    boxes("fond", [((0, -H / 2, -.03), (W, H, .02))], mat("fond", "#04050A", 1.), piv, .02)
+    g = mat("bord", c, emit=1.8)
     boxes("bord", [((0, 0, 0), (W, .025, .03)), ((0, -H, 0), (W, .025, .03)), ((W / 2, -H / 2, 0), (.025, H, .03)), ((-W / 2, -H / 2, 0), (.025, H, .03)), ((0, -.13, -.01), (W, .26, .02))], g, piv, 0)
     font = bpy.data.fonts.load(FONT, check_existing=True)
 
@@ -196,14 +196,14 @@ def panneau(p, S):
         o = bpy.data.objects.new("t", cu)
         bpy.context.scene.collection.objects.link(o)
         o.parent, o.location = piv, (x, y, .015)
-    w = mat("blanc_ui", "#FFFFFF", emit=2.2)
+    w = mat("blanc_ui", "#FFFFFF", emit=1.15)
     txt(p.get("etiquette", "REGISTRE"), -W / 2 + .1, -.2, .19, mat("noir_ui", "#050507"))
     txt(p["titre"], -W / 2 + .1, -.78, .5, w)
-    txt(p.get("sous", ""), -W / 2 + .1, -1.04, .17, w)
+    txt(p.get("sous", ""), -W / 2 + .1, -1.1, min(.23, 3.6 / max(1, len(p.get("sous", "")))), w)
     for i, (a_, b_) in enumerate(lig):
-        y = -1.36 - .3 * i
-        txt(a_, -W / 2 + .1, y, .19, w)
-        txt(b_, W / 2 - .1, y, .22, g, "RIGHT")
+        y = -1.48 - .34 * i
+        txt(a_, -W / 2 + .1, y, .26, w)
+        txt(b_, W / 2 - .1, y, .28, g, "RIGHT")
 
     def a(t, f):
         u = t - p.get("t", 0)
@@ -220,9 +220,12 @@ def poing(p, S):
     c = p.get("couleur", OR)
     piv = empty("poing", p["de"])
     m = mat("echo", "#6B3A06", .3, emit=0, cracks=(c, 9))
-    g = mat("echo2", c, emit=1.8)
+    g = mat("echo2", c, emit=4)
     boxes("poing", [((0, 0, 0), (1.3, 1.1, 1.3))] + [((x * .33 - .5, -.62, -.12), (.29, .5, .9)) for x in range(4)] + [((.72, -.2, .1), (.3, .8, .4)), ((0, .9, 0), (.95, .8, .95))], m, piv, .1, 3)
-    boxes("poing2", [((0, 1.32, 0), (1.15, .1, 1.15)), ((0, 1.6, 0), (.8, .1, .8)), ((0, 1.95, 0), (.5, .08, .5))], g, piv, .01)
+    for y, r in ((1.45, .62), (1.8, .48), (2.2, .33)):                       # anneaux de sillage + traînées
+        torus("sillage", (0, y, 0), r, .035, g, piv, 40, (math.pi / 2, 0, 0))
+    rnd = random.Random(4)
+    spikes("trainee", [((rnd.uniform(-.5, .5), 1.2, rnd.uniform(-.5, .5)), (0, 1, 0), rnd.uniform(1, 2.4), .035) for _ in range(16)], g, piv, 5, 0)
     a_, b_ = Vector(p["de"]), Vector(p["vers"])
     piv.rotation_euler = (b_ - a_).to_track_quat("-Y", "Z").to_euler()
     li = light("POINT", (0, -1.2, .6), 0, c, .6, parent=piv)

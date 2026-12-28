@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 QUALITE = {
     "brouillon": dict(taille=[216, 384], fps=8, samples=6, rebonds=1, flou=False, seuil=.2, eevee_si_gpu=True),
     "eco": dict(taille=[270, 480], fps=12, samples=10, rebonds=2, flou=False, seuil=.1, eevee_si_gpu=True),
-    "standard": dict(taille=[540, 960], fps=24, samples=10, rebonds=2, flou=True, seuil=.1, eevee_si_gpu=True),
+    "standard": dict(taille=[1080, 1920], fps=24, samples=4, rebonds=2, flou=True, seuil=.2, eevee_si_gpu=True),
     "cinema": dict(taille=[1080, 1920], fps=30, samples=96, rebonds=5, flou=True, seuil=.02)}
 VITESSES = os.path.join(ROOT, "cache", "vitesses.json")
 
@@ -163,7 +163,7 @@ def produire(path, a):
         e = lambda x: os.path.relpath(x, ROOT).replace(os.sep, "/")                    # chemins relatifs : évite les ':' de Windows dans les filtres
         st_f = ",ass=%s:fontsdir=assets/fonts" % e(base + ".ass")
         son = ["-i", base + ".wav"]
-    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *ent, *son, "-filter_complex", "%sconcat=n=%d:v=1,scale=%d:%d:flags=lanczos,unsharp=5:5:0.5%s,format=yuv420p[v]" % (lab, len(plan), *fini, st_f),
+    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *ent, *son, "-filter_complex", "%sconcat=n=%d:v=1,scale=%d:%d:flags=lanczos,unsharp=5:5:0.3%s,format=yuv420p[v]" % (lab, len(plan), *fini, st_f),
              "-map", "[v]", *(["-map", "%d:a" % len(plan), "-c:a", "aac", "-b:a", "192k"] if son else []), "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-movflags", "+faststart", out], capture_output=True, text=True, errors="replace", cwd=ROOT)
     if r.returncode:
         print("ÉCHEC montage :", r.stderr[-800:])

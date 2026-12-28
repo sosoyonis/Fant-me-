@@ -43,13 +43,13 @@ def donjon(o):
                                         Vector((rnd.uniform(-3.5, 1.5), rnd.uniform(1.5, 7), rnd.uniform(-.5, 4))), Vector((rnd.uniform(-5, 5), rnd.uniform(-5, 5), 2)), casse[(s, y)]))
             else:
                 col += fut
-            cha += [((s * 2.9 + rnd.uniform(-.02, .02), y + 1.6, 8 - k * .17), (.1 if k % 2 else .03, .03 if k % 2 else .1, .2)) for k in range(int(rnd.uniform(9, 20)))]
+            cha += [((s * 3.3 + rnd.uniform(-.01, .01), y + 1.6, 8 - k * .13), (.07 if k % 2 else .02, .02 if k % 2 else .07, .15)) for k in range(int(rnd.uniform(14, 28)))]
         n = 13                                                              # arche transversale
         for k in range(n):
             a = math.pi * k / (n - 1)
             col.append(((math.cos(a) * 4.2, y, 6.9 + math.sin(a) * 2.6), (.62, .8, 1.15), (0, -a, 0)))
     boxes("colonnes", col, pierre, None, .05)
-    boxes("chaines", cha, fer, None, .01, 1)
+    boxes("chaines", cha, mat("chaine", "#8A7660", .35, .9), None, .01, 1)
     mur = []
     for s in (1, -1):
         for j in range(12):
@@ -168,6 +168,19 @@ def ceremonie(o):
     boxes("murs", [((s * 8.3, 1, 5), (.5, 30, 10)) for s in (1, -1)] + [((0, 9.3, 5), (17, .5, 10))], mur, None, 0)
     boxes("plafond", [((0, 1, 10.1), (17, 30, .3))] + [((0, y, 9.7), (17, .7, .6)) for y in (-8, -3.5, 1, 5.5)] + [((x, 1, 9.75), (.5, 30, .5)) for x in (-3, 3)], mur, None, .03)
     boxes("dorures", O + [((s * 8, 1, z), (.12, 30, .14)) for s in (1, -1) for z in (1.4, 7.6)] + [((0, 9.0, z), (17, .12, .16)) for z in (1.2, 8.2)], or_, None, .02)
+    # boiseries : soubassement, panneaux moulurés, pilastres et tentures du mur du fond
+    bois = mat("boiserie", "#5A2E2A", .45, bump=.35, scale=12, vary=.2)
+    X = [-7.2, -5.4, -3.6, 3.6, 5.4, 7.2]
+    boxes("soubassement", [((x, 9.0, .62), (1.5, .16, .95)) for x in X + [-1.8, 0, 1.8]] + [((s * 8.0, y * 1.9 - 12, .62), (.16, 1.6, .95)) for s in (1, -1) for y in range(12)], bois, None, .05)
+    boxes("cimaise", [((x, 8.92, z), (1.2, .05, .04)) for x in X + [-1.8, 0, 1.8] for z in (.32, .92)] + [((x + d * .6, 8.92, .62), (.04, .05, .64)) for x in X + [-1.8, 0, 1.8] for d in (1, -1)], or_, None, .008)
+    boxes("moulures", [((x, 8.98, z), (1.35, .08, .06)) for x in X for z in (1.7, 7.2)] + [((x + d * .67, 8.98, 4.45), (.06, .08, 5.5)) for x in X for d in (1, -1)], or_, None, .012)
+    tent = mat("tenture", "#7A1626", .9, bump=.5, scale=30, vary=.12)
+    boxes("tentures", [((x + d * .16, 8.95 - .05 * (d % 2), 4.7), (.17, .1, 4.2)) for x in (-5.4, 5.4) for d in range(-3, 4)], tent, None, .05, 3)
+    boxes("glands", [((x, 8.88, 6.85), (1.35, .16, .16)) for x in (-5.4, 5.4)] + [((x, 8.85, 4.9), (.5, .04, .08)) for x in (-5.4, 5.4)] + [((x, 8.85, 4.9), (.08, .04, .6)) for x in (-5.4, 5.4)], or_, None, .02)
+    for x in (-3.6, 3.6):
+        boxes("applique", [((x, 8.85, 3.5), (.16, .2, .5)), ((x, 8.7, 3.78), (.5, .16, .06))], or_, None, .02)
+        boxes("flammes", [((x + d * .18, 8.7, 3.95), (.08, .08, .24)) for d in (-1, 0, 1)], mat("cierge", "#FFD890", emit=9), None, .02)
+        light("POINT", (x, 8.3, 4.0), 60, "#FFC27A", .2)
     vit = [mat("vit%d" % i, c, emit=2.6) for i, c in enumerate(("#FFD58A", "#6FC8FF", "#FF9A7A"))]
     for i, m in enumerate(vit):
         boxes("vitraux", [((s * 8.0, y * 4.5 - 5.75 + dy, z), (.06, .5, .72)) for s in (1, -1) for y in range(4) for dy in (-.6, 0, .6) for k, z in enumerate((2.8, 3.6, 4.4, 5.2, 6.0, 6.8)) if (k + int(dy * 2) + y) % 3 == i], m, None, 0)

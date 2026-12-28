@@ -17,6 +17,6 @@
 - La reconnaissance de voix n'est pas encore un script du projet. Jamais testé sous Windows ni avec GPU.
 - Bruitages synthétiques (foule surtout) : à juger à l'oreille par l'utilisateur.
 
-- À reprendre avant le rendu standard : p20 (Naël caché derrière les chasseurs), p38 (arrière du poing trop carré), petits textes des panneaux.
+- Standard = vrai 1080x1920, 24 i/s, 4 échantillons + débruitage : ~20-25 s/image, soit ~12 h pour 84 s. Brouillon jugé trop flou par l utilisateur : montrer des images standard.
 
-**Prochaine étape** : retours utilisateur sur `exports/ep01_brouillon.mp4`, corrections, rendu standard.
+**Prochaine étape** : extrait p01-p02 en standard, accord de l utilisateur, puis rendu de tous les plans (cache, reprise).
