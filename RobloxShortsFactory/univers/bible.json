@@ -1,0 +1,21 @@
+{"univers": "Le Registre",
+ "pitch": "Des Seuils s'ouvrent dans les villes. Chaque adolescent reçoit une Marque, et le Registre lui attribue un rang. Naël, 16 ans, reçoit un rang qui n'existe pas : Zéro.",
+ "originalite": "Aucun nom, pouvoir, personnage ou scène repris d'une oeuvre existante. Pas d'armée d'ombres, pas de nécromancien : le pouvoir de Naël se paie en encaissant les coups.",
+ "rangs": ["Zéro", "Argile", "Fer", "Bronze", "Argent", "Or", "Obsidienne", "Astre"],
+ "puissance_max": {"Zéro": 10, "Argile": 20, "Fer": 40, "Bronze": 80, "Argent": 160, "Or": 320, "Obsidienne": 640, "Astre": 1280},
+ "stats": {"force": "dégâts", "corps": "ce qu'on peut encaisser", "vitesse": "déplacement et esquive", "volonté": "durée et contrôle des compétences"},
+ "regles": [
+  "Puissance = force + corps + vitesse + volonté.",
+  "Un niveau gagné = 3 points à répartir. Un chasseur normal plafonne au maximum de son rang ; Naël n'a pas de plafond, mais son rang affiché reste Zéro.",
+  "ÉCHO (Naël) : un coup encaissé et survécu est mémorisé, puis rendu une seule fois. Il doit donc prendre un vrai risque avant chaque coup puissant.",
+  "Nombre d'échos stockés = 1 au départ, +1 tous les 5 niveaux. Garder un écho trop longtemps lui fait du mal.",
+  "Une compétence ne peut pas servir avant l'épisode où elle est débloquée.",
+  "Une quête refusée ou ratée a toujours un prix visible."],
+ "classes": {"Rempart": "encaisse", "Lame": "frappe", "Tisseur": "énergie à distance", "Guide": "soigne et repère", "Relieur (légendaire)": "combine deux échos", "Première Page (secrète)": "réservée à la saison finale"},
+ "evolutions": [{"niveau": 5, "nom": "Double Écho"}, {"niveau": 10, "nom": "Relieur"}, {"niveau": 20, "nom": "Forme Résonance"}, {"niveau": 40, "nom": "Première Page"}],
+ "guildes": {"La Balance": "officielle, note tout le monde", "Les Veilleurs": "sauvent les civils, sans argent", "Encre Noire": "efface des chasseurs du Registre"},
+ "antagonistes": {"Le Portier": "colosse à la porte dans la poitrine ; il ne tue pas, il enferme", "Maître Corvin": "chef de La Balance, charmant, sait ce qu'est le rang Zéro", "Ilan": "meilleur ami de Naël, rang Or, trahison prévue épisode 6"},
+ "mysteres": [
+  {"id": "M1", "question": "Pourquoi le Registre a-t-il un rang Zéro ?", "reponse_secrete": "Zéro n'est pas le plus bas : c'est la page avant la première, celle de l'auteur.", "indices": [1, 3, 5], "revelation": 12},
+  {"id": "M2", "question": "À quoi servent les rangs ?", "reponse_secrete": "Le Registre ne classe pas les chasseurs, il les trie pour ce qui attend derrière les Seuils.", "indices": [2, 4, 7], "revelation": 10},
+  {"id": "M3", "question": "Qui est derrière la porte du Portier ?", "reponse_secrete": "La soeur de Naël, Lys, disparue il y a 6 ans.", "indices": [1, 4], "revelation": 8}]}

@@ -1,0 +1,455 @@
+{
+ "id": "proto",
+ "titre": "Prototype : Naël face au Portier",
+ "scenes": [
+  {
+   "id": "s1",
+   "duree": 2.4,
+   "decor": "donjon",
+   "intention": "Hook : un garçon minuscule, un colosse sort du portail",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "pos": [
+      0,
+      -1.5
+     ],
+     "angle": 180,
+     "actions": [
+      [
+       0,
+       "attendre"
+      ],
+      [
+       1.3,
+       "surpris"
+      ]
+     ],
+     "vent": 0.7
+    },
+    {
+     "id": "portier",
+     "modele": "portier",
+     "trajet": [
+      [
+       0,
+       0,
+       9.0
+      ],
+      [
+       2.4,
+       0,
+       6.0
+      ]
+     ],
+     "actions": [
+      [
+       0,
+       "pas_lourd"
+      ]
+     ]
+    }
+   ],
+   "effets": [
+    {
+     "type": "portail"
+    },
+    {
+     "type": "particules",
+     "couleur": "#5FF5E4",
+     "nombre": 45
+    }
+   ],
+   "camera": {
+    "type": "revelation",
+    "de": [
+     1.3,
+     -5.4,
+     0.7
+    ],
+    "vers": [
+     1.0,
+     -8.8,
+     2.2
+    ],
+    "vise_de": [
+     0,
+     -1.5,
+     1.5
+    ],
+    "cible": [
+     0,
+     3,
+     2.9
+    ],
+    "focale": 32,
+    "ouverture": 4,
+    "secousses": [
+     [
+      0.75,
+      0.05
+     ],
+     [
+      1.55,
+      0.07
+     ]
+    ]
+   },
+   "lumieres": [
+    {
+     "pos": [
+      -2.6,
+      -3.6,
+      3.6
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.4
+     ],
+     "force": 260,
+     "couleur": "#FFB878",
+     "taille": 1
+    },
+    {
+     "pos": [
+      3,
+      -3,
+      5
+     ],
+     "vers": [
+      0,
+      5,
+      3.5
+     ],
+     "force": 700,
+     "couleur": "#9FB4FF",
+     "taille": 3
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "duree": 1.5,
+   "decor": "donjon",
+   "intention": "Réaction : la peur",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "pos": [
+      0,
+      -1.5
+     ],
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "peur"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "surpris"
+      ],
+      [
+       0.35,
+       "peur"
+      ]
+     ],
+     "regard": [
+      0,
+      0.8
+     ]
+    }
+   ],
+   "effets": [
+    {
+     "type": "particules",
+     "couleur": "#5FF5E4",
+     "nombre": 30,
+     "pos": [
+      0,
+      -1
+     ],
+     "zone": [
+      4,
+      5
+     ],
+     "hauteur": 3
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      2.2,
+      -4.2,
+      3.4
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.7
+     ],
+     "force": 130,
+     "couleur": "#6FF2E6",
+     "taille": 1.2
+    },
+    {
+     "pos": [
+      -2,
+      0.4,
+      2.6
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.8
+     ],
+     "force": 90,
+     "couleur": "#FF9A4A",
+     "taille": 0.8
+    }
+   ],
+   "camera": {
+    "type": "gros_plan",
+    "cible": "nael",
+    "vise": 0.95,
+    "dist": 4.3,
+    "cote": 14,
+    "focale": 62,
+    "ouverture": 1.4,
+    "main": 0.02
+   }
+  },
+  {
+   "id": "s3",
+   "duree": 1.7,
+   "decor": "donjon",
+   "intention": "Menace : le Portier frappe le sol",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "trajet": [
+      [
+       0,
+       0.35,
+       -2
+      ],
+      [
+       0.7,
+       0.35,
+       -2
+      ],
+      [
+       1.1,
+       0.55,
+       -3
+      ]
+     ],
+     "angle": 180,
+     "actions": [
+      [
+       0,
+       "garde"
+      ],
+      [
+       0.68,
+       "surpris"
+      ]
+     ],
+     "vent": 1
+    },
+    {
+     "id": "portier",
+     "modele": "portier",
+     "pos": [
+      0,
+      2.6
+     ],
+     "actions": [
+      [
+       0,
+       "marteler"
+      ]
+     ]
+    }
+   ],
+   "effets": [
+    {
+     "type": "portail"
+    },
+    {
+     "type": "onde",
+     "t": 0.7,
+     "pos": [
+      0,
+      0.2
+     ],
+     "debris": 34
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -3,
+      -4,
+      5
+     ],
+     "vers": [
+      0,
+      2,
+      3
+     ],
+     "force": 500,
+     "couleur": "#FFB070",
+     "taille": 2
+    }
+   ],
+   "camera": {
+    "type": "contre_plongee",
+    "cible": [
+     0.15,
+     1.4,
+     3.1
+    ],
+    "dist": 9.2,
+    "haut": 0.7,
+    "cote": -14,
+    "focale": 30,
+    "ouverture": 5,
+    "secousses": [
+     [
+      0.7,
+      0.22
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s4",
+   "duree": 2.6,
+   "decor": "donjon",
+   "intention": "Révélation : le Rang Zéro s'éveille",
+   "persos": [
+    {
+     "id": "nael",
+     "modele": "nael",
+     "pos": [
+      0,
+      -1.5
+     ],
+     "angle": 0,
+     "actions": [
+      [
+       0,
+       "pouvoir"
+      ]
+     ],
+     "expressions": [
+      [
+       0,
+       "ferme"
+      ],
+      [
+       0.45,
+       "determine"
+      ],
+      [
+       0.72,
+       "cri"
+      ],
+      [
+       1.5,
+       "determine"
+      ]
+     ],
+     "vent": 1
+    }
+   ],
+   "effets": [
+    {
+     "type": "portail"
+    },
+    {
+     "type": "aura",
+     "t": 0.3,
+     "suivre": "nael"
+    },
+    {
+     "type": "eclairs",
+     "t": 0.7,
+     "suivre": "nael"
+    },
+    {
+     "type": "onde",
+     "t": 0.75,
+     "pos": [
+      0,
+      -1.5
+     ],
+     "couleur": "#FFB52E",
+     "debris": 18
+    },
+    {
+     "type": "panneau",
+     "t": 1.05,
+     "pos": [
+      0.25,
+      -0.9,
+      3.95
+     ],
+     "angle": 6,
+     "taille": 1.0,
+     "etiquette": "REGISTRE",
+     "titre": "RANG ZÉRO",
+     "sous": "Pouvoir inconnu détecté.",
+     "lignes": [
+      [
+       "ÉCHO",
+       "1 / 1"
+      ]
+     ]
+    }
+   ],
+   "lumieres": [
+    {
+     "pos": [
+      -2.4,
+      -4.6,
+      3
+     ],
+     "vers": [
+      0,
+      -1.5,
+      1.4
+     ],
+     "force": 110,
+     "couleur": "#FFD9A8",
+     "taille": 1.5
+    }
+   ],
+   "camera": {
+    "type": "rotation",
+    "cible": "nael",
+    "vise": 1.35,
+    "cote": -30,
+    "tour": 48,
+    "dist": 7,
+    "dist2": 6.2,
+    "haut": -0.6,
+    "focale": 38,
+    "ouverture": 2.5,
+    "secousses": [
+     [
+      0.75,
+      0.12
+     ]
+    ]
+   }
+  }
+ ]
+}

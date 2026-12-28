@@ -1,0 +1,13 @@
+{"episode": 1, "titre": "Le rang qui n'existe pas", "duree_visee": 50, "statut": "a_valider",
+ "scenario": [
+  {"role": "hook", "duree": 3, "narration": "Le Registre lui a donné un rang qui n'existe pas.", "action": "Naël, minuscule, face au Portier qui sort du portail."},
+  {"role": "héros", "duree": 7, "narration": "Trois heures plus tôt, tout le monde recevait sa Marque. Ilan, son meilleur ami : rang Or. Naël ? Zéro. Toute la salle a ri.", "action": "Marques qui s'allument une à une ; celle de Naël clignote et s'éteint."},
+  {"role": "anomalie", "duree": 7, "narration": "Alors quand un Seuil s'est ouvert, ils l'ont envoyé porter les sacs. Et la porte s'est refermée derrière lui.", "action": "Naël chargé de sacs, l'équipe s'enfuit, le portail claque."},
+  {"role": "menace", "duree": 8, "narration": "Le Portier ne tue jamais personne. Il fait pire. Il enferme. Et dans sa poitrine, quelqu'un frappait.", "action": "Gros plan sur la porte dans la poitrine, trois coups sourds. L'écharpe de Naël se tend vers elle."},
+  {"role": "coup encaissé", "duree": 7, "narration": "Le poing est tombé. Naël aurait dû mourir. Mais le Registre a écrit une seule ligne : coup mémorisé.", "action": "Impact, poussière, silence. Naël debout, panneau ÉCHO 1/1."},
+  {"role": "démonstration", "duree": 9, "narration": "Le même poing. La même force. Mais cette fois, c'est Naël qui frappe.", "action": "Aura dorée, poing géant fantôme, le Portier traverse trois colonnes."},
+  {"role": "cliffhanger", "duree": 8, "narration": "La porte s'est fissurée. Et derrière, une voix a dit son prénom. Une voix qu'il n'avait pas entendue depuis six ans.", "action": "Un oeil doré dans la fissure, même couleur que ceux de Naël. Coupe au noir."}],
+ "changements": {
+  "personnages": {"nael": {"niveau": 2, "stats": {"force": 3, "corps": 6, "vitesse": 2, "volonté": 2}, "competences+": ["Écho"]}},
+  "indices": ["M1", "M3"],
+  "evenements": ["Naël reçoit le rang Zéro devant tout le monde", "L'équipe l'abandonne dans le Seuil", "Naël réveille Écho et fissure la porte du Portier", "Une voix connue l'appelle derrière la porte"]}}
