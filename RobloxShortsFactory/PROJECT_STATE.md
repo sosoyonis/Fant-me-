@@ -17,4 +17,6 @@
 - La reconnaissance de voix n'est pas encore un script du projet. Jamais testé sous Windows ni avec GPU.
 - Bruitages synthétiques (foule surtout) : à juger à l'oreille par l'utilisateur.
 
-**Prochaine étape** : retours sur le brouillon, corrections, rendu standard.
+- À reprendre avant le rendu standard : p20 (Naël caché derrière les chasseurs), p38 (arrière du poing trop carré), petits textes des panneaux.
+
+**Prochaine étape** : retours utilisateur sur `exports/ep01_brouillon.mp4`, corrections, rendu standard.

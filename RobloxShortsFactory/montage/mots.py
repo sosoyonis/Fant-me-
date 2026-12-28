@@ -8,7 +8,7 @@ def n(w):
 
 
 def caler(texte, reco, fin):
-    S = [w for w in re.sub(r"\[[^\]]*\]", " ", texte).split() if n(w)]
+    S = [w for w in re.sub(r"\s+([!?:;])", r"\1", re.sub(r"\[[^\]]*\]", " ", texte)).split() if n(w)]
     a, b = [n(w) for w in S], [n(w[0]) for w in reco]
     T = [None] * len(S)
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():

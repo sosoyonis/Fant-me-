@@ -8,7 +8,7 @@ PlayResY: 1920
 WrapStyle: 2
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: M,Montserrat Black,104,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,-1,0,1,9,4,5,60,60,0,1
+Style: M,Montserrat Black,128,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,-1,0,1,9,4,5,60,60,0,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
@@ -16,10 +16,10 @@ h = lambda t: "%d:%02d:%05.2f" % (t // 3600, t % 3600 // 60, t % 60)
 
 
 def groupes(mots):
-    """regroupe les petits mots avec le suivant (1 à 3 mots, 13 lettres), jamais par-dessus une ponctuation"""
+    """regroupe les petits mots avec le suivant (1 à 3 mots, 11 lettres), jamais par-dessus une ponctuation"""
     G, c = [], []
     for i, m in enumerate(mots):
-        if not c or (len(" ".join(x[0] for x in c + [m])) <= 13 and not re.search(r"[.,:!?]$", c[-1][0]) and len(PLAT(c[-1][0])) <= 3 and len(c) < 3):
+        if not c or (len(" ".join(x[0] for x in c + [m])) <= 11 and not re.search(r"[.,:!?]$", c[-1][0]) and len(PLAT(c[-1][0])) <= 3 and len(c) < 3):
             c.append(m)
         else:
             G.append(c)
@@ -27,7 +27,7 @@ def groupes(mots):
     return G + [c]
 
 
-def ass(mots, importants, fin, y=1200):
+def ass(mots, importants, fin, y=1350):
     L, G = [], groupes(mots)
     for i, g in enumerate(G):
         a, b = g[0][1], min(G[i + 1][0][1] if i + 1 < len(G) else fin, g[-1][2] + .35)
