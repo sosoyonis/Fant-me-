@@ -34,6 +34,20 @@ def mixer(st):
     for a, w in st["audio"].get("volume_voix", []):
         vv[int(a * SR):] = w
     v = v * moyenne(vv, int(.1 * SR))
+    ext = np.zeros(n)                                                       # vocaux insérés à la place d'un passage de la voix
+    for e in st["audio"].get("extraits", []):
+        a, b = (int(z * SR) for z in e["remplace"])
+        g = np.ones(n)
+        g[a:b] = 0
+        v = v * moyenne(g, int(.02 * SR))
+        y = lire(os.path.join(ROOT, e["fichier"]))[0]
+        y = y * .16 / np.sqrt((y ** 2).mean()) * e.get("volume", 1)
+        f = int(.03 * SR)
+        y[-f:] = y[-f:] * np.linspace(1, 0, f)
+        i = int(e["t"] * SR)
+        y = y[:n - i]
+        ext[i:i + len(y)] += y
+    v = v + ext
     k = int(.12 * SR)
     pres = np.clip(moyenne(np.abs(v), k) * 14, 0, 1)      # présence de la voix
     pres = moyenne(pres, 2 * k)

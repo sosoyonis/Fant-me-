@@ -2,7 +2,7 @@
  "episode": 1,
  "titre": "Rang Zéro",
  "duree_visee": 95,
- "statut": "v2 racontée par Nael, voix choisie, brouillon en rendu",
+ "statut": "brouillon validé, rendu final 1080p en cours",
  "scenario": [
   {
    "role": "hook",
@@ -49,7 +49,7 @@
   {
    "role": "démonstration",
    "duree": 17.12,
-   "narration": "Attends... ça veut dire que je peux le rendre? Alors je me relève. Je remets mon écharpe. Je regarde ce truc de six mètres droit dans les yeux. Et je lui dis... Le huss, hussard, hussard iconique! Il a traversé trois colonnes. J'allais faire ma danse de la victoire...",
+   "narration": "Attends... ça veut dire que je peux le rendre? Alors je me relève. Je remets mon écharpe. Je regarde ce truc de six mètres droit dans les yeux. Et je lui dis... HUSS! HUSS! HUSS! HUSS! HUSS! HUSS! Il a traversé trois colonnes. J'allais faire ma danse de la victoire...",
    "action": "Écharpe, réplique iconique, poing rendu, trois colonnes, danse."
   },
   {

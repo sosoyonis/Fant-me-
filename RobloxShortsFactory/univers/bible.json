@@ -110,7 +110,7 @@
  "narration": {
   "voix": "Hugo – Punchy French Creator (ElevenLabs, eleven_v4), id 3Tp5mYhT9wrfnry9pzvV",
   "regle": "Tout est raconté par Nael à la première personne, avec humour et autodérision. L'épisode 1 commence par « Dans ce monde... » et contient « Moi, c'est Nael. »",
-  "replique": "Le huss, hussard, hussard iconique ! (une fois par épisode, juste avant de rendre le coup, après un silence)"
+  "replique": "Vocal « huss huss huss » fourni par l'utilisateur (assets/audio/voix/huss.mp3) : une fois par épisode, juste avant de rendre le coup, après un silence ; pose et expression « huss »."
  },
  "fiche_nael": {
   "age": 16,

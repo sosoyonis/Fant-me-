@@ -207,7 +207,22 @@ def iconique(t):
                 roulis=.16 * a - .32 * b + .16 * c, tete_roulis=-.12 * a + .3 * b - .25 * c, tete=-.22 * a + .15 * c, penche=-.18 * a + .3 * c, jambe_g=.35 * b, genou_g=.3 * b, jambe_d=-.2 * b, ouvre=.2 * a, saut=.18 * sin(_s(t / .2) * pi) + .16 * sin(b * pi) + .22 * sin(c * pi))
 
 
-POSES = dict(offrir=offrir, esquive=esquive, frapper=frapper, balayer=balayer, echarpe=echarpe, biceps=biceps, danse=danse, fier=fier, iconique=iconique, vaincu=vaincu, rire=rire, acclamer=acclamer, toucher=toucher, voir_main=voir_main, serrer=serrer, porter=porter, au_sol=au_sol, relever=relever, coup=coup, encaisser=encaisser, projete=projete,
+HUSS = (.43, .66, .85, 1.42, 1.64, 1.83)      # instants des six « huss » du vocal, depuis le début du plan
+
+
+def huss(t):
+    """un coup de poing vers le ciel par « huss » : bras droit, gauche, droit, puis les deux ensemble"""
+    c = lambda b: _s((t - b + .07) / .07) * (1 - .8 * _s((t - b - .02) / .16))
+    d, g = max(c(HUSS[0]), c(HUSS[2])), c(HUSS[1])
+    deux = max(c(b) for b in HUSS[3:])
+    f, a = _s((t - 1.12) / .16), _s(t / .2)
+    D, G = max(d, deux), max(g, deux)
+    return dict(bras_d=(.7 + 2.1 * D) * a, coude_d=1.7 * (1 - D) * a, ecart_d=(.25 + .2 * f - .95 * D) * a, bras_g=(.7 + 2.1 * G) * a, coude_g=1.7 * (1 - G) * a, ecart_g=(.25 + .2 * f - .95 * G) * a,
+                vrille=.3 * (g - d), roulis=.14 * (d - g), tete_roulis=.16 * (g - d), tete=-.2 * max(D, G) + .08, penche=.12 * a - .16 * max(D, G), jambe_g=.3 * d, genou_g=.5 * d, jambe_d=.3 * g, genou_d=.5 * g, ouvre=.18 * f,
+                saut=.13 * max(d, g) + .24 * deux)
+
+
+POSES = dict(huss=huss, offrir=offrir, esquive=esquive, frapper=frapper, balayer=balayer, echarpe=echarpe, biceps=biceps, danse=danse, fier=fier, iconique=iconique, vaincu=vaincu, rire=rire, acclamer=acclamer, toucher=toucher, voir_main=voir_main, serrer=serrer, porter=porter, au_sol=au_sol, relever=relever, coup=coup, encaisser=encaisser, projete=projete,
              attendre=attendre, surpris=surpris, peur=peur, regarder=regarder, celebrer=celebrer, pointer=pointer, pouvoir=pouvoir, garde=garde, sauter=sauter,
              tomber=tomber, rugir=rugir, marteler=marteler,
              marcher=lambda t: cycle(t, 7, .5, .7, .06, .45, .35, 0), courir=lambda t: cycle(t, 13, .95, 1.35, .32, 1.0, 1.5, .1),

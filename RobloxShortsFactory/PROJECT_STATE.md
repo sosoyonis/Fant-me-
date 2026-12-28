@@ -20,3 +20,6 @@
 - Standard = vrai 1080x1920, 24 i/s, 4 échantillons + débruitage : ~20-25 s/image, soit ~12 h pour 84 s. Brouillon jugé trop flou par l utilisateur : montrer des images standard.
 
 **Prochaine étape** : extrait p01-p02 en standard, accord de l utilisateur, puis rendu de tous les plans (cache, reprise).
+
+## Épisode 1 (projects/ep01v2.json)
+Brouillon validé. Rendu final : `python3 generate.py --story projects/ep01v2.json --quality standard --paralleles 4` (~12-15 h, reprise par le cache : ne pas modifier engine/ pendant le rendu).

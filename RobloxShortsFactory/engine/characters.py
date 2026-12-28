@@ -1,12 +1,13 @@
 """Personnages en blocs articulés (originaux, générés par code). Repère : face vers -Y à l'angle 0, 2,2 unités de haut."""
 import json, math, os, random
 from base import *
+from animations import HUSS
 
 EXPR = {  # ouverture des yeux, taille iris, sourcils (hauteur, inclinaison), bouche ouverte (l, h), courbe (-1 triste .. 1 sourire)
     "neutre": (1, 1, 0, 0, 0, 0, .15), "peur": (1.3, .6, .05, -.35, .10, .07, 0), "surpris": (1.35, .75, .07, -.1, .09, .12, 0),
     "determine": (.72, 1, -.03, .38, 0, 0, -.35), "cri": (.8, .9, -.03, .45, .17, .13, 0), "sourire": (.85, 1, .02, 0, 0, 0, 1),
     "triste": (.75, 1, 0, -.35, 0, 0, -1), "blase": (.42, .9, .01, 0, 0, 0, -.12), "malin": (.7, 1, .03, .22, 0, 0, 1.15), "parle": (.95, 1, .03, .05, .13, .1, 0), "crie": (.85, .95, .02, .3, .17, .15, 0),
-    "ferme": (.08, 1, -.01, 0, 0, 0, 0), "rire": (.1, 1, .05, 0, .16, .12, 0)}
+    "huss": (.85, .95, .02, .3, .17, .15, 0), "ferme": (.08, 1, -.01, 0, 0, 0, 0), "rire": (.1, 1, .05, 0, .16, .12, 0)}
 PEAUX = ("#F0C9A4", "#C98A62", "#8A5636", "#5A3622", "#E0AE84")
 CHEVEUX = ("#1E1714", "#5A3420", "#8C5A2C", "#B9472A", "#D8C08A", "#3A3A46")
 HAUTS = ("#8C3B4A", "#3E6B5C", "#C08A3A", "#4A5C8C", "#7A4B8C", "#9A9488", "#B0563A")
@@ -323,6 +324,10 @@ class Perso:
             m = abs(math.sin(t * 15.5)) * (.65 + .35 * math.sin(t * 6.3 + 1))
             q = dict(q)
             q[4], q[5] = q[4] * (.7 + .3 * m), q[5] * (.25 + .95 * m)
+        if nom == "huss":                                                    # bouche ouverte sur chaque « huss »
+            m = max([max(0, 1 - abs(t - b - .06) / .13) for b in (.1,) + HUSS])
+            q = dict(q)
+            q[4], q[5] = q[4] * (.75 + .25 * m), q[5] * (.2 + 1.0 * m)
         cl = (t + .1) % 2.8                                                  # clignement
         o = q[0] * (abs(cl - .08) / .08 if cl < .16 else 1)
         for e in self.yeux:
