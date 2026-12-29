@@ -6,7 +6,7 @@ import { LampManager, type Circuit } from '../lighting/lamps';
 import type { EventBus } from '../core/events';
 import { clamp, damp } from '../core/util';
 
-export interface Door { id: string; pivot: THREE.Object3D; box: Box; x: number; y: number; z: number; w: number; h: number; ry: number; swing: number; open: number; target: number; speed: number; locked: string; kind: 'wood' | 'metal'; slide: boolean; last: number }
+export interface Door { id: string; pivot: THREE.Object3D; box: Box; x: number; y: number; z: number; w: number; h: number; ry: number; swing: number; /** Sens d'ouverture d'origine. */ swing0: number; open: number; target: number; speed: number; locked: string; kind: 'wood' | 'metal'; slide: boolean; last: number }
 export interface Interactable { id: string; label: () => string; c: THREE.Vector3; h: THREE.Vector3; ry: number; enabled: () => boolean; use: () => void; hold?: number; reach?: number; follow?: THREE.Object3D; onHold?: (p: number) => void }
 export interface Movable { obj: THREE.Object3D; id: string; label: string; r: number; home: THREE.Vector3 }
 export interface Slider { id: string; g: THREE.Object3D; home: THREE.Vector3; dir: THREE.Vector3; k: number; target: number; label: string }
@@ -41,13 +41,21 @@ export class World {
     }, { sky: o.sky ?? 0.1, name: 'door:' + o.id });
     g.position.set(o.x, o.y, o.z); g.rotation.y = o.ry; o.parent.add(g);
     const box = this.phys.addBox(0, 0, 0, o.w, o.h, 0.07, { dynamic: true, surface: 'wood', tag: 'door' });
-    const d: Door = { id: o.id, pivot: g, box, x: o.x, y: o.y, z: o.z, w: o.w, h: o.h, ry: o.ry, swing: o.swing ?? 1.65, open: o.open ?? 0, target: o.open ?? 0, speed: 2.1, locked: o.locked ?? '', kind: o.kind ?? 'wood', slide: false, last: -1 };
+    const d: Door = { id: o.id, pivot: g, box, x: o.x, y: o.y, z: o.z, w: o.w, h: o.h, ry: o.ry, swing: o.swing ?? 1.65, swing0: o.swing ?? 1.65, open: o.open ?? 0, target: o.open ?? 0, speed: 2.1, locked: o.locked ?? '', kind: o.kind ?? 'wood', slide: false, last: -1 };
     this.doors.set(o.id, d); this.placeDoor(d);
     this.interact({ id: 'door:' + o.id, x: 0, y: 0, z: 0, w: o.w, hh: o.h * 0.9, d: 0.12, label: () => (d.target > 0.5 ? 'Fermer' : d.locked && this.canUnlock(d) ? 'Déverrouiller' : 'Ouvrir') + (o.label ? ' ' + o.label : ''), use: () => this.useDoor(d) });
     this.placeDoor(d); return d;
   }
   canUnlock: (d: Door) => boolean = () => false;
   useDoor: (d: Door) => void = (d) => this.setDoor(d.id, d.target < 0.5);
+  /** La porte s'ouvre en s'éloignant du joueur, sauf si un mur ou un meuble l'en empêche. */
+  openFrom(d: Door, p: { x: number; z: number }) {
+    if (d.open > 0.03) return; const side = Math.sign((p.x - d.x) * -Math.sin(d.ry) + (p.z - d.z) * -Math.cos(d.ry)) || 1; d.swing = d.swing0; if (Math.sign(d.swing0) !== side) return; const m = this.leafRoom(d, -side); if (m >= 1.25) d.swing = -side * m;
+  }
+  /** Angle maximal du battant de ce côté avant de toucher quelque chose. */
+  private leafRoom(d: Door, s: number) {
+    const on = d.box.enabled; d.box.enabled = false; let m = 0; try { for (let a = 0.35; a <= 1.56; a += 0.1) { const c = Math.cos(d.ry + s * a), n = -Math.sin(d.ry + s * a); for (let t = 0.3; t <= d.w; t += 0.12) if (!this.phys.free(d.x + c * t, d.z + n * t, d.y + 0.03, 0.03, d.h - 0.1, 0.12)) return m; m = a; } } finally { d.box.enabled = on; } return m;
+  }
   setDoor(id: string, open: boolean, speed = 2.1, silent = false) { const d = this.doors.get(id); if (!d) return; const ch = open !== d.target > 0.5; d.target = open ? 1 : 0; d.speed = speed; if (ch && !silent) this.bus.emit('door', { id, open }); }
   /** Joueur ou personnage : une porte ne traverse jamais un corps. */
   body: { x: number; y: number; z: number } | null = null;
@@ -77,7 +85,7 @@ export class World {
   batch() { return new Batch(this.phys); }
   update(dt: number, t: number, cam: THREE.Vector3, k: number) {
     let mv = false;
-    for (const d of this.doors.values()) if (d.open !== d.target) { const dl = d.target - d.open; const was = d.open; d.open = Math.abs(dl) < 0.004 ? d.target : d.open + Math.sign(dl) * Math.min(Math.abs(dl), dt * d.speed * (0.25 + 1.3 * Math.sin(clamp(d.open, 0.04, 0.96) * Math.PI)) * 0.8); if (this.body && this.blocked(d) && (this.shove(d), this.blocked(d))) { d.open = was; continue; } this.placeDoor(d); mv = true; }
+    for (const d of this.doors.values()) if (d.open !== d.target) { const dl = d.target - d.open; const was = d.open; d.open = Math.abs(dl) < 0.004 ? d.target : d.open + Math.sign(dl) * Math.min(Math.abs(dl), dt * d.speed * (0.25 + 1.3 * Math.sin(clamp(d.open, 0.04, 0.96) * Math.PI)) * 0.8); if (this.body && this.blocked(d) && (this.shove(d), this.blocked(d))) { d.open = was; continue; } this.placeDoor(d); mv = true; if (d.open === 0) d.swing = d.swing0; }
     for (const s of this.shutters.values()) if (Math.abs(s.k - s.target) > 1e-3) { s.k = damp(s.k, s.target, 3.2, dt); if (Math.abs(s.k - s.target) < 2e-3) s.k = s.target; s.l.rotation.y = s.span * (1 - s.k); s.r.rotation.y = -s.span * (1 - s.k); mv = true; }
     for (const s of this.sliders.values()) if (s.k !== s.target) { s.k = damp(s.k, s.target, 7, dt); if (Math.abs(s.k - s.target) < 2e-3) s.k = s.target; s.g.position.copy(s.home).addScaledVector(s.dir, s.k); const it = this.inter.get('slider:' + s.id); if (it) { it.c.x = s.g.position.x; it.c.z = s.g.position.z; } mv = true; }
     if (mv) this.lamps.invalidate();
