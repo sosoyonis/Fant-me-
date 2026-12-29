@@ -5,6 +5,7 @@ import { DEFAULTS, QUALITY, qualityFor, pickQuality, qualityOf, safeLevel, loadS
 import { SaveManager, parseSave } from '../src/save/save';
 import { freshData, resolveEnding } from '../src/save/state';
 import { nextIn, stick } from '../src/core/pad';
+import { along } from '../src/narrative/markers';
 import { Physics } from '../src/core/physics';
 import { Nav } from '../src/entities/nav';
 import { pickEvent } from '../src/entities/director';
@@ -63,4 +64,10 @@ describe('secours après un plantage graphique', () => {
   const mem = (o: Record<string, string> = {}) => { const m = new Map(Object.entries(o)); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
   it('passe une seule fois la console en mode Console, puis respecte le choix', () => { const s = mem(), x = 'Windows NT 10.0; Xbox; Xbox One'; expect(pickQuality(s, 'medium', x)).toBe('console'); expect(pickQuality(s, 'medium', x)).toBe('medium'); });
   it('allège à chaque plantage', () => { expect(pickQuality(mem(), 'high', 'Windows')).toBe('high'); const s = mem({ 'tls.safe': '1' }); expect(pickQuality(s, 'high', 'Windows')).toBe('console'); expect(safeLevel(mem({ 'tls.safe': 'x' }))).toBe(0); expect(qualityOf('console', 2).hi).toBeLessThan(qualityOf('console', 1).hi); });
+});
+
+describe('losanges d’objectif', () => {
+  const path: [number, number][] = [[0, 0], [10, 0], [10, 20]];
+  it('montre le sentier devant le joueur, dans le bon sens', () => { expect(along(path, 2, 1, 5)).toEqual([7, 0]); expect(along(path, 8, 0, 5)).toEqual([10, 3]); });
+  it('ramène au sentier quand on en est loin, et s’arrête au bout', () => { expect(along(path, 5, -30)).toEqual([5, 0]); expect(along(path, 10, 19)).toEqual([10, 20]); });
 });

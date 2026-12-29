@@ -5,7 +5,7 @@ import { loadSettings, saveSettings, type Quality, type Settings, guessQuality, 
 import { Materials } from '../world/materials'; import { Environment, type SkyName } from '../world/environment'; import { buildTerrain, inHangar, inHouse, inStation, pathDist, terrainHeight, terrainSurface } from '../world/terrain'; import { buildNature, cullNature, type Nature } from '../world/nature'; import { LampManager } from '../lighting/lamps'; import { Flashlight } from '../lighting/flashlight'; import { World, type Interactable } from '../world/world'; import { buildHouse } from '../world/house'; import { buildStation } from '../world/station'; import { buildOutdoors } from '../world/outdoors'; import { buildHangar, HG } from '../world/hangar'; import { buildExtras } from '../world/extras'; import { FloodWater } from '../world/water'; import { roofMap, Weather } from '../world/weather'; import { Pipeline } from '../effects/pipeline';
 import { Player } from '../player/player'; import { Interactions } from '../interactions/interactions'; import { registerInteractions } from '../interactions/registry'; import { AudioEngine, type Handle, type PlayOpts } from '../audio/engine'; import { Ambience } from '../audio/ambience'; import { Music } from '../audio/music';
 import { State, freshData, type GameData, type Msg } from '../save/state'; import { SaveManager } from '../save/save'; import { UI } from '../ui/ui'; import { Phone } from '../ui/phone'; import { Actor } from '../entities/actor'; import { Nav } from '../entities/nav'; import { Director } from '../entities/director';
-import { CHAPTERS, CLUES, CONTACTS, DOCS, HISTORY, VO, VOICES, clock } from '../narrative/content'; import { STORY } from '../narrative/story'; import { loadTextureOverrides } from '../world/overrides'; import { SLIM } from '../world/signs';
+import { CHAPTERS, CLUES, CONTACTS, DOCS, HISTORY, VO, VOICES, clock } from '../narrative/content'; import { targets, type At, type Goal, type Mark } from '../narrative/markers'; import { STORY } from '../narrative/story'; import { loadTextureOverrides } from '../world/overrides'; import { SLIM } from '../world/signs';
 
 export type Mode = 'load' | 'menu' | 'play' | 'pause' | 'read';
 type P3 = [number, number, number];
@@ -67,7 +67,7 @@ export class Game {
   newGame() { this.saves.clearAuto(); void this.start(freshData(Math.floor(Math.random() * 1e6)), true); }
   /** Démarre (fresh) ou reprend une partie depuis un état. */
   async start(d: GameData, fresh: boolean) {
-    this.au.start(); this.amb.enabled = true; this.tl.cancel(); this.au.setMuffle(0); this.ringH?.stop(); this.ringH = null; this.ui.close(); this.ui.clearSubs(); this.ui.card(''); this.ui.objective(''); this.ui.fade(1, 0); this.st.d = structuredClone(d); if (fresh) for (const [k, m] of Object.entries(HISTORY)) { const t = this.st.thread(k, CONTACTS[k]); t.msgs = structuredClone(m); t.unread = k === 'theo' ? 1 : 0; } this.phone.end(); this.phone.replies = null; this.togglePhone(false, true); this.dir = new Director(this, this.st.d.seed + this.st.d.chapter); this.dir.tension = this.st.d.tension; this.applyState(); this.mode = 'play'; this.wantRe = true; this.ui.hud(true); this.input.lock(); this.pipe.snap = 3; this.autoT = 20;
+    this.au.start(); this.amb.enabled = true; this.tl.cancel(); this.au.setMuffle(0); this.ringH?.stop(); this.ringH = null; this.ui.close(); this.ui.clearSubs(); this.ui.card(''); this.ui.objective(''); this.goals = []; this.ui.fade(1, 0); this.st.d = structuredClone(d); if (fresh) for (const [k, m] of Object.entries(HISTORY)) { const t = this.st.thread(k, CONTACTS[k]); t.msgs = structuredClone(m); t.unread = k === 'theo' ? 1 : 0; } this.phone.end(); this.phone.replies = null; this.togglePhone(false, true); this.dir = new Director(this, this.st.d.seed + this.st.d.chapter); this.dir.tension = this.st.d.tension; this.applyState(); this.mode = 'play'; this.wantRe = true; this.ui.hud(true); this.input.lock(); this.pipe.snap = 3; this.autoT = 20;
     if (!fresh) this.ui.fade(0, 1.6); // à la reprise ; un titre ou une introduction remet lui-même le noir
     this.tl.run(async () => { for (let n = this.st.d.chapter; n <= 6; n++) { const c = STORY[n]; if (!this.st.is('c' + n)) { this.st.d.chapter = n; this.st.d.minutes = c.minutes; c.setup(this); this.st.set('c' + n); this.save(); this.saves.snapshot(n, this.st.d); this.applyState(); } this.bus.emit('chapter', { n }); this.dir.floor = c.floor; this.music.mood = n === 6 ? 'final' : n >= 3 ? 'dread' : 'calm'; await c.run(this); } });
   }
@@ -99,14 +99,22 @@ export class Game {
   /** Détournement ponctuel d'une porte par la narration ; renvoie true si l'action est prise en charge. */
   doorHook: Record<string, (() => boolean) | undefined> = {};
   /** Objectif à cases : se met à jour seul et se résout quand tout est fait. */
-  async tasks(title: string, l: [string | (() => string), () => boolean][]) { let last = ''; await this.tl.until(() => { const s = l.map((q) => q[1]()), n = l.map((q) => (typeof q[0] === 'string' ? q[0] : q[0]())), k = s.join() + n.join(); if (k !== last) { last = k; this.objective(title, n.map((t, i) => ({ t, done: s[i] }))); } return s.every(Boolean); }); }
+  async tasks(title: string, l: [string | (() => string), () => boolean, At?][]) { let last = ''; const ch = this.st.d.chapter; await this.tl.until(() => { if (this.st.d.chapter !== ch) return true; const s = l.map((q) => q[1]()), n = l.map((q) => (typeof q[0] === 'string' ? q[0] : q[0]())), k = s.join() + n.join(); if (k !== last) { last = k; this.objective(title, n.map((t, i) => ({ t, done: s[i], at: l[i][2] }))); } return s.every(Boolean); }); }
   flag(n: string) { return () => this.st.is(n); }
   async say(id: string, o: PlayOpts & { sub?: boolean } = {}) { const v = VO[id]; const h = this.au.play('vo:' + id, { bus: 'voice', gain: 1, ref: 3, ...o }); const dur = this.au.durations.get('vo:' + id) ?? v.text.length * 0.065; if (o.sub !== false) this.ui.say(v.who, v.text, dur); this.au.duck(0.55); try { await this.tl.wait(dur + 0.3); } catch (e) { h.stop(); throw e; } finally { this.au.duck(1); } }
   think(t: string) { this.ui.think(t); }
   /** Pensée dite une seule fois. */
   once(k: string, t: string) { if (this.st.is('th_' + k)) return; this.st.set('th_' + k); this.ui.think(t); }
   caption(t: string) { if (this.settings.captions) this.ui.say('', `[ ${t} ]`, 2.6); }
-  objective(t: string, list: { t: string; done: boolean }[] = []) { const c = t !== this.st.d.objective; this.st.d.objective = t; this.ui.objective(t, list); if (c && t) this.bus.emit('objective', { text: t }); }
+  goals: Goal[] = []; private goalPts: Mark[] = []; private goalT = 0;
+  /** Losanges d'objectif : projetés à l'écran, ramenés au bord quand la cible est hors champ. */
+  private marks(dt: number) {
+    const on = this.settings.markers && !this.cut && !this.phone.open && this.mode === 'play' && this.goals.length > 0; this.goalT -= dt; if (this.goalT <= 0) { this.goalT = 0.2; this.goalPts = on ? targets(this, this.goals) : []; }
+    if (!on || !this.goalPts.length) { this.ui.marks([]); return; } const c = this.cam, v = this.mv; c.updateMatrixWorld();
+    this.ui.marks(this.goalPts.map(({ p, name }) => { const d = Math.hypot(p[0] - c.position.x, p[1] - c.position.y, p[2] - c.position.z); v.set(p[0], p[1] + 0.12, p[2]).applyMatrix4(c.matrixWorldInverse); const back = v.z > -0.05; if (back) v.z = -0.05; v.applyMatrix4(c.projectionMatrix); let x = v.x, y = v.y; const m = Math.max(Math.abs(x) / 0.93, Math.abs(y) / 0.86), edge = back || m > 1; if (edge) { x /= m || 1; y /= m || 1; } return { x: 50 + x * 50, y: 50 - y * 50, d, edge, name }; }));
+  }
+  private mv = new THREE.Vector3();
+  objective(t: string, list: Goal[] = []) { this.goals = t ? list : []; this.goalT = 0; const c = t !== this.st.d.objective; this.st.d.objective = t; this.ui.objective(t, list); if (c && t) this.bus.emit('objective', { text: t }); }
   clue(c: string) { if (this.st.clue(c) && CLUES[c]) { this.ui.toast('Carnet', CLUES[c]); this.bus.emit('clue', { id: c }); } }
   toastLater(a: string, b: string) { this.ui.toast(a, b); }
   private ord = 1; replyCb: ((t: string, k: number) => void) | null = null;
@@ -143,7 +151,7 @@ export class Game {
     this.tl.update(dt); if (this.seat) this.seatCam(); this.dir.update(dt); this.inter.update(dt, this.cam, i.useDown, !this.cut && !this.phone.open && this.mode === 'play' && !this.tuning.on); this.ui.prompt(this.cut || this.phone.open || this.tuning.on ? null : this.inter.label(), this.inter.hold); if (this.tuning.on) this.ui.prompt(null);
     if (!this.phone.calling) { const u = this.phone.unread; this.ui.phoneHint(u && !this.phone.open && !this.phoneDead && !this.cut ? (u > 1 ? `${u} nouveaux` : 'Nouveau message') : null); } this.st.d.minutes += dt / 38; if (!this.st.is('phoneFixed')) this.st.d.battery = clamp(0.41 - ((this.st.d.minutes - 1028) / 402) * 0.385, 0.01, 0.41);
     this.breathing(dt); this.brownT = Math.max(0, this.brownT - dt); this.lamps.brown = this.brownT > 0 && !s.reduceFlash ? (Math.sin(this.t * 43) * Math.sin(this.t * 17) > -0.1 ? 0.85 : 0.18) : 1; this.world(dt); const P = this.pipe.state; P.stress = damp(P.stress, clamp((this.dir.tension - 62) / 38), 1.5, dt); P.dof = damp(P.dof, this.phone.open ? 0.7 : 0, 6, dt);
-    this.autoT -= dt; if (this.autoT <= 0) { this.autoT = 15; if (!this.cut && !this.seat && p.grounded) this.save(); } this.ui.update(dt);
+    this.autoT -= dt; if (this.autoT <= 0) { this.autoT = 15; if (!this.cut && !this.seat && p.grounded) this.save(); } this.marks(dt); this.ui.update(dt);
   }
   private dark = 0; private crT = false; private crP = false; private bT = 0; private brT = 2; private brIn = true;
   /** Caméra attachée au siège, recalculée après le déplacement de la voiture. */
