@@ -1,5 +1,5 @@
 # État du projet
-**En cours** : épisode 1 « Le rang qui n'existe pas » (84 s, 44 plans). Voix reçue (Sid), découpage fait, brouillon à valider par l'utilisateur, puis rendu standard.
+**En cours** : épisode 1 « NAEL » (`ep01v2`, 95,5 s, 56 plans) : rendu final 1080p terminé, contrôlé et envoyé le 29/12. En attente : avis et publication par l utilisateur, puis `memoire.py valider univers/ep01.json`.
 
 **Fonctionne (testé)** : scène JSON → 3D → MP4 1080x1920 avec voix, musique, bruitages et sous-titres mot à mot ; cache par scène ; reprise ; rendu de plusieurs plans en parallèle (`--paralleles`) ; contrôle qualité image et son ; mémoire narrative ; 6 tests.
 **Bibliothèque** : Naël, Ilan, Le Portier, chasseurs et figurants à variantes (`var`) ; 4 décors (donjon, ville, ceremonie, vide) ; 27 animations ; 8 caméras ; 9 effets ; 30+ sons synthétisés.
@@ -19,8 +19,8 @@
 
 - Standard = vrai 1080x1920, 24 i/s, 4 échantillons + débruitage : ~20-25 s/image, soit ~12 h pour 84 s. Brouillon jugé trop flou par l utilisateur : montrer des images standard.
 
-**Prochaine étape** : extrait p01-p02 en standard, accord de l utilisateur, puis rendu de tous les plans (cache, reprise).
+**Prochaine étape** : refaire les décors selon `REGLES_DECORS.md` avant l épisode 2 (une image finale par décor à faire valider).
 
 ## Épisode 1 (projects/ep01v2.json)
-Brouillon validé. Rendu final : `python3 generate.py --story projects/ep01v2.json --quality standard --paralleles 4` (~12-15 h, reprise par le cache : ne pas modifier engine/ pendant le rendu).
+Rendu final terminé (moteur du commit 9a7cab0). Commande utilisée : `python3 generate.py --story projects/ep01v2.json --quality standard --paralleles 4` (~12-15 h, reprise par le cache : ne pas modifier engine/ pendant le rendu).
 L'épisode 1 sort avec les ANCIENS décors (moteur du commit 9a7cab0), choix de l'utilisateur pour le délai. Ne pas le rendre avec le moteur actuel.
