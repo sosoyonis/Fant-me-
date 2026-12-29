@@ -1,3 +1,4 @@
+import { LOGS, chaseAt, chaseNear } from './world/terrain';
 import { Game } from './core/game';
 /** Point d'entrée : vérifie WebGL 2, charge le monde, lance la boucle. `?test` expose les commandes de test. */
 const canvas = document.getElementById('view') as HTMLCanvasElement, root = document.getElementById('ui') as HTMLElement; const q = new URLSearchParams(location.search), test = q.has('test');
@@ -6,7 +7,7 @@ const memory = (): Storage => { let m = new Map<string, string>(); try { if (win
 let store: Storage; try { store = localStorage; store.setItem('tls.probe', '1'); store.removeItem('tls.probe'); } catch { store = memory(); }
 if (q.has('q')) { try { store.setItem('tls.settings', JSON.stringify({ ...JSON.parse(store.getItem('tls.settings') ?? '{}'), quality: q.get('q') })); } catch { /* réglage ignoré */ } }
 async function boot() {
-  const g = new Game(canvas, root, store); g.headless = test; if (test) (window as unknown as { __TLS: Game }).__TLS = g; await g.load(); if (test) { (window as unknown as { __ready: boolean }).__ready = true; if (!q.has('loop')) return; }
+  const g = new Game(canvas, root, store); g.headless = test; if (test) (window as unknown as { __TLS: Game }).__TLS = g; if (test) (window as unknown as { __chase: object }).__chase = { near: chaseNear, at: chaseAt, logs: LOGS }; await g.load(); if (test) { (window as unknown as { __ready: boolean }).__ready = true; if (!q.has('loop')) return; }
   let last = performance.now(); const loop = (t: number) => { if (g.crashed) return; requestAnimationFrame(loop); const ms = t - last; last = t; const dt = Math.min(ms / 1000, 0.05); g.poll(dt); g.update(dt); if (g.mode === 'pause' && Math.floor(t / 200) === Math.floor((t - ms) / 200)) return; g.render(dt); g.adapt(ms); }; requestAnimationFrame(loop);
 }
 const gl = document.createElement('canvas').getContext('webgl2');

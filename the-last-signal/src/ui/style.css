@@ -38,3 +38,5 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:
 
 .subdemo{margin:.3em 0 .6em;text-align:center;font-size:calc(max(26px,3.5vh)*var(--sub));font-weight:500;line-height:1.3;color:var(--ink);text-shadow:0 0 4px #000,0 1px 8px #000}
 .card.over{transition:opacity .15s}.card.over h1{font-weight:700;font-size:clamp(48px,9.5vw,190px);letter-spacing:.06em;color:#c81a12;text-shadow:0 0 38px rgba(190,10,5,.65),0 3px 0 #300;animation:over .5s steps(6) 1}.card.over p{max-width:none;font-size:max(24px,3vh);line-height:1.7;color:#d9d3c4}@keyframes over{0%{transform:scale(1.35) translateX(-14px)}40%{transform:scale(.97) translateX(12px)}70%{transform:scale(1.02) translateX(-5px)}100%{transform:none}}
+
+.prompt.big{top:62%;font-size:34px;font-weight:700;letter-spacing:.08em;transition:none}.prompt.big .key{font-size:24px;padding:6px 16px}

@@ -39,6 +39,7 @@ Si le jeu rame, passez en qualité « Faible » ou « Console » dans les param�
 | Maj | courir (souffle limité) |
 | Ctrl ou C | s'accroupir |
 | E ou clic gauche | agir ; maintenir pour les leviers et manivelles |
+| Espace (A à la manette) | sauter, pendant la course-poursuite |
 | F | lampe |
 | Tab ou P | téléphone |
 | J | carnet |

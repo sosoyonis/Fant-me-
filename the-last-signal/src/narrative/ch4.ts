@@ -1,6 +1,7 @@
 import type { Chapter } from './story';
 import type { Game } from '../core/game';
 import { inside, shore } from './markers';
+import { chase } from './chase';
 import { nights } from './nights';
 import * as THREE from 'three';
 import { HX, HY, HZ } from '../world/house';
@@ -52,6 +53,7 @@ export const ch4: Chapter = {
       g.objective('Reprendre le téléphone sans se faire entendre', [{ t: 'Dans le salon, près de la box. Marcher accroupi : {C}', done: false, at: 'phoneProp' }]); await tl.until(g.flag('phoneBack')); st.set('phoneDead', false); st.set('phoneFixed'); st.d.battery = 0.34; g.phoneDead = g.phone.dead = false; g.dir.spike(72); await tl.wait(1.4);
       g.msg('inconnu', 'il est dedans. sortez par la cuisine. venez au hangar. elle est encore en vie'); await tl.wait(4); g.msg('elise', 'Restez où vous êtes. J’envoie quelqu’un.'); g.objective('Sortir sans bruit', [{ t: 'Par la porte de la cuisine. Rester accroupi : {C}', done: false, at: 'door:back' }]); const down: [number, number, number][] = [[HX(6.4), HY(0.02), HZ(6.6)], [HX(3.4), HY(0.02), HZ(3.2)], [HX(6.4), HY(0.02), HZ(7.6)], [HX(9.4), HY(0.02), HZ(6.2)], [HX(9.4), HY(0.02), HZ(2.4)]]; await tl.wait(2); if (herve.state !== 'absente') { tl.run(async () => { await g.say('herve_house', { follow: herve.body.root, ref: 3 }); }); herve.search(down, 1.15); }
       await tl.until(() => g.room === '' && g.player.pos.x > HX(12.9) || (g.room === '' && (g.player.pos.z < HZ(-1.5) || g.player.pos.x < -68.5 || g.player.pos.z > HZ(13)))); herve.catchable = false; g.danger = false; g.save(); g.dir.spike(64); });
+    await g.step('chase', () => chase(g));
     await g.step('shore', async () => {
       g.objective('Suivre le sentier de la grève jusqu’au hangar', [{ t: 'Passer derrière la maison, puis descendre vers la mer', done: false, at: () => shore(g) }]); tl.run(async () => { await tl.within(40, () => !g.sees(herve.pos.clone().setY(herve.pos.y + 1.2), 0.1) && herve.pos.distanceTo(g.player.pos) > 12); await tl.until(() => !g.sees(herve.pos.clone().setY(herve.pos.y + 1.2), 0.1)); herve.despawn(); }); tl.run(async () => { await tl.until(() => g.player.pos.x < -70); g.env.strike(0.9); await tl.wait(3); g.think('Le hangar de la coopérative. Il y a quelqu’un là-dedans.'); });
       await tl.until(() => inHangar(g.player.pos.x, g.player.pos.z) < 5); void terrainHeight; });

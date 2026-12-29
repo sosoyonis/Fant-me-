@@ -41,7 +41,7 @@ export type Look = 'yvon' | 'herve' | 'elise' | 'stop' | 'loic';
 export type Pose = 'stand' | 'sit' | 'crouch';
 /** Personnage complet : vêtements et visage sculptés par champs de distance, squelette de 17 os, animation procédurale. */
 export class Humanoid {
-  root = new THREE.Group(); bones: Record<string, THREE.Bone> = {}; private skel: THREE.Skeleton; meshes: THREE.SkinnedMesh[] = []; phase = 0; speed = 0; limp = 0; pose: Pose = 'stand'; lookAt: THREE.Vector3 | null = null; private headYaw = 0; private headPitch = 0; private t = Math.random() * 20; reach = 0; private poseK = 0; /** 1 : arc-bouté, les deux mains à plat contre une porte ; au-delà, il encaisse un choc. */ brace = 0; private braceK = 0; /** 1 : les deux mains serrées autour d'un cou, devant lui. */ choke = 0; private chokeK = 0; /** 1 : elle se débat ; `faint` 1 : évanouie, tête tombante, bras ballants. */ flail = 0; private flailK = 0; faint = 0; private faintK = 0; smile = 0; onStep: (hard: number) => void = () => {}; private last = 0; private walk = 0; private reachK = 0;
+  root = new THREE.Group(); bones: Record<string, THREE.Bone> = {}; private skel: THREE.Skeleton; meshes: THREE.SkinnedMesh[] = []; phase = 0; speed = 0; limp = 0; pose: Pose = 'stand'; lookAt: THREE.Vector3 | null = null; private headYaw = 0; private headPitch = 0; private t = Math.random() * 20; reach = 0; private poseK = 0; /** 1 : arc-bouté, les deux mains à plat contre une porte ; au-delà, il encaisse un choc. */ brace = 0; private braceK = 0; /** 1 : les deux mains serrées autour d'un cou, devant lui. */ choke = 0; private chokeK = 0; /** 1 : elle se débat ; `faint` 1 : évanouie, tête tombante, bras ballants. */ flail = 0; private flailK = 0; faint = 0; private faintK = 0; smile = 0; /** Pose écrite par une cinématique, appliquée en dernier. */ act: ((b: Record<string, THREE.Bone>) => void) | null = null; onStep: (hard: number) => void = () => {}; private last = 0; private walk = 0; private reachK = 0;
   constructor(mats: Materials, look: Look) {
     const bl: THREE.Bone[] = []; for (const n of NAMES) { const b = new THREE.Bone(), j = J[n]; b.name = n; this.bones[n] = b; const q = j.up ? J[j.up].p : [0, 0, 0]; b.position.set(j.p[0] - q[0], j.p[1] - q[1], j.p[2] - q[2]); if (j.up) this.bones[j.up].add(b); bl.push(b); }
     this.root.add(this.bones.hips); this.root.updateMatrixWorld(true); this.skel = new THREE.Skeleton(bl); this.limp = look === 'yvon' ? 1 : 0;
@@ -126,11 +126,17 @@ export class Humanoid {
     this.expression(dt);
     // Le bassin se place pour que le pied le plus bas touche exactement le sol
     B.hips.position.y = 0.96; this.root.updateMatrixWorld(true); const o = this.root.position.y; let lo = 1e9; for (const f of ['footL', 'footR']) { const e = B[f].matrixWorld.elements; lo = Math.min(lo, e[13] - o - 0.085, e[13] + e[9] * 0.14 - e[5] * 0.045 - o - 0.044); } if (this.pose === 'sit') lo = Math.min(lo, 0.96 - 0.17); B.hips.position.y = 0.96 - lo;
-    if (this.pose === 'sit') B.hips.position.y = damp(0.96 - lo, 0.17, 1e3, k > 0.9 ? 1 : k * 0.01); const st = Math.floor(q / Math.PI); if (st !== this.last) { this.last = st; if (w > 0.4) this.onStep(st % 2 ? 1 : L ? 0.55 : 1); }
+    if (this.pose === 'sit') B.hips.position.y = damp(0.96 - lo, 0.17, 1e3, k > 0.9 ? 1 : k * 0.01); const st = Math.floor(q / Math.PI); if (st !== this.last) { this.last = st; if (w > 0.4) this.onStep(st % 2 ? 1 : L ? 0.55 : 1); } this.act?.(B);
   }
   private eyes: THREE.Mesh[] = []; 
   /** Visage du sursaut : yeux écarquillés, regard fixe. */
   terror(on: boolean) { this.fear = on ? 1 : 0; for (const e of this.eyes) { e.scale.set(on ? 1.25 : 1, on ? 1.45 : 1, on ? 1.12 : 1); const m = e.material as THREE.MeshStandardMaterial; m.color.set(on ? 0xe6e0d4 : 0x8d857c); m.emissive.set(on ? 0x2c2a26 : 0); e.children[0].scale.set(on ? 0.6 : 1, on ? 0.52 : 1, 0.62); } }
+  private worn: [THREE.SkinnedMesh, THREE.Material][] = [];
+  /** Habille le modèle d'Élise en Camille (vue de l'extérieur pendant la chute), puis le rend. */
+  camille(on: boolean, mats: Materials) {
+    for (const [m, x] of this.worn) { m.material = x; if (m.name === 'hair') (x as THREE.MeshStandardMaterial).color.multiplyScalar(1 / 0.22); } this.worn = []; if (!on) return;
+    for (const m of this.meshes) { if (m.name === 'hair') { this.worn.push([m, m.material as THREE.Material]); (m.material as THREE.MeshStandardMaterial).color.multiplyScalar(0.22); } else if (m.name === 'elise:fabricRust') { this.worn.push([m, m.material as THREE.Material]); m.material = mats.get('fabricOlive'); } }
+  }
   private bare: THREE.BufferAttribute | null = null;
   /** Cagoule noire : seuls les yeux et la bouche restent visibles (Hervé, la nuit, dehors). */
   hood(on: boolean) {

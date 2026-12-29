@@ -12,6 +12,17 @@ export type P2 = [number, number];
 export const PATH_FOREST: P2[] = [[35, -13], [24, -28], [8, -40], [-6, -58], [-22, -72], [-34, -90], [-48, -103], [-57, -116], [-59.3, -126], [-59.25, -141]];
 export const PATH_SHORE: P2[] = [[-59.25, -138.6], [-69, -138.4], [-73.5, -149], [-76, -163], [-84, -177], [-91.5, -186]];
 export const PATH_SHED: P2[] = [[-73.5, -149], [-69, -153.5], [-60, -154.6], [-55.5, -155.6]];
+/** Sente de chasse derrière la maison : la fuite dans la forêt, de la porte de la cuisine à la grève. */
+export const PATH_CHASE: P2[] = [[-51.4, -145.4], [-48.2, -147.6], [-40, -149], [-30, -147.5], [-20, -152], [-9, -159], [-5, -170], [-11, -181], [-23, -189], [-37, -188], [-50, -194], [-63, -193], [-73, -187.5], [-78, -181.5], [-84.5, -178.5]];
+/** Troncs couchés en travers de la sente : distance depuis le départ (m), biais, rayon. */
+export const LOGS: [number, number, number][] = [[27, 0.12, 0.2], [44, -0.18, 0.21], [58, 0.1, 0.23], [74, 0.2, 0.2], [89, -0.12, 0.24], [102, 0.08, 0.2], [119, -0.2, 0.22], [133, 0.14, 0.23]];
+const CH: number[] = [0]; for (let i = 1; i < PATH_CHASE.length; i++) CH.push(CH[i - 1] + Math.hypot(PATH_CHASE[i][0] - PATH_CHASE[i - 1][0], PATH_CHASE[i][1] - PATH_CHASE[i - 1][1]));
+export const CHASE_LEN = CH[CH.length - 1];
+/** Point et cap (lacet, avant = +Z) à la distance `s` sur la sente. */
+export function chaseAt(s: number) { s = Math.max(0, Math.min(CHASE_LEN - 1e-3, s)); let i = 0; while (CH[i + 1] <= s) i++; const [ax, az] = PATH_CHASE[i], [bx, bz] = PATH_CHASE[i + 1], t = (s - CH[i]) / (CH[i + 1] - CH[i]); return { x: ax + (bx - ax) * t, z: az + (bz - az) * t, yaw: Math.atan2(bx - ax, bz - az) }; }
+/** Projection sur la sente : distance parcourue et écart. `from` évite de sauter à un autre tronçon. */
+export function chaseNear(x: number, z: number, from = -1) { let s = 0, d = 1e9; for (let i = 0; i < PATH_CHASE.length - 1; i++) { if (from >= 0 && (CH[i + 1] < from - 6 || CH[i] > from + 8)) continue; const [ax, az] = PATH_CHASE[i], [bx, bz] = PATH_CHASE[i + 1], vx = bx - ax, vz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz))), e = Math.hypot(x - ax - vx * t, z - az - vz * t); if (e < d) { d = e; s = CH[i] + (CH[i + 1] - CH[i]) * t; } } return { s, d }; }
+export const chaseDist = (x: number, z: number) => (z > -135 || z < -205 || x < -92 || x > 9 ? 99 : segDist(x, z, PATH_CHASE));
 const segDist = (x: number, z: number, pts: P2[]) => {
   let d = 1e9;
   for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], vx = bx - ax, vz = bz - az; const t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz))); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); }
@@ -25,12 +36,12 @@ export const inHangar = (x: number, z: number) => rectDist(x, z, -123, -90, -198
 
 export function terrainHeight(x: number, z: number): number {
   const s = shoreX(z), rd = Math.abs(x - roadX(z));
-  const flat = Math.min(smooth(4, 16, rd), smooth(0, 14, inStation(x, z)), smooth(0, 12, inHouse(x, z)), z < -20 ? smooth(1, 9, pathDist(x, z)) : 1, smooth(0, 8, inHangar(x, z)));
+  const flat = Math.min(smooth(4, 16, rd), smooth(0, 14, inStation(x, z)), smooth(0, 12, inHouse(x, z)), z < -20 ? Math.min(smooth(1, 9, pathDist(x, z)), smooth(1.6, 9, chaseDist(x, z))) : 1, smooth(0, 8, inHangar(x, z)));
   let y = (fbm2(x * 0.045, z * 0.045, 4) - 0.46) * 5.2 * flat;
   y += smooth(roadX(z) + 9, roadX(z) + 70, x) * 11 * (0.6 + noise2(x * 0.02, z * 0.02));
   const shelf = smooth(s + 48, s + 35, x); y = lerp(y, y * 0.25 - 3.5, shelf);
   y -= smooth(s + 6, s - 16, x) * 7;
-  if (pathDist(x, z) > 1.1 || z > 0) y += (noise2(x * 0.9, z * 0.9) - 0.5) * 0.12 * smooth(3.4, 6, rd) * smooth(0, 2, inHouse(x, z) + 0.6) * smooth(0, 1.5, inHangar(x, z));
+  if ((pathDist(x, z) > 1.1 && chaseDist(x, z) > 1.3) || z > 0) y += (noise2(x * 0.9, z * 0.9) - 0.5) * 0.12 * smooth(3.4, 6, rd) * smooth(0, 2, inHouse(x, z) + 0.6) * smooth(0, 1.5, inHangar(x, z));
   return y;
 }
 export function terrainSurface(x: number, z: number) {
@@ -48,7 +59,7 @@ function gridMesh(x0: number, x1: number, z0: number, z1: number, step: number, 
     const e = 0.4, v = new THREE.Vector3(terrainHeight(x - e, z) - terrainHeight(x + e, z), 2 * e, terrainHeight(x, z - e) - terrainHeight(x, z + e)).normalize(); n.push(v.x, v.y, v.z);
     u.push(x / size, z / size); s.push(0.5, 0.05, 1, 1);
     const pd = pathDist(x, z), beach = smooth(shoreX(z) + 22, shoreX(z) + 8, x), st = 1 - smooth(0, 3, inStation(x, z)), sho = 1 - smooth(3.2, 5.2, Math.abs(x - roadX(z)));
-    mx.push(Math.max(1 - smooth(0.7, 1.9, pd), beach, st, sho * 0.9, (1 - smooth(0, 4, inHangar(x, z))) * 0.8));
+    mx.push(Math.max((1 - smooth(0.3, 1.5, chaseDist(x, z))) * 0.62, 1 - smooth(0.7, 1.9, pd), beach, st, sho * 0.9, (1 - smooth(0, 4, inHangar(x, z))) * 0.8));
   }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
   if (ao) { const near = { p: [] as number[], n: [] as number[], s: [] as number[] }, id: number[] = []; for (let i = 0; i < p.length / 3; i++) { const x = p[i * 3], z = p[i * 3 + 2]; if (Math.min(inHouse(x, z), inStation(x, z), inHangar(x, z)) < 6) { id.push(i); near.p.push(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); near.n.push(n[i * 3], n[i * 3 + 1], n[i * 3 + 2]); near.s.push(0.5, 0, 1, 1); } } bakeAo(ph, near); id.forEach((q, k) => { s[q * 4 + 2] = near.s[k * 4 + 2]; s[q * 4 + 3] = near.s[k * 4 + 3]; }); }

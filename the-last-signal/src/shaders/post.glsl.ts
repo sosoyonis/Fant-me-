@@ -54,7 +54,7 @@ export const UP_FRAG = /* glsl */ `varying vec2 vUv; uniform sampler2D tIn,tAdd;
 void main(){ vec3 c=vec3(0.); for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++){ float w=(2.-abs(float(x)))*(2.-abs(float(y)))/16.; c+=textureLod(tIn,vUv+vec2(float(x),float(y))*uPx,0.).rgb*w; } gl_FragColor=vec4(c*uK+textureLod(tAdd,vUv,0.).rgb,1.); }`;
 export const LUM_FRAG = /* glsl */ `uniform sampler2D tIn,tPrev; uniform float uDt,uSnap; void main(){ float s=0.,w=0.; for(int x=0;x<12;x++) for(int y=0;y<8;y++){ vec2 u=(vec2(float(x),float(y))+.5)/vec2(12.,8.); float k=1.3-length(u-.5); s+=log(max(dot(textureLod(tIn,u,0.).rgb,vec3(.2126,.7152,.0722)),1e-5))*k; w+=k; } float l=exp(s/w), p=textureLod(tPrev,vec2(.5),0.).r; if(!(l>=0.&&l<1e4)) l=.1; if(!(p>=0.&&p<1e4)) p=l; float r=l>p?2.4:.75; gl_FragColor=vec4(uSnap>.5?l:mix(p,l,1.-exp(-uDt*r)),0.,0.,1.); }`;
 
-export const FINAL_FRAG = /* glsl */ `varying vec2 vUv; uniform sampler2D tIn,tBloom,tLum,tBlur; uniform vec2 uPx; uniform float uTime,uGrain,uCA,uVig,uBright,uBloom,uDof,uFade,uStress,uFx,uSat,uWarn,uExpo; uniform vec3 uFadeC; ${DEPTH}
+export const FINAL_FRAG = /* glsl */ `varying vec2 vUv; uniform sampler2D tIn,tBloom,tLum,tBlur; uniform vec2 uPx; uniform float uTime,uGrain,uCA,uVig,uBright,uBloom,uDof,uFade,uStress,uRush,uFx,uSat,uWarn,uExpo; uniform vec3 uFadeC; ${DEPTH}
 vec3 aces(vec3 v){ v=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*v; vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.432951)+.238081; return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b),0.,1.); }
 float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float L(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
@@ -64,7 +64,8 @@ void main(){ vec2 c=vUv-.5; float r2=dot(c,c); vec2 u=vUv+c*r2*.018*(1.+uStress)
     #define T(x) (L(x)/(L(x)+.2))
     float lm=T(m),a=T(nw),b=T(ne),d=T(sw),e=T(se); float mn=min(lm,min(min(a,b),min(d,e))),mx=max(lm,max(max(a,b),max(d,e))); vec2 dir=vec2(-((a+b)-(d+e)),((a+d)-(b+e))); float rd=max((a+b+d+e)*.03125,.0078); float k=1./(min(abs(dir.x),abs(dir.y))+rd); dir=clamp(dir*k,-8.,8.)*uPx; vec3 A=.5*(textureLod(tIn,u-dir/6.,0.).rgb+textureLod(tIn,u+dir/6.,0.).rgb),B=A*.5+.25*(textureLod(tIn,u-dir*.5,0.).rgb+textureLod(tIn,u+dir*.5,0.).rgb); float lb=T(B); col=(lb<mn||lb>mx)?A:B; }
   else col=textureLod(tIn,u,0.).rgb;
-  if(uCA>0.){ col.r=mix(col.r,textureLod(tIn,u-o,0.).r,.9); col.b=mix(col.b,textureLod(tIn,u+o,0.).b,.9); }
+  if(uRush>.001){ vec2 w=c*r2*uRush; vec3 s=col; for(int i=1;i<6;i++) s+=textureLod(tIn,u-w*(float(i)+h(gl_FragCoord.xy)-.5),0.).rgb; col=s/6.; }
+  if(uCA>0.){ float ck=.9*clamp(1.-uRush*16.,0.,1.); col.r=mix(col.r,textureLod(tIn,u-o,0.).r,ck); col.b=mix(col.b,textureLod(tIn,u+o,0.).b,ck); }
   float z=linZ(vUv); float far=smoothstep(60.,220.,z)*.35; float dof=max(far,uDof*smoothstep(.5,1.2,z)); col=mix(col,textureLod(tBlur,u,0.).rgb,clamp(dof,0.,1.));
   col+=textureLod(tBloom,u,0.).rgb*uBloom;
   float lum=textureLod(tLum,vec2(.5),0.).r; float ex=clamp(.17/(lum+.028),.8,4.6)*uExpo; col*=ex;

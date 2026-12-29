@@ -21,7 +21,7 @@ export class Pad {
     try { if ('gamepadInputEmulation' in navigator) (navigator as unknown as { gamepadInputEmulation: string }).gamepadInputEmulation = 'gamepad'; } catch { /* non pris en charge */ }
     addEventListener('keydown', (e) => { if (e.isTrusted) this.use(false); }); addEventListener('mousemove', (e) => { if (e.isTrusted && Math.abs(e.movementX) + Math.abs(e.movementY) > 6) this.use(false); });
   }
-  private use(v: boolean) { if (v === this.active) return; this.active = v; document.documentElement.classList.toggle('pad', v); if (!v) { this.g.input.stick = null; this.mark(null); } const ps = /054c|playstation|dualshock|dualsense|^wireless controller/i.test(this.id); this.g.ui.keys = v ? (ps ? { act: '✕', phone: '△', crouch: '○', torch: '□' } : { act: 'A', phone: 'Y', crouch: 'B', torch: 'X' }) : KEYS; }
+  private use(v: boolean) { if (v === this.active) return; this.active = v; document.documentElement.classList.toggle('pad', v); if (!v) { this.g.input.stick = null; this.mark(null); } const ps = /054c|playstation|dualshock|dualsense|^wireless controller/i.test(this.id); this.g.ui.keys = v ? (ps ? { act: '✕', phone: '△', crouch: '○', torch: '□', jump: '✕' } : { act: 'A', phone: 'Y', crouch: 'B', torch: 'X', jump: 'A' }) : KEYS; }
   private mark(e: HTMLElement | null) { document.querySelectorAll('.pf').forEach((x) => { if (x !== e) x.classList.remove('pf'); }); e?.classList.add('pf'); }
   /** Lit la manette une fois par image. */
   poll(dt: number) {
@@ -37,6 +37,7 @@ export class Pad {
       const dx = (on[B.RIGHT] ? 1 : 0) - (on[B.LEFT] ? 1 : 0), moving = Math.hypot(...ls) > 0.25; if (hit(B.LS)) this.run = !this.run; if (!moving) this.run = false; if ((hit(B.B) && !ph && !c && !g.tuning.on) || hit(B.RS)) this.crouch = !this.crouch;
       i.stick = { x: g.tuning.on ? Math.max(-1, Math.min(1, ls[0] + dx)) : ls[0], y: -ls[1], run: this.run || on[B.LT], crouch: this.crouch }; if (i.stick.run && moving) this.crouch = false;
       if (!ph) { const k = 1350 * dt; i.dx += rs[0] * k * 1.15; i.dy += rs[1] * k * 0.8; }
+      if (i.jump && !ph) { if (hit(B.A) || hit(B.RT)) i.jump(); if (hit(B.MENU)) i.fire('pause'); this.was = on; return; }
       if (hit(B.MENU)) i.fire('pause'); else if (hit(B.Y)) i.fire('phone'); else if (hit(B.X) && !ph) i.fire('torch'); else if (hit(B.VIEW) || (hit(B.UP) && !ph)) i.fire('journal'); else if (hit(B.DOWN) && !ph) g.ui.showObjective();
       else if (hit(B.A) || hit(B.RT)) { if (c?.state === 'in') i.fire('interact'); else if (ph) this.press(); else { i.padUse = true; i.fire('interact'); } }
       else if (hit(B.B)) { if (c) i.fire('drop'); else if (ph) this.phoneBack(); else if (g.tuning.on) i.fire('interact'); }
