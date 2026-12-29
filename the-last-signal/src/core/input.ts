@@ -6,7 +6,7 @@ export class Input {
   constructor(private el: HTMLElement) {
     addEventListener('keydown', (e) => {
       const t = e.target as HTMLElement | null; if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT') && e.code !== 'Escape' && e.code !== 'Tab') return;
-      if (e.code === 'Tab' || (e.code === 'Space' && this.locked)) e.preventDefault(); if (e.repeat) return; if (this.jump && e.code === 'Space') { this.jump(); return; } if (this.tap && /^(KeyE|Space|Enter)$/.test(e.code)) { this.tap(); return; } if (this.beat && /^(KeyA|KeyQ|ArrowLeft|KeyD|ArrowRight)$/.test(e.code)) { this.beat(/^(KeyA|KeyQ|ArrowLeft)$/.test(e.code) ? -1 : 1); return; } this.keys.add(e.code); const a = MAP[e.code]; if (a === 'interact') this.mouseUse = true; if (a) this.fire(a);
+      if (e.code === 'Tab' || (e.code === 'Space' && this.locked)) e.preventDefault(); if (e.repeat) return; if (this.wantLock && !this.locked && e.code !== 'Escape' && e.code !== 'Tab') this.lock(); if (this.jump && e.code === 'Space') { this.jump(); return; } if (this.tap && /^(KeyE|Space|Enter)$/.test(e.code)) { this.tap(); return; } if (this.beat && /^(KeyA|KeyQ|ArrowLeft|KeyD|ArrowRight)$/.test(e.code)) { this.beat(/^(KeyA|KeyQ|ArrowLeft)$/.test(e.code) ? -1 : 1); return; } this.keys.add(e.code); const a = MAP[e.code]; if (a === 'interact') this.mouseUse = true; if (a) this.fire(a);
     });
     addEventListener('keyup', (e) => { this.keys.delete(e.code); if (MAP[e.code] === 'interact') this.mouseUse = false; });
     addEventListener('blur', () => { this.keys.clear(); this.mouseUse = false; });
