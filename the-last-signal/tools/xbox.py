@@ -2,7 +2,7 @@
 
 Usage : python3 tools/xbox.py   (demande Pillow et ffmpeg)
 """
-import json, shutil, struct, subprocess
+import base64, json, shutil, subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
@@ -38,9 +38,7 @@ def one(f):
 files = [f for f in SRC.rglob('*') if f.is_file()]
 with ThreadPoolExecutor(4) as ex: list(ex.map(one, files))
 for name, d in (('sounds', 'audio'), ('textures', 'textures')):
-    at, body = {}, b''
-    for f in sorted((SRC / d).rglob('*')):
-        if f.is_file(): b = (TMP / f.relative_to(SRC)).read_bytes(); at[f.relative_to(SRC).as_posix()] = [len(body), len(b)]; body += b
-    j = json.dumps(at, separators=(',', ':')).encode(); (OUT / (name + '.bin')).write_bytes(struct.pack('<I', len(j)) + j + body)
+    d = SRC / d; pack = {f.relative_to(SRC).as_posix(): base64.b64encode((TMP / f.relative_to(SRC)).read_bytes()).decode() for f in sorted(d.rglob('*')) if f.is_file()}
+    (OUT / (name + '.json')).write_text(json.dumps(pack, separators=(',', ':')))
 size = lambda d: sum(f.stat().st_size for f in d.rglob('*') if f.is_file()) / 1e6
 print(f'{len(files)} fichiers : {size(SRC):.1f} Mo -> {size(OUT):.1f} Mo')
