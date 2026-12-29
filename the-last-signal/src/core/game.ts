@@ -92,7 +92,7 @@ export class Game {
   /** Détournement ponctuel d'une porte par la narration ; renvoie true si l'action est prise en charge. */
   doorHook: Record<string, (() => boolean) | undefined> = {};
   /** Objectif à cases : se met à jour seul et se résout quand tout est fait. */
-  async tasks(title: string, l: [string, () => boolean][]) { let last = ''; await this.tl.until(() => { const s = l.map((q) => q[1]()), k = s.join(); if (k !== last) { last = k; this.objective(title, l.map((q, i) => ({ t: q[0], done: s[i] }))); } return s.every(Boolean); }); }
+  async tasks(title: string, l: [string | (() => string), () => boolean][]) { let last = ''; await this.tl.until(() => { const s = l.map((q) => q[1]()), n = l.map((q) => (typeof q[0] === 'string' ? q[0] : q[0]())), k = s.join() + n.join(); if (k !== last) { last = k; this.objective(title, n.map((t, i) => ({ t, done: s[i] }))); } return s.every(Boolean); }); }
   flag(n: string) { return () => this.st.is(n); }
   async say(id: string, o: PlayOpts & { sub?: boolean } = {}) { const v = VO[id]; const h = this.au.play('vo:' + id, { bus: 'voice', gain: 1, ref: 3, ...o }); const dur = this.au.durations.get('vo:' + id) ?? v.text.length * 0.065; if (o.sub !== false) this.ui.say(v.who, v.text, dur); this.au.duck(0.55); try { await this.tl.wait(dur + 0.3); } catch (e) { h.stop(); throw e; } finally { this.au.duck(1); } }
   think(t: string) { this.ui.think(t); }

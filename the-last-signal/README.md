@@ -59,7 +59,7 @@ Xbox, PlayStation et compatibles. Appuyez sur un bouton : l'affichage s'adapte.
 | X / carré | lampe |
 | Y / triangle | téléphone |
 | Croix haut ou View / Share | carnet |
-| Croix bas | revoir l'objectif |
+| Croix bas | revoir l'objectif (affiché en permanence par défaut) |
 | Croix gauche, droite ou stick gauche | régler le poste radio |
 | Menu / Options | pause |
 

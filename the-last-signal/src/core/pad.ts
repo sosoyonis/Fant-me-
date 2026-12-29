@@ -1,3 +1,4 @@
+import { KEYS } from '../ui/ui';
 import type { Game } from './game';
 /** Boutons de la disposition standard (Xbox / PlayStation). */
 const B = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9, LS: 10, RS: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
@@ -20,7 +21,7 @@ export class Pad {
     try { if ('gamepadInputEmulation' in navigator) (navigator as unknown as { gamepadInputEmulation: string }).gamepadInputEmulation = 'gamepad'; } catch { /* non pris en charge */ }
     addEventListener('keydown', (e) => { if (e.isTrusted) this.use(false); }); addEventListener('mousemove', (e) => { if (e.isTrusted && Math.abs(e.movementX) + Math.abs(e.movementY) > 6) this.use(false); });
   }
-  private use(v: boolean) { if (v === this.active) return; this.active = v; document.documentElement.classList.toggle('pad', v); if (!v) { this.g.input.stick = null; this.mark(null); } const ps = /054c|playstation|dualshock|dualsense|^wireless controller/i.test(this.id); this.g.ui.keys = v ? (ps ? { act: '✕', phone: '△' } : { act: 'A', phone: 'Y' }) : { act: 'E', phone: 'Tab' }; }
+  private use(v: boolean) { if (v === this.active) return; this.active = v; document.documentElement.classList.toggle('pad', v); if (!v) { this.g.input.stick = null; this.mark(null); } const ps = /054c|playstation|dualshock|dualsense|^wireless controller/i.test(this.id); this.g.ui.keys = v ? (ps ? { act: '✕', phone: '△', crouch: '○', torch: '□' } : { act: 'A', phone: 'Y', crouch: 'B', torch: 'X' }) : KEYS; }
   private mark(e: HTMLElement | null) { document.querySelectorAll('.pf').forEach((x) => { if (x !== e) x.classList.remove('pf'); }); e?.classList.add('pf'); }
   /** Lit la manette une fois par image. */
   poll(dt: number) {
