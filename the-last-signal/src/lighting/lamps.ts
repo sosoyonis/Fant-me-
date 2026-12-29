@@ -17,7 +17,7 @@ export class LampManager {
   private pool: THREE.PointLight[] = []; private owner: (Lamp | null)[] = []; private dirty = 2; brown = 1; active: Lamp[] = [];
   constructor(scene: THREE.Scene, n: number, shadowSize: number) {
     n = Math.min(n, MAX_LAMPS);
-    for (let i = 0; i < n; i++) { const l = new THREE.PointLight(0xffffff, 0, 8, 2); if (i === 0 && shadowSize) { l.castShadow = true; l.shadow.mapSize.set(shadowSize, shadowSize); l.shadow.bias = -0.004; l.shadow.normalBias = 0.03; l.shadow.radius = 2.5; l.shadow.camera.near = 0.12; l.shadow.camera.far = 14; l.shadow.autoUpdate = false; } this.pool.push(l); this.owner.push(null); scene.add(l); }
+    for (let i = 0; i < n; i++) { const l = new THREE.PointLight(0xffffff, 0, 8, 2); if (i === 0 && shadowSize) { l.castShadow = true; l.shadow.mapSize.set(shadowSize, shadowSize); l.shadow.bias = -0.00015; l.shadow.normalBias = 0.03; l.shadow.radius = 2.5; l.shadow.camera.near = 0.02; l.shadow.camera.far = 14; l.shadow.autoUpdate = false; } this.pool.push(l); this.owner.push(null); scene.add(l); }
   }
   add(o: { id: string; x: number; y: number; z: number; color?: number; i?: number; range?: number; min: [number, number, number]; max: [number, number, number]; circuit?: Circuit; on?: boolean; flicker?: number; bulbs?: THREE.MeshStandardMaterial[]; bulbPower?: number; shadow?: boolean }) {
     const l: Lamp = { id: o.id, pos: new THREE.Vector3(o.x, o.y, o.z), color: new THREE.Color(o.color ?? 0xffb46b), intensity: o.i ?? 6, range: o.range ?? 9, min: new THREE.Vector3(...o.min), max: new THREE.Vector3(...o.max), on: o.on ?? false, circuit: o.circuit ?? 'house', flicker: o.flicker ?? 0, level: 0, bulbs: o.bulbs ?? [], bulbPower: o.bulbPower ?? 5, shadow: o.shadow ?? true, score: 0 };

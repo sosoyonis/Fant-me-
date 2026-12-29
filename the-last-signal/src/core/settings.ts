@@ -11,15 +11,15 @@ export const QUALITY: Record<QualityName, Quality> = {
 };
 export interface Settings {
   quality: QualityName; resolution: number; dynamicRes: boolean; brightness: number; master: number; sfx: number; music: number; voice: number; sensitivity: number; invertY: boolean; fov: number;
-  subtitles: boolean; subtitleSize: number; motionBlur: boolean; grain: boolean; chroma: boolean; headBob: boolean; reduceFlash: boolean; holdToToggle: boolean; crosshair: boolean; captions: boolean; crouchToggle: boolean; rumble: boolean; objective: boolean; markers: boolean;
+  voices: boolean; subtitles: boolean; subtitleSize: number; motionBlur: boolean; grain: boolean; chroma: boolean; headBob: boolean; reduceFlash: boolean; holdToToggle: boolean; crosshair: boolean; captions: boolean; crouchToggle: boolean; rumble: boolean; objective: boolean; markers: boolean;
 }
 export const DEFAULTS: Settings = {
   quality: 'high', resolution: 1, dynamicRes: true, brightness: 1, master: 0.9, sfx: 1, music: 0.8, voice: 1, sensitivity: 1, invertY: false, fov: 62,
-  subtitles: true, subtitleSize: 1, motionBlur: true, grain: true, chroma: true, headBob: true, reduceFlash: false, holdToToggle: false, crosshair: true, captions: false, crouchToggle: false, rumble: true, objective: true, markers: true,
+  voices: true, subtitles: true, subtitleSize: 1, motionBlur: true, grain: true, chroma: true, headBob: true, reduceFlash: false, holdToToggle: false, crosshair: true, captions: false, crouchToggle: false, rumble: true, objective: true, markers: true,
 };
 const KEY = 'tls.settings';
 export interface Store { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
-const RANGE: Partial<Record<keyof Settings, [number, number]>> = { resolution: [0.5, 1.5], brightness: [0.6, 1.6], master: [0, 1], sfx: [0, 1], music: [0, 1], voice: [0, 1], sensitivity: [0.2, 3], fov: [50, 85], subtitleSize: [0.8, 1.8] };
+const RANGE: Partial<Record<keyof Settings, [number, number]>> = { resolution: [0.5, 1.5], brightness: [0.6, 1.6], master: [0, 1], sfx: [0, 1], music: [0, 1], voice: [0, 1], sensitivity: [0.2, 3], fov: [50, 85], subtitleSize: [0.8, 2] };
 /** Lit les réglages en ignorant toute valeur invalide. */
 export function loadSettings(s: Store): Settings {
   const o: Settings = { ...DEFAULTS };

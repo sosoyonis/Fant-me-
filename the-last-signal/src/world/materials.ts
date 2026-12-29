@@ -177,8 +177,14 @@ const lightsBegin = () => THREE.ShaderChunk.lights_fragment_begin.replace(
 );
 
 /** Injecte saleté, humidité, AO cuite, visibilité du ciel, bornes de lampes et translucidité. */
+/** Ordre des matières quand deux surfaces occupent exactement le même plan : la plus petite valeur passe devant.
+ *  Le décalage suit le rayon de vue (l'image ne bouge pas), ce qui supprime le scintillement aux jonctions. */
+const RANK: Partial<Record<MatName, number>> = {
+  granite: 6, corrugated: 5, concrete: 4, concreteWet: 3, plasterDirty: 3, plasterWhite: 2, plasterBlue: 1, wallpaperGreen: 1, wallpaperRose: 1, planksGrey: 1,
+  rust: -1, metalGrey: -1, metalBlue: -2, metalWhite: -2, steel: -1, woodRaw: -2, paintWhite: -3, paintGreen: -3, cardboard: -3, woodDark: -4, plasticBlue: -4, woodMid: -5, plasticBlack: -5, ironDark: -5, woodPale: -6, plasticCream: -6, plasticGreen: -7, plasticRed: -7, paper: -8, bulb: -8,
+};
 export function patchMaterial(m: THREE.MeshStandardMaterial, d: Partial<MatDef>) {
-  const own = { uDamp: { value: d.damp ?? 0 }, uTrans: { value: d.trans ?? 0 }, uWindAmt: { value: d.wind ?? 0 } };
+  const own = { uDamp: { value: d.damp ?? 0 }, uTrans: { value: d.trans ?? 0 }, uWindAmt: { value: d.wind ?? 0 }, uRank: { value: (RANK[m.name as MatName] ?? 0) * 8e-5 } };
   const defs: Record<string, string> = {};
   if (d.wind) defs.FOLIAGE = '';
   if (d.trans) defs.TRANSLUCENT = ''; if (d.skin) defs.SKIN = '';
@@ -187,14 +193,15 @@ export function patchMaterial(m: THREE.MeshStandardMaterial, d: Partial<MatDef>)
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, G, own);
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>' + VERT_PARS)
+      .replace('#include <common>', '#include <common>\nuniform float uRank;' + VERT_PARS)
       .replace('#include <begin_vertex>', '#include <begin_vertex>' + WIND)
       .replace('#include <project_vertex>', `#include <project_vertex>
         { vec4 w=vec4(transformed,1.); vec3 nn=objectNormal;
         #ifdef USE_INSTANCING
           w=instanceMatrix*w; nn=mat3(instanceMatrix)*nn;
         #endif
-        vWP=(modelMatrix*w).xyz; vWN=normalize(mat3(modelMatrix)*nn); vSurf=aSurf; }`);
+        vWP=(modelMatrix*w).xyz; vWN=normalize(mat3(modelMatrix)*nn); vSurf=aSurf;
+        gl_Position=projectionMatrix*vec4(mvPosition.xyz*(1.+uRank),1.); }`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>' + FRAG_PARS)
       .replace('#include <color_fragment>', '#include <color_fragment>' + COLOR)
@@ -260,6 +267,8 @@ export class Materials {
     const got = this.cache.get(name); if (got) return got;
     const d = matDef(name), s = this.bake(name, d);
     const m = new THREE.MeshStandardMaterial({ map: s.map, normalMap: s.normal, aoMap: s.orm, roughnessMap: s.orm, metalnessMap: s.orm, metalness: d.metal ?? 1, roughness: d.rough ?? 1, side: d.double ? THREE.DoubleSide : THREE.FrontSide });
+    // Murs extérieurs et toit : les deux faces portent ombre, sinon le soleil filtre au ras des plinthes et des corniches.
+    if (name === 'granite' || name === 'slate' || name === 'corrugated') m.shadowSide = THREE.DoubleSide;
     m.normalScale.setScalar(d.n ?? 1); m.name = name; m.envMapIntensity = 1;
     if (d.glass) { m.transparent = true; m.opacity = 0.14; m.depthWrite = false; m.aoMap = null; m.metalness = 0; }
     if (d.emissive !== undefined) { m.emissive.set(d.emissive); m.emissiveIntensity = d.ei ?? 1; }
