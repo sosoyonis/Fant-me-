@@ -53,10 +53,18 @@ export class Pad {
   }
   private use(v: boolean) { if (v === this.active) return; this.active = v; document.documentElement.classList.toggle('pad', v); if (!v) { this.g.input.stick = null; this.mark(null); } const ps = /054c|playstation|dualshock|dualsense|^wireless controller/i.test(this.id); this.g.ui.keys = v ? (ps ? { act: '✕', phone: '△', crouch: '○', torch: '□', jump: '✕', skip: 'L1' } : { act: 'A', phone: 'Y', crouch: 'B', torch: 'X', jump: 'A', skip: 'LB' }) : KEYS; }
   private mark(e: HTMLElement | null) { document.querySelectorAll('.pf').forEach((x) => { if (x !== e) x.classList.remove('pf'); }); e?.classList.add('pf'); }
+  /** Dit dans le menu ce que le navigateur voit : permet de savoir si une panne vient de la manette ou du jeu. */
+  private infoT = 0; private heard = '';
+  private info(dt: number, all: (PadState | null)[]) {
+    if ((this.infoT -= dt) > 0 || this.g.mode === 'play') return; this.infoT = 0.2; const e = document.querySelector<HTMLElement>('[data-pad]'); if (!e) return; const p = this.pad ?? all.find((q) => !!q) ?? null;
+    if (p) { const k = p.buttons.findIndex((b) => b.pressed), s = p.axes.findIndex((v, i) => i < 2 && Math.abs(v) > 0.5); if (k >= 0) this.heard = `bouton ${k + 1} reçu`; else if (s >= 0) this.heard = 'stick reçu'; }
+    const t = this.blocked ? 'Manette : bloquée par le navigateur' : p ? `Manette détectée : ${p.id.replace(/\s*\(.*$/, '').slice(0, 40) || 'sans nom'} · ${this.heard || 'appuyez sur un bouton pour tester'}` : 'Aucune manette vue par le navigateur : cliquez dans le jeu, puis appuyez sur un bouton de la manette';
+    if (e.textContent !== t) e.textContent = t; e.classList.toggle('ok', !!p && !this.blocked);
+  }
   /** Lit la manette une fois par image. */
   poll(dt: number) {
-    if (this.blocked) return; let l: (PadState | null)[]; try { l = this.source(); } catch { this.blocked = true; return; }
-    const ok = l.filter((p): p is PadState => !!p && p.connected && p.buttons.length >= 10); const p = ok.find((q) => q.buttons.some((b) => b.pressed)) ?? (this.pad && ok.find((q) => q.id === this.pad!.id && q.index === this.pad!.index)) ?? ok.find((q) => Math.hypot(q.axes[0] ?? 0, q.axes[1] ?? 0) > 0.5) ?? ok[0] ?? null;
+    let l: (PadState | null)[]; try { l = this.source(); this.blocked = false; } catch { this.blocked = true; this.info(dt, []); return; } this.info(dt, l);
+    const ok = l.filter((p): p is PadState => !!p && p.connected && p.buttons.length >= 4); const p = ok.find((q) => q.buttons.some((b) => b.pressed)) ?? (this.pad && ok.find((q) => q.id === this.pad!.id && q.index === this.pad!.index)) ?? ok.find((q) => Math.hypot(q.axes[0] ?? 0, q.axes[1] ?? 0) > 0.5) ?? ok[0] ?? null;
     if (!p) { if (this.pad) { this.pad = null; this.rests.clear(); this.was = []; this.run = this.crouch = false; this.g.input.stick = null; this.g.input.padUse = false; this.g.input.padSkip = false; if (this.active) { this.use(false); this.g.pause(); } } return; } this.pad = p; this.id = p.id; const rk = p.id + '#' + (p.index ?? 0); let rests = this.rests.get(rk); if (!rests) this.rests.set(rk, (rests = [new Rest(), new Rest(), new Rest(), new Rest(true)]));
     const on = buttonsOf(p).map((b) => b.pressed || b.value > 0.5), hit = (i: number) => !!on[i] && !this.was[i]; const [rx, ry] = rightAxes(p), ax = [0, 1, rx, ry].map((n, k) => rests[k].read(p.axes[n] ?? 0, dt)); const ls = stick(ax[0], ax[1]), rs = stick(ax[2], ax[3], 0.12, 1.8);
     if (on.some((v, i) => v && !this.was[i]) || Math.hypot(...ls) > 0.3 || Math.hypot(...rs) > 0.2) { this.use(true); } if (!this.active) { this.was = on; return; }

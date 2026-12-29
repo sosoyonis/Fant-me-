@@ -45,3 +45,4 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:
 
 /* Version Xbox : lisible depuis le canapé, et rien dans les bords que certaines télés coupent. */
 .xbox .prompt{font-size:max(21px,2.2vh)}.xbox .key{min-width:34px;height:34px;font-size:18px}.xbox .obj{left:4.5vw;top:5vh;font-size:max(20px,2.1vh);max-width:44vw}.xbox .obj ul{font-size:max(18px,1.9vh)}.xbox .toast{right:4.5vw;top:5vh;font-size:max(19px,2vh);max-width:30vw}.xbox .stam{left:4.5vw;bottom:5vh;width:240px;height:12px}.xbox .skp{right:4.5vw;bottom:5vh;font-size:max(18px,1.9vh)}.xbox .mk span{font-size:17px;left:-130px;width:260px}.xbox .mk i{transform:rotate(45deg) scale(1.25)}
+.pinfo{position:absolute;right:3vw;bottom:3vh;max-width:min(420px,40vw);text-align:right;font-size:15px;color:#c98a7a;text-shadow:0 1px 4px #000}.pinfo.ok{color:#9dbb8c}.xbox .pinfo{right:4.5vw;bottom:5vh;font-size:max(18px,1.9vh)}

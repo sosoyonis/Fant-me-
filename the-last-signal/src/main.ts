@@ -8,6 +8,8 @@ const memory = (): Storage => { let m = new Map<string, string>(); try { if (win
 let store: Storage; try { store = localStorage; store.setItem('tls.probe', '1'); store.removeItem('tls.probe'); } catch { store = memory(); }
 if (q.has('q')) { try { store.setItem('tls.settings', JSON.stringify({ ...JSON.parse(store.getItem('tls.settings') ?? '{}'), quality: q.get('q') })); } catch { /* réglage ignoré */ } }
 async function boot() {
+  // Dans un cadre, la manette n'arrive que si le jeu a la main
+  addEventListener('pointerdown', () => { if (!document.hasFocus()) window.focus(); });
   if (XBOX) document.documentElement.classList.add('xbox');
   const g = new Game(canvas, root, store); g.headless = test; if (test) (window as unknown as { __TLS: Game }).__TLS = g; if (test) (window as unknown as { __chase: object }).__chase = { near: chaseNear, at: chaseAt, logs: LOGS }; await g.load(); if (test) { (window as unknown as { __ready: boolean }).__ready = true; if (!q.has('loop')) return; }
   let last = performance.now(); const loop = (t: number) => { if (g.crashed) return; requestAnimationFrame(loop); if (g.half && g.mode === 'play' && t - last < 25) return; const ms = t - last; last = t; const dt = Math.min(ms / 1000, 0.05); g.poll(dt); void g.frame(dt).then(() => { if (g.mode === 'pause' && Math.floor(t / 200) === Math.floor((t - ms) / 200)) return; g.render(dt); g.adapt(ms); }); }; requestAnimationFrame(loop);
