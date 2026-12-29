@@ -64,7 +64,7 @@ export class Batch {
   }
   cyl(mat: MatName, x: number, y: number, z: number, r: number, h: number, o: PartOpts = {}) {
     const seg = o.seg ?? (r > 0.15 ? 20 : r > 0.04 ? 12 : 8), r2 = o.r2 ?? r;
-    const g = new THREE.CylinderGeometry(r2, r, h, seg, 1, !!o.open); scaleUv(g, Math.PI * 2 * r, h);
+    const g = new THREE.CylinderGeometry(r2, r, h, seg, 1, !!o.open); scaleUv(g, Math.PI * 2 * r, h); { const gn = g.attributes.normal, gp = g.attributes.position, gu = g.attributes.uv; for (let i = 0; i < gu.count; i++) if (Math.abs(gn.getY(i)) > 0.98) gu.setXY(i, gp.getX(i) + r, gp.getZ(i) + r); }
     const L = new THREE.Matrix4(); const e = new THREE.Euler(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0, 'YXZ');
     if (o.axis === 'x') e.z += Math.PI / 2; else if (o.axis === 'z') e.x += Math.PI / 2;
     L.compose(new THREE.Vector3(x, o.axis && o.axis !== 'y' ? y : y + h / 2, z), new THREE.Quaternion().setFromEuler(e), new THREE.Vector3(1, 1, 1));

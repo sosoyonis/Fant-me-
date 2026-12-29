@@ -10,10 +10,10 @@ export class FloodWater {
     const m = new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: true, vertexShader: `varying vec3 vW; varying vec4 vR; uniform mat4 uM; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vR=uM*w; gl_Position=projectionMatrix*viewMatrix*w; }`, fragmentShader: `varying vec3 vW; varying vec4 vR; uniform sampler2D tRef,uNoise; uniform float uTime,uFO,uOn; uniform vec4 uRings[12],uL[4]; uniform vec3 uAmb,uLC[4],uFP,uFD;
       void main(){ vec2 p=vW.xz; vec2 n=(texture2D(uNoise,p*.11+uTime*vec2(.012,.007)).rg-.5)*.05+(texture2D(uNoise,p*.37-uTime*vec2(.016,-.011)).gb-.5)*.035;
        for(int i=0;i<12;i++){ vec4 r=uRings[i]; float a=uTime-r.z; if(a<0.||a>3.5) continue; vec2 d=p-r.xy; float l=length(d); float e=l-a*.75; float k=exp(-e*e*60.)*exp(-a*1.4)*r.w; n+=normalize(d+1e-4)*sin(e*42.)*k*.16; }
-       vec3 N=normalize(vec3(n.x,1.,n.y)), V=normalize(cameraPosition-vW); float fr=.03+.97*pow(1.-max(dot(N,V),0.),4.2); vec2 u=vR.xy/vR.w*.5+.5+n*vec2(.55,.9); vec3 ref=mix(uAmb*.8,texture2D(tRef,clamp(u,.002,.998)).rgb,uOn);
-       vec3 deep=vec3(.010,.016,.015); vec3 li=uAmb; vec3 sp=vec3(0.); for(int i=0;i<4;i++){ if(uL[i].w<=0.) continue; vec3 L=uL[i].xyz-vW; float d2=dot(L,L); L=normalize(L); li+=uLC[i]*uL[i].w*max(L.y,0.)/(1.+d2)*.35; sp+=uLC[i]*uL[i].w*pow(max(dot(N,normalize(L+V)),0.),380.)*2.2/(1.+d2*.2); }
+       vec3 N=normalize(vec3(n.x,1.,n.y)), V=normalize(cameraPosition-vW); float fr=.05+.95*pow(1.-max(dot(N,V),0.),3.4); vec2 u=vR.xy/vR.w*.5+.5+n*vec2(.55,.9); vec3 ref=mix(uAmb*.8,texture2D(tRef,clamp(u,.002,.998)).rgb,uOn);
+       vec3 deep=vec3(.0085,.0105,.0095); vec3 li=uAmb; vec3 sp=vec3(0.); for(int i=0;i<4;i++){ if(uL[i].w<=0.) continue; vec3 L=uL[i].xyz-vW; float d2=dot(L,L); L=normalize(L); li+=uLC[i]*uL[i].w*max(L.y,0.)/(1.+d2)*.35; sp+=uLC[i]*uL[i].w*pow(max(dot(N,normalize(L+V)),0.),380.)*2.2/(1.+d2*.2); }
        { vec3 L=uFP-vW; float d2=dot(L,L); vec3 q=normalize(L); float c=smoothstep(.88,.97,dot(-q,uFD)); li+=vec3(1.,.93,.8)*uFO*c*14./(1.+d2); sp+=vec3(1.,.93,.8)*uFO*c*pow(max(dot(N,normalize(q+V)),0.),260.)*9./(1.+d2*.1); }
-       float film=smoothstep(.55,.75,texture2D(uNoise,p*.05+uTime*.002).r*.6+texture2D(uNoise,p*.21).g*.4); vec3 col=mix(deep*(li*26.),ref,fr)+sp; col+=li*film*vec3(.03,.028,.02);
+       float film=smoothstep(.55,.75,texture2D(uNoise,p*.05+uTime*.002).r*.6+texture2D(uNoise,p*.21).g*.4); vec3 col=mix(deep*(li*9.),ref,fr)+sp; col+=li*film*vec3(.018,.017,.013);
        gl_FragColor=vec4(col,clamp(.55+fr*.6+film*.15,0.,.97)); }` });
     this.mesh = new THREE.Mesh(g, m); this.mesh.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); this.mesh.renderOrder = 4; this.mesh.name = 'floodwater'; parent.add(this.mesh);
   }

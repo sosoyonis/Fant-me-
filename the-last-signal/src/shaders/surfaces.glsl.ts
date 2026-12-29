@@ -60,11 +60,11 @@ const S: Record<string, string> = {
     float w=.5+.5*cos(uv.x*NX*6.2832); float big=fbm(uv,3.,5), mid=fbm(uv+.3,16.,5), fine=fbm(uv,110.,3); float run=fbm(uv+.6,vec2(26.,2.),5);
     float ru=smoothstep(.50,.68,big*.45+run*.55+.12*(mid-.5))*WEAR; float seam=smoothstep(.012,.0,abs(fract(uv.y*1.)-.04));
     vec2 sc=fract(uv*vec2(NX*.5,3.))-vec2(.5,.12); float screw=smoothstep(.05,.03,length(sc*vec2(1.,NX*.1667)));
-    A=C1*(.75+.4*mid); vec3 rust=mix(vec3(.12,.045,.018),vec3(.36,.15,.05),mid)*(.7+.6*fine); ru=max(ru,seam*.8); A=mix(A,rust,ru); A=mix(A,vec3(.16,.09,.05),screw*.8); A*=.75+.3*w;
+    A=C1*(.75+.4*mid); vec3 rust=mix(vec3(.095,.05,.028),vec3(.25,.135,.065),mid)*(.7+.6*fine); ru=max(ru,seam*.8); A=mix(A,rust,ru); A=mix(A,vec3(.16,.09,.05),screw*.8); A*=.75+.3*w;
     R=mix(.42+.2*mid,.92,ru); M=mix(.75,.1,ru); H=w*.9+.03*fine-.04*ru+.1*screw-.05*seam; O=.55+.45*w;`,
   paintmetal: `
     float big=fbm(uv,3.,4), mid=fbm(uv+.3,18.,5), fine=fbm(uv,140.,3); float ch=fbm(uv+.2,6.,6)-(1.-WEAR)*.3; float ru=smoothstep(.62,.66,ch)*WEAR; float rim=smoothstep(.57,.62,ch)*WEAR-ru; float run=smoothstep(.6,.8,fbm(uv+.6,vec2(24.,2.),4))*WEAR;
-    vec3 rust=mix(vec3(.10,.035,.015),vec3(.34,.13,.045),mid)*(.7+.6*fine); A=C1*(.85+.25*big)*(.95+.08*fine); A=mix(A,A*vec3(.75,.5,.32),run*.45); A=mix(A,rust,ru); A=mix(A,A*1.2,rim*.4);
+    vec3 rust=mix(vec3(.08,.042,.024),vec3(.22,.115,.055),mid)*(.7+.6*fine); A=C1*(.85+.25*big)*(.95+.08*fine); A=mix(A,A*vec3(.75,.5,.32),run*.45); A=mix(A,rust,ru); A=mix(A,A*1.2,rim*.4);
     float sc=smoothstep(.8,.83,fbm(uv+.9,vec2(60.,7.),3))*WEAR; A=mix(A,vec3(.45),sc*.4); R=.34+.2*mid+.5*ru-.05*sc; M=mix(.05,.35,sc)*(1.-ru); H=.5+.02*fine-.1*ru+.05*rim; O=1.-.15*ru;`,
   rust: `
     float big=fbm(uv,4.,5), mid=fbm(uv+.3,20.,5), fine=fbm(uv,140.,3); float sm=smoothstep(.5,.7,big);

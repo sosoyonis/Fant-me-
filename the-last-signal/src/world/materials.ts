@@ -10,10 +10,10 @@ export interface MatDef {
 }
 export const MATS = {
   // — architecture —
-  plasterWhite: { t: 'plaster', c1: 0xb9b2a0, c2: 0x7d7263, seed: 1, wear: 0.9, size: 2.6, hi: true },
-  plasterBlue: { t: 'plaster', c1: 0x7f8d8e, c2: 0x9a917f, seed: 5, wear: 1, size: 2.6, hi: true },
-  plasterDirty: { t: 'plaster', c1: 0x8c8674, c2: 0x5d5547, seed: 9, wear: 1.05, size: 2.4, hi: true },
-  ceiling: { t: 'plaster', c1: 0xb5ae9d, c2: 0x8b7f69, seed: 12, wear: 0.75, size: 3 },
+  plasterWhite: { t: 'plaster', c1: 0xb9b2a0, c2: 0x7d7263, seed: 1, wear: 0.62, size: 2.6, hi: true },
+  plasterBlue: { t: 'plaster', c1: 0x7f8d8e, c2: 0x9a917f, seed: 5, wear: 0.78, size: 2.6, hi: true },
+  plasterDirty: { t: 'plaster', c1: 0x8c8674, c2: 0x5d5547, seed: 9, wear: 0.86, size: 2.4, hi: true },
+  ceiling: { t: 'plaster', c1: 0xb5ae9d, c2: 0x8b7f69, seed: 12, wear: 0.5, size: 3 },
   wallpaperGreen: { t: 'wallpaper', c1: 0x8f9079, c2: 0x5b6a4c, seed: 3, wear: 1, size: 1.6, hi: true },
   wallpaperRose: { t: 'wallpaper', c1: 0xa99a86, c2: 0x7e4f48, seed: 7, wear: 1, size: 1.6, hi: true },
   floorOak: { t: 'planks', c1: 0x8a5d36, c2: 0x3b2414, seed: 2, wear: 1, size: 1.35, hi: true, grain: true },
@@ -64,7 +64,7 @@ export const MATS = {
   parka: { t: 'fabric', c1: 0x1d2024, c2: 0x15171a, seed: 8, wear: 0.6, nx: 70, chk: 0, size: 0.6, n: 0.45 },
   jeans: { t: 'fabric', c1: 0x26303d, c2: 0x1a212b, seed: 9, wear: 1, nx: 90, chk: 0, size: 0.5, n: 0.45 },
   jacketPale: { t: 'fabric', c1: 0xb3a890, c2: 0x9d927b, seed: 10, wear: 1, nx: 80, chk: 0, size: 0.6, n: 0.45 },
-  oilskin: { t: 'oilskin', c1: 0xa9791a, seed: 1, wear: 1, size: 0.9, n: 0.6 },
+  oilskin: { t: 'oilskin', c1: 0xb0901f, seed: 1, wear: 1, size: 0.9, n: 0.6 },
   boot: { t: 'plastic', c1: 0x17201c, seed: 9, wear: 1, size: 0.5 },
   skin: { t: 'skin', c1: 0xb08872, c2: 0x9c5f50, seed: 1, wear: 1, size: 0.3, n: 0.18 },
   hair: { t: 'fabric', c1: 0x2c1d13, c2: 0x20140c, seed: 12, wear: 0, nx: 120, chk: 0, size: 0.4, n: 0.45 },

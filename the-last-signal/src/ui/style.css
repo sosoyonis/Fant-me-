@@ -26,3 +26,6 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:
 .jr{display:grid;grid-template-columns:1.2fr 1fr;gap:30px}.jr li{margin:7px 0 7px 16px}.jr .d{display:block;background:none;border:0;padding:4px 0;cursor:pointer;color:#c9c4b5;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}.tune{position:absolute;left:50%;bottom:23%;transform:translateX(-50%);text-align:center;text-shadow:0 1px 6px #000;font-size:15px}.tune b{display:block;font:500 34px/1.1 ui-monospace,Consolas,monospace;color:var(--amber);font-variant-numeric:tabular-nums}
 .load{align-items:flex-end;background:#040506;padding:clamp(28px,7vh,80px) clamp(24px,7vw,110px)}.load .pb{width:min(420px,70vw);height:2px;background:#1b1d1f;margin-top:16px}.load .pb i{display:block;height:100%;width:0;background:var(--amber);transition:width .2s}.err{white-space:pre-line}
 @media(max-width:700px){.row{grid-template-columns:1fr}.jr{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.lnk,.ph,.obj{transition:none}}
+
+#ui:has(.scr.main) .subs,#ui:has(.scr.dimbg) .subs{visibility:hidden}
+.ms .m img{display:block;width:100%;border-radius:8px;margin-bottom:4px}

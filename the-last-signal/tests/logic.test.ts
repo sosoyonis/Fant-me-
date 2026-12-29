@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+import { Timeline, Cancelled } from '../src/core/timeline';
+import { DEFAULTS, QUALITY, loadSettings, saveSettings, type Store } from '../src/core/settings';
+import { SaveManager, parseSave } from '../src/save/save';
+import { freshData, resolveEnding } from '../src/save/state';
+import { Physics } from '../src/core/physics';
+import { Nav } from '../src/entities/nav';
+import { pickEvent } from '../src/entities/director';
+import { CHAPTERS, CLUES, DOCS, ENDINGS, VO, clock, wifiOk } from '../src/narrative/content';
+
+const mem = (): Store & { m: Map<string, string> } => { const m = new Map<string, string>(); return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) }; };
+const flush = async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); };
+
+describe('sauvegardes', () => {
+  it('relit une partie à l’identique', () => { const s = new SaveManager(mem()), d = freshData(7); d.chapter = 3; d.flags.wifi = true; d.items.push('torch'); d.pos = [1, 2, 3, 0.5, 0]; s.auto(d); expect(s.load()).toEqual(d); });
+  it('rejette les données abîmées', () => { for (const r of [null, '', '{', '{}', '{"v":1}', JSON.stringify({ ...freshData(), chapter: 9 }), JSON.stringify({ ...freshData(), pos: [1, 2] }), JSON.stringify({ ...freshData(), clues: 'x' })]) expect(parseSave(r)).toBeNull(); });
+  it('complète un champ manquant', () => { const d = freshData() as unknown as Record<string, unknown>; delete d.photos; expect(parseSave(JSON.stringify(d))?.photos).toEqual([]); });
+  it('débloque les chapitres, retient les fins, efface tout', () => { const m = mem(), s = new SaveManager(m); expect(s.meta().unlocked).toBe(1); s.snapshot(4, freshData()); s.snapshot(2, freshData()); s.ending('signal'); s.ending('signal'); expect(s.meta()).toEqual({ unlocked: 4, endings: ['signal'], finished: 2 }); s.reset(); expect(s.meta().unlocked).toBe(1); expect(m.m.size).toBe(0); });
+  it('survit à un stockage plein', () => { const s = new SaveManager({ getItem: () => null, setItem: () => { throw new Error('quota'); }, removeItem: () => {} }); expect(s.auto(freshData())).toBe(false); });
+});
+describe('fins', () => {
+  it('chaque fin est atteignable', () => { const r = new Set<string>(); for (const a of [false, true]) for (const b of [false, true]) for (const c of [false, true]) r.add(resolveEnding({ openedHerve: a, eliseFreed: b, tapeBroadcast: c })); expect([...r].sort()).toEqual(Object.keys(ENDINGS).sort()); });
+  it('ouvrir à Hervé l’emporte sur tout', () => { expect(resolveEnding({ openedHerve: true, eliseFreed: true, tapeBroadcast: true })).toBe('toutvabien'); });
+});
+describe('réglages', () => {
+  it('ignore les valeurs invalides et borne les nombres', () => { const m = mem(); m.setItem('tls.settings', JSON.stringify({ quality: 'mega', fov: 500, master: 'fort', grain: false, inconnu: 1 })); const s = loadSettings(m); expect(s.quality).toBe(DEFAULTS.quality); expect(s.fov).toBe(85); expect(s.master).toBe(DEFAULTS.master); expect(s.grain).toBe(false); expect('inconnu' in s).toBe(false); });
+  it('fait l’aller-retour', () => { const m = mem(), s = { ...DEFAULTS, quality: 'low' as const, music: 0.3 }; saveSettings(m, s); expect(loadSettings(m)).toEqual(s); });
+  it('les quatre modes montent en charge', () => { const q = [QUALITY.low, QUALITY.medium, QUALITY.high, QUALITY.ultra]; for (let i = 1; i < 4; i++) for (const k of ['hi', 'sun', 'rain', 'nature', 'refl', 'view'] as const) expect(q[i][k]).toBeGreaterThanOrEqual(q[i - 1][k]); });
+});
+describe('chronologie narrative', () => {
+  it('attend, expire et annule', async () => { const t = new Timeline(); let a = 0, b: boolean | null = null, c = ''; t.run(async () => { await t.wait(1); a = 1; b = await t.within(2, () => false); }); t.until(() => false).catch((e) => { c = e instanceof Cancelled ? 'annulé' : 'autre'; }); t.update(0.5); await flush(); expect(a).toBe(0); t.update(0.6); await flush(); expect(a).toBe(1); t.update(2.1); await flush(); expect(b).toBe(false); t.cancel(); await flush(); expect(c).toBe('annulé'); expect(t.pending).toBe(0); });
+});
+describe('directeur d’horreur', () => {
+  const l = [{ id: 'a', weight: 1, tension: 5 }, { id: 'b', weight: 3, tension: 5, min: 50 }, { id: 'c', weight: 1, tension: 5, max: 20 }];
+  it('respecte les bornes de tension et ne répète pas le dernier événement', () => { for (let i = 0; i < 50; i++) { const e = pickEvent(l, 30, 'z', () => i / 50); expect(e?.id).toBe('a'); } expect(pickEvent(l, 30, 'a', () => 0.5)).toBeFalsy(); });
+  it('l’ordre dépend du tirage', () => { const s = new Set<string>(); for (let i = 0; i < 20; i++) s.add(pickEvent(l, 60, 'z', () => i / 20)!.id); expect(s).toEqual(new Set(['a', 'b'])); });
+});
+describe('physique et navigation', () => {
+  const world = () => { const p = new Physics(); p.addBox(0, 1, 0, 6, 2, 0.2); for (let i = 0; i < 6; i++) p.addBox(6 + i * 0.27, 0.1 + i * 0.2 - 0.1, 3, 0.27, 0.2 + 0.0, 1.2); return p; };
+  it('un mur arrête et fait glisser', () => { const p = world(), o = { x: 0, y: 0, z: 1 }; for (let i = 0; i < 80; i++) p.slide(o, 0.01, -0.05, 0.24, 1.7); expect(o.z).toBeGreaterThan(0.33); expect(o.x).toBeGreaterThan(0.5); });
+  it('une grande vitesse ne traverse pas', () => { const p = world(), o = { x: 0, y: 0, z: 1 }; p.slide(o, 0, -3, 0.24, 1.7); expect(o.z).toBeGreaterThan(0.33); });
+  it('monte les marches, pas les murs', () => { const p = world(); expect(p.ground(6.1, 3, 0).y).toBeGreaterThan(0); expect(p.ground(0, 0, 0).y).toBe(0); });
+  it('le rayon voit le mur, pas au-dessus', () => { const p = world(); expect(p.clear(0, 1, 2, 0, 1, -2)).toBe(false); expect(p.clear(0, 3, 2, 0, 3, -2)).toBe(true); });
+  it('le chemin contourne le mur sans le traverser', () => { const p = world(), n = new Nav(p).build([[0, 0, 2]], [-6, 6, -4, 4]); const w = n.path([0, 0, 2], [0, 0, -2])!; expect(w).toBeTruthy(); for (let i = 1; i < w.length; i++) for (let t = 0; t <= 1; t += 0.05) expect(p.free(w[i - 1][0] + (w[i][0] - w[i - 1][0]) * t, w[i - 1][2] + (w[i][2] - w[i - 1][2]) * t, 0, 0.2, 1.7)).toBe(true); });
+});
+describe('contenu', () => {
+  it('mot de passe Wi-Fi tolérant', () => { for (const s of ['lastree1998', 'L’Astrée 1998', "l'astrée-1998", 'ASTREE1998']) expect(wifiOk(s)).toBe(true); for (const s of ['', 'astree', '1998', 'lastree1997']) expect(wifiOk(s)).toBe(false); });
+  it('horloge', () => { expect(clock(17 * 60 + 8)).toBe('17:08'); expect(clock(25 * 60 + 30)).toBe('01:30'); });
+  it('chaque réplique a son fichier audio', () => { for (const id of Object.keys(VO)) expect(existsSync(`public/audio/vo/${id}.mp3`), id).toBe(true); });
+  it('chaque document mène à un indice existant', () => { for (const d of Object.values(DOCS)) if (d.clue) expect(CLUES[d.clue as keyof typeof CLUES], d.clue).toBeTruthy(); expect(Object.keys(CHAPTERS)).toHaveLength(6); });
+});

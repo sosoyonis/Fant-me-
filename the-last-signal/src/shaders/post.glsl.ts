@@ -30,7 +30,7 @@ void main(){ vec4 q=uInvProj*vec4(vUv*2.-1.,1.,1.); vec3 rd=normalize((uInvView*
     float den=mix(uFog*(.45+1.5*nz*nz*1.6)*exp(-max(p.y+2.5,0.)*.09)*(1.+uMist*smoothstep(-55.,-105.,p.x)),.010+.010*nz,ins);
     vec3 li=vec3(0.);
     if(uSunOn>.5){ vec4 s=mSun*vec4(p,1.); vec3 c=s.xyz/s.w; float v=(c.x>0.&&c.x<1.&&c.y>0.&&c.y<1.&&c.z<1.)?texture(tSun,vec3(c.xy,c.z-.002)):1.-ins; li+=uSunC*v*ph(cs,.55); }
-    if(uSpotOn>.5){ vec3 d=p-uSpP; float l=length(d); d/=max(l,.001); float c=smoothstep(uSpA,uSpA+.11,dot(d,uSpD)); if(c>.001){ vec4 s=mSpot*vec4(p,1.); vec3 u=s.xyz/s.w; float v=texture(tSpot,vec3(u.xy,u.z-.003)); li+=uSpC*c*v/(.6+l*l)*ph(dot(d,-rd)*-1.,.35)*smoothstep(.1,.7,l); } }
+    if(uSpotOn>.5){ vec3 d=p-uSpP; float l=length(d); d/=max(l,.001); float c=smoothstep(uSpA,uSpA+.11,dot(d,uSpD)); if(c>.001){ vec4 s=mSpot*vec4(p,1.); vec3 u=s.xyz/s.w; float v=texture(tSpot,vec3(u.xy,u.z-.003)); li+=uSpC*c*v/(.6+l*l)*ph(dot(d,-rd),.3)*mix(.42,1.5,ins)*smoothstep(.1,.7,l); } }
     for(int m=0;m<4;m++){ if(uL[m].w<=0.) continue; vec3 a=step(uLA[m],p)*step(p,uLB[m]); if(a.x*a.y*a.z<.5) continue; vec3 e=uL[m].xyz-p; li+=uLC[m]*uL[m].w/(.25+dot(e,e))*.0796; }
     li+=vec3(.5,.6,.8)*uFlash*.05*(1.-ins);
     float ex=exp(-den*dt); acc+=tr*li*(1.-ex)*1.0; tr*=ex; }
