@@ -23,3 +23,4 @@
 
 ## Épisode 1 (projects/ep01v2.json)
 Brouillon validé. Rendu final : `python3 generate.py --story projects/ep01v2.json --quality standard --paralleles 4` (~12-15 h, reprise par le cache : ne pas modifier engine/ pendant le rendu).
+L'épisode 1 sort avec les ANCIENS décors (moteur du commit 9a7cab0), choix de l'utilisateur pour le délai. Ne pas le rendre avec le moteur actuel.

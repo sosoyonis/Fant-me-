@@ -13,6 +13,8 @@ Répondre en français, court. Clarifier ce que veut l'utilisateur avant une tâ
 - Univers original : aucun nom, personnage ou pouvoir copié. Personnages en blocs génériques, sans logo ni ressource Roblox.
 - Plans de 1,5 à 3 s, textes hors des 20 % du bas et 15 % de droite.
 
+- **Décors : lire et appliquer `REGLES_DECORS.md` (12 règles obligatoires) avant de créer ou modifier un décor.** Images validées par l'utilisateur avant tout rendu long.
+
 **Interdits** : dépense, API payante, publication automatique, suppression de fichiers personnels. Demander avant une grosse installation.
 
 **Fin de tâche** : mettre à jour `PROJECT_STATE.md` et `TODO.md` (courts).
