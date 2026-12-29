@@ -1,3 +1,4 @@
+import { FUSE, cursor } from '../src/ui/fuse';
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { Timeline, Cancelled } from '../src/core/timeline';
@@ -81,3 +82,9 @@ describe('losanges d’objectif', () => {
 });
 
 it('son du sursaut : attaque immédiate, sans valeur aberrante', () => { const a = SYNTH.scare(24000, new Rng(1)); expect(a.every(Number.isFinite)).toBe(true); expect(Math.max(...a.subarray(0, 2400).map(Math.abs))).toBeGreaterThan(0.6); expect(Math.abs(a[a.length - 1])).toBeLessThan(0.05); });
+describe('mini-jeu du tableau électrique', () => {
+  it('le curseur va et vient entre 0 et 1, et chaque zone laisse le temps de réagir', () => {
+    expect(cursor(0, 1)).toBe(0); expect(cursor(0.5, 1)).toBeCloseTo(0.5); expect(cursor(1.5, 1)).toBeCloseTo(0.5); expect(cursor(2, 1)).toBe(0);
+    FUSE.zone.forEach((z, i) => expect(z * 2 * FUSE.sweep[i]).toBeGreaterThan(0.11));
+  });
+});

@@ -32,6 +32,7 @@ export class Pad {
     if (on.some((v, i) => v && !this.was[i]) || Math.hypot(...ls) > 0.3 || Math.hypot(...rs) > 0.2) { this.use(true); } if (!this.active) { this.was = on; return; }
     const g = this.g, i = g.input, c = g.phone.calling, menu = g.mode !== 'play', ph = !menu && g.phone.open; if (on.some((v, k) => v && !this.was[k])) g.wakeAudio();
     if (!menu) {
+      if (i.tap && !ph) { if (hit(B.A)) i.tap(); i.stick = { x: 0, y: 0, run: false, crouch: false }; if (hit(B.MENU)) i.fire('pause'); this.was = on; return; }
       if (i.beat && !ph) { if (hit(B.LB) || hit(B.LT) || hit(B.LEFT) || hit(B.X)) i.beat?.(-1); if (hit(B.RB) || hit(B.RT) || hit(B.RIGHT) || hit(B.B)) i.beat?.(1); i.stick = { x: 0, y: 0, run: false, crouch: false }; i.dx += rs[0] * 1350 * dt; if (hit(B.MENU)) i.fire('pause'); this.was = on; return; }
       const dx = (on[B.RIGHT] ? 1 : 0) - (on[B.LEFT] ? 1 : 0), moving = Math.hypot(...ls) > 0.25; if (hit(B.LS)) this.run = !this.run; if (!moving) this.run = false; if ((hit(B.B) && !ph && !c && !g.tuning.on) || hit(B.RS)) this.crouch = !this.crouch;
       i.stick = { x: g.tuning.on ? Math.max(-1, Math.min(1, ls[0] + dx)) : ls[0], y: -ls[1], run: this.run || on[B.LT], crouch: this.crouch }; if (i.stick.run && moving) this.crouch = false;

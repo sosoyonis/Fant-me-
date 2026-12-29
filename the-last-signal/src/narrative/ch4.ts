@@ -26,7 +26,7 @@ async function shedTalk(g: Game, door: [number, number, number]) {
 }
 export const ch4: Chapter = {
   minutes: 23 * 60 + 50, floor: 34,
-  setup: (g) => { const s = g.st; g.lamps.power.house = false; g.env.go('drizzle'); g.env.go('storm', 60); s.set('noNet'); s.set('needTorch'); s.set('panelOpen'); s.set('breakerOn'); s.set('porchOn', false); s.set('tapePlaying', false); s.give('radioKey'); g.fl.on = false; if (g.room === '') g.player.place(HX(6.6), HY(0.02), HZ(6), 0); },
+  setup: (g) => { const s = g.st; g.yvon.despawn(); g.herve.despawn(); g.lamps.power.house = false; g.env.go('drizzle'); g.env.go('storm', 60); s.set('noNet'); s.set('needTorch'); s.set('panelOpen'); s.set('breakerOn'); s.set('porchOn', false); s.set('tapePlaying', false); s.give('radioKey'); g.fl.on = false; if (g.room === '') g.player.place(HX(6.6), HY(0.02), HZ(6), 0); },
   run: async (g) => {
     const { tl, au, st, herve } = g; const pipe = g.it('shedPipe').getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1, 0)), P: [number, number, number] = [pipe.x, pipe.y, pipe.z]; if (!st.is('s_title4')) { await g.title(4); st.set('s_title4'); }
     await g.step('dark', async () => {

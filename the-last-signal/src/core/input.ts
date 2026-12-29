@@ -2,17 +2,17 @@
 export type Action = 'interact' | 'phone' | 'torch' | 'pause' | 'journal' | 'drop';
 const MAP: Record<string, Action> = { KeyE: 'interact', KeyF: 'torch', Tab: 'phone', KeyP: 'phone', Escape: 'pause', KeyJ: 'journal', KeyG: 'drop' };
 export class Input {
-  /** Quand il est défini, gauche et droite servent au jeu du cœur et à rien d'autre. */ beat: ((s: -1 | 1) => void) | null = null; keys = new Set<string>(); dx = 0; dy = 0; wheel = 0; private mouseUse = false; /** Stick gauche et bouton d'action de la manette. */ stick: { x: number; y: number; run: boolean; crouch: boolean } | null = null; padUse = false; private subs: ((a: Action) => void)[] = []; onLockLost: () => void = () => {}; wantLock = false;
+  /** Quand il est défini, gauche et droite servent au jeu du cœur et à rien d'autre. */ beat: ((s: -1 | 1) => void) | null = null; /** Quand il est défini, le bouton d'action sert à un mini-jeu et à rien d'autre. */ tap: (() => void) | null = null; keys = new Set<string>(); dx = 0; dy = 0; wheel = 0; private mouseUse = false; /** Stick gauche et bouton d'action de la manette. */ stick: { x: number; y: number; run: boolean; crouch: boolean } | null = null; padUse = false; private subs: ((a: Action) => void)[] = []; onLockLost: () => void = () => {}; wantLock = false;
   constructor(private el: HTMLElement) {
     addEventListener('keydown', (e) => {
       const t = e.target as HTMLElement | null; if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT') && e.code !== 'Escape' && e.code !== 'Tab') return;
-      if (e.code === 'Tab' || (e.code === 'Space' && this.locked)) e.preventDefault(); if (e.repeat) return; if (this.beat && /^(KeyA|KeyQ|ArrowLeft|KeyD|ArrowRight)$/.test(e.code)) { this.beat(/^(KeyA|KeyQ|ArrowLeft)$/.test(e.code) ? -1 : 1); return; } this.keys.add(e.code); const a = MAP[e.code]; if (a === 'interact') this.mouseUse = true; if (a) this.fire(a);
+      if (e.code === 'Tab' || (e.code === 'Space' && this.locked)) e.preventDefault(); if (e.repeat) return; if (this.tap && /^(KeyE|Space|Enter)$/.test(e.code)) { this.tap(); return; } if (this.beat && /^(KeyA|KeyQ|ArrowLeft|KeyD|ArrowRight)$/.test(e.code)) { this.beat(/^(KeyA|KeyQ|ArrowLeft)$/.test(e.code) ? -1 : 1); return; } this.keys.add(e.code); const a = MAP[e.code]; if (a === 'interact') this.mouseUse = true; if (a) this.fire(a);
     });
     addEventListener('keyup', (e) => { this.keys.delete(e.code); if (MAP[e.code] === 'interact') this.mouseUse = false; });
     addEventListener('blur', () => { this.keys.clear(); this.mouseUse = false; });
     addEventListener('mousemove', (e) => { if (this.locked) { this.dx += e.movementX; this.dy += e.movementY; } });
     addEventListener('wheel', (e) => { this.wheel += Math.sign(e.deltaY); }, { passive: true });
-    el.addEventListener('mousedown', (e) => { if (this.beat && (e.button === 0 || e.button === 2)) { this.beat(e.button ? 1 : -1); if (!this.locked && this.wantLock) this.lock(); return; } if (!this.locked) { if (this.wantLock) this.lock(); return; } if (e.button === 0) { this.mouseUse = true; this.fire('interact'); } else if (e.button === 2) this.fire('drop'); });
+    el.addEventListener('mousedown', (e) => { if (this.tap && e.button === 0) { this.tap(); if (!this.locked && this.wantLock) this.lock(); return; } if (this.beat && (e.button === 0 || e.button === 2)) { this.beat(e.button ? 1 : -1); if (!this.locked && this.wantLock) this.lock(); return; } if (!this.locked) { if (this.wantLock) this.lock(); return; } if (e.button === 0) { this.mouseUse = true; this.fire('interact'); } else if (e.button === 2) this.fire('drop'); });
     addEventListener('mouseup', () => { if (!this.keys.has('KeyE')) this.mouseUse = false; }); el.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('pointerlockchange', () => { if (!this.locked && this.wantLock) this.onLockLost(); });
   }
