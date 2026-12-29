@@ -1,0 +1,18 @@
+import * as THREE from 'three';
+import { Physics } from './core/physics';
+import { Materials } from './world/materials';
+import { Environment } from './world/environment';
+import { buildTerrain, terrainHeight, terrainSurface } from './world/terrain';
+import { buildNature, cullNature } from './world/nature';
+import { EventBus } from './core/events'; import { LampManager } from './lighting/lamps'; import { World } from './world/world'; import { buildHouse } from './world/house'; import { buildStation } from './world/station'; import { buildOutdoors } from './world/outdoors'; import { buildHangar } from './world/hangar'; import { FloodWater } from './world/water'; import { roofMap, Weather } from './world/weather'; import { Pipeline } from './effects/pipeline'; import { Flashlight } from './lighting/flashlight';
+const c = document.getElementById('view') as HTMLCanvasElement;
+const r = new THREE.WebGLRenderer({ canvas: c, antialias: false }); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 900);
+const T = performance.now(); const lap = (n: string) => console.log(n, Math.round(performance.now() - T));
+const ph = new Physics(); ph.height = terrainHeight; ph.groundSurface = terrainSurface;
+const m = new Materials(r, 512, 256); lap('mats');
+const env = new Environment(r, s, 1024); lap('env');
+const bus = new EventBus(), lamps = new LampManager(s, 6, 512), wd = new World(s, m, lamps, bus); wd.phys = ph; buildHouse(wd); lap('house'); buildStation(wd); lap('station'); buildOutdoors(wd); lap('out'); buildHangar(wd); lap('hangar'); const water = new FloodWater(wd.zones.find((z) => z.name === 'hangar')!.g, -122, -107.4, -196, -180, -3.28, 0.5);
+buildTerrain(m, ph, s); lap('terrain'); const n = buildNature(m, ph, s, 1); lap('nature'); const roof = roofMap(ph); lap('roof'); const we = new Weather(roof, { rain: 9000, dust: 260 }); s.add(we.group);
+const fl = new Flashlight(s, 1024); const pipe = new Pipeline(r, { msaa: 4, ao: 2, vol: 2, volScale: 0.5, bloomLevels: 6 }, roof); pipe.setSize(innerWidth, innerHeight); pipe.spot.light = fl.light; r.info.autoReset = false;
+(window as unknown as Record<string, unknown>).T = { render: (p: number[], l: number[], sky: never, on: string[] = [], torch = false) => { env.go(sky); cam.position.fromArray(p); cam.lookAt(new THREE.Vector3().fromArray(l)); cam.updateMatrixWorld(); lamps.power.house = true; for (const q of lamps.lamps.values()) q.on = on.includes(q.id) || (on.includes('hg') && q.id.startsWith('hg')) || (on.includes('st') && q.id.startsWith('st_')); lamps.power.hangar = true; fl.on = torch; fl.dir.set(l[0] - p[0], l[1] - p[1], l[2] - p[2]).normalize(); pipe.snap = 3; r.info.reset(); for (let i = 0; i < 3; i++) { env.update(0.1, cam.position); lamps.update(0.5, 1, cam.position); fl.update(0.5, 1, cam, 0); wd.update(0.016, 1, cam.position, 1); cullNature(n, cam.position, 1); we.update(0.016, cam.position, env.cur.rain, new THREE.Color(...(env.cur.fogc as [number, number, number])), { pos: fl.pos, dir: fl.dir, on: fl.level }, lamps.active.map((q) => ({ x: q.pos.x, y: q.pos.y, z: q.pos.z, i: q.intensity * q.level * 0.1, c: q.color }))); water.update(r, s, cam, 0.2, { amb: new THREE.Color(...(env.cur.fogc as [number, number, number])).add(lamps.bounce), lamps: lamps.active.map((q) => ({ pos: q.pos, color: q.color, i: q.intensity * q.level })), fpos: fl.pos, fdir: fl.dir, fon: fl.level, visible: true }); pipe.spot.on = fl.level; pipe.spot.dir = fl.dir; pipe.render(s, cam, env, lamps, 0.016); } r.getContext().finish(); return [r.info.render.calls / 3, r.info.render.triangles / 3]; } };
