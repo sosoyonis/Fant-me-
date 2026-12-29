@@ -1,5 +1,6 @@
 """Décors générés par code. DECORS[nom](options) construit le décor, ses lumières, et renvoie une liste de fonctions (t, f) à animer."""
 from base import *
+from details import DETAILS, roche
 
 
 def torche(x, y, z, sens, fer, anim, i):
@@ -20,9 +21,9 @@ def torche(x, y, z, sens, fer, anim, i):
 def donjon(o):
     """Grande salle : dalles, deux rangées de colonnes, arches, chaînes, torches ; mur du fond percé pour un portail (centre 0, 10, 3.7)."""
     rnd, anim = random.Random(o.get("graine", 4)), []
-    dalle = mat("dalle", "#4A4C5C", .5, bump=.7, scale=5, vary=.45)
-    pierre = mat("pierre", "#54505E", .8, bump=.9, scale=6, vary=.4)
-    sombre = mat("sombre", "#2A2835", .85, bump=.9, scale=6, vary=.4)
+    dalle = roche("dalle", "#4E5062", "#3F5A44", .42, .45, 1.5)
+    pierre = roche("pierre", "#5A5666", "#4A6646", .4)
+    sombre = roche("sombre", "#35334A", "#33503F", .5)
     fer = mat("fer", "#2A2320", .4, .9, bump=.4)
     boxes("fond_sol", [((0, 2, -.3), (18, 30, .3))], sombre, None, 0)
     boxes("sol", [((x + (.6 if j % 2 else 0), j * 1.2 - 11, -.1 + rnd.uniform(-.02, .0)), (1.15, 1.15, .2), (rnd.uniform(-.008, .008), rnd.uniform(-.008, .008), 0))
@@ -272,4 +273,12 @@ def colline(o):
     return []
 
 
-DECORS = {"colline": colline, "donjon": donjon, "ville": ville, "ceremonie": ceremonie, "vide": vide}
+def complet(nom, f):
+    def decor(o):
+        anim = f(o)
+        DETAILS[nom](o, anim)
+        return anim
+    return decor
+
+
+DECORS = {f.__name__: complet(f.__name__, f) for f in (colline, donjon, ville, ceremonie, vide)}
