@@ -1,3 +1,4 @@
+import { bytes, release } from '../core/files';
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { surfaceFrag, surfaceVert } from '../shaders/surfaces.glsl';
@@ -301,11 +302,11 @@ export class Materials {
       progress(++n / list.length);
     };
     // Quatre planches à la fois : décodées toutes ensemble, elles prennent plusieurs centaines de Mo
-    const q = [...list]; await Promise.all(Array.from({ length: this.lite ? 2 : 4 }, async () => { for (let x = q.shift(); x; x = q.shift()) await one(x); }));
+    const q = [...list]; await Promise.all(Array.from({ length: this.lite ? 2 : 4 }, async () => { for (let x = q.shift(); x; x = q.shift()) await one(x); })); release('textures');
   }
   /** Découpe une planche verticale en trois textures à la définition voulue. */
   private async split(file: string, res: number) {
-    const get = async () => { const r = await fetch(import.meta.env.BASE_URL + 'textures/' + file); if (!r.ok) throw new Error(String(r.status)); return r.blob(); };
+    const get = async () => new Blob([await bytes('textures/' + file)], { type: 'image/webp' });
     const blob = await get().catch(get), i = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), w = i.width;
     try {
       return await Promise.all([0, 1, 2].map(async (k) => {

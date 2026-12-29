@@ -1,3 +1,4 @@
+import { bytes, release } from '../core/files';
 import * as THREE from 'three';
 import { NOTES, SYNTH, impulse } from './synth';
 import { Rng, clamp } from '../core/util';
@@ -29,8 +30,8 @@ export class AudioEngine {
   /** Charge les fichiers ; tout échec est remplacé par une synthèse, jamais par un silence bloquant. */
   async load(voices: string[], progress: (k: number) => void) {
     const list: [string, string][] = []; for (const f of FILES) for (let i = 0; i < VARIANTS[f]; i++) list.push([`${f}_${i}`, `audio/sfx/${f}_${i}.mp3`]); for (const f of [...LOOPS, ...ONE]) list.push([f, `audio/sfx/${f}.mp3`]); for (const v of voices) list.push(['vo:' + v, `audio/vo/${v}.mp3`]);
-    const dec = this.lite ? new OfflineAudioContext(1, 1, 24000) : this.ctx ?? new OfflineAudioContext(1, 1, 44100); let n = 0; const one = async ([id, url]: [string, string]) => { try { const r = await fetch(import.meta.env.BASE_URL + url); if (!r.ok) throw new Error(String(r.status)); let b = await dec.decodeAudioData(await r.arrayBuffer()); if (LOOPS.includes(id)) b = this.loopable(b); this.buf.set(id, b); this.durations.set(id, b.duration); } catch { this.missing.push(id); } progress(++n / list.length); };
-    const q = [...list]; await Promise.all(Array.from({ length: this.lite ? 4 : 8 }, async () => { for (let x = q.shift(); x; x = q.shift()) await one(x); })); this.ready = true;
+    const dec = this.lite ? new OfflineAudioContext(1, 1, 24000) : this.ctx ?? new OfflineAudioContext(1, 1, 44100); let n = 0; const one = async ([id, url]: [string, string]) => { try { let b = await dec.decodeAudioData(await bytes(url)); if (LOOPS.includes(id)) b = this.loopable(b); this.buf.set(id, b); this.durations.set(id, b.duration); } catch { this.missing.push(id); } progress(++n / list.length); };
+    const q = [...list]; await Promise.all(Array.from({ length: this.lite ? 4 : 8 }, async () => { for (let x = q.shift(); x; x = q.shift()) await one(x); })); release('sounds'); this.ready = true;
   }
   /** Fondu enchaîné fin→début pour des boucles sans couture. */
   private loopable(b: AudioBuffer) { const sr = b.sampleRate, x = Math.floor(Math.min(2.5, b.duration * 0.2) * sr), L = b.length - x; const o = new AudioBuffer({ length: L, numberOfChannels: b.numberOfChannels, sampleRate: sr }); for (let c = 0; c < b.numberOfChannels; c++) { const s = b.getChannelData(c), d = o.getChannelData(c); d.set(s.subarray(0, L)); for (let i = 0; i < x; i++) { const t = i / x; d[i] = s[i] * Math.sin(t * 1.5708) + s[L + i] * Math.cos(t * 1.5708); } } return o; }
