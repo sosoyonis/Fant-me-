@@ -1,8 +1,28 @@
 import type { Chapter } from './story';
+import type { Game } from '../core/game';
 import { inside, shore } from './markers';
 import * as THREE from 'three';
 import { HX, HY, HZ } from '../world/house';
 import { inHangar, terrainHeight } from '../world/terrain';
+/** Après le sursaut, Yvon se tient à un pas et demi, face au joueur, sans traverser les murs. */
+function face(g: Game, from: THREE.Vector3) {
+  const p = g.player.pos, a0 = Math.atan2(from.x - p.x, from.z - p.z);
+  for (const d of [1.45, 1.2, 1]) for (const q of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.7, -1.7, 2.3, -2.3, 3.1]) {
+    const x = p.x + Math.sin(a0 + q) * d, z = p.z + Math.cos(a0 + q) * d; if (g.phys.raycast(p.x, p.y + 0.9, p.z, Math.sin(a0 + q), 0, Math.cos(a0 + q), d + 0.28)) continue;
+    g.yvon.spawn(x, g.phys.ground(x, z, p.y + 1, 0.1).y, z, Math.atan2(p.x - x, p.z - z), 'observation'); g.yvon.look(g.cam.position); g.player.look(x, p.y + 1.58, z); return;
+  }
+}
+/** Camille et Yvon se parlent dans la remise ; la question posée est au choix. */
+async function shedTalk(g: Game, door: [number, number, number]) {
+  const { tl, au, st, yvon } = g; g.player.frozen = true; st.set('yvonBusy'); if (!yvon.visible) face(g, g.player.pos.clone().add(new THREE.Vector3(0, 0, 1)));
+  const Y = (id: string) => g.say(id, { follow: yvon.body.bones.head, ref: 3.2, verb: 0.25 }), C = (id: string) => g.say(id, { gain: 0.95 });
+  try {
+    await tl.wait(0.7); await Y('shed_y1'); await C('shed_c1'); await Y('shed_y2'); const k = await g.choose('Lui demander…', ['« Où est Élise ? »', '« C’est vous qui me regardez depuis ce soir ? »']); st.set('shedAsk', k + 1);
+    await C(k ? 'shed_c2b' : 'shed_c2a'); await Y(k ? 'shed_y3b' : 'shed_y3a'); await C('shed_c3'); await Y('shed_y4'); await C('shed_c4'); await Y('shed_y5'); await tl.wait(0.5);
+    // Il s'en va comme il est venu : la lampe saute, la porte s'ouvre, un pas boiteux dans la boue
+    g.ui.fade(1, 0.05); au.play('breaker', { gain: 0.7 }); await tl.wait(0.5); yvon.look(null); yvon.despawn(); yvon.seenTotal = 0; g.wd.setDoor('shed', true, 3, true); au.play('door_open', { pos: door, gain: 0.9 }); for (let i = 0; i < 5; i++) au.play('step_gravel', { pos: [door[0], door[1] - 0.9, door[2] + 0.6 + i * 0.6], gain: i % 2 ? 0.45 : 0.9, delay: 0.5 + i * 0.55 + (i % 2 ? 0.16 : 0) }); await tl.wait(2.6); g.ui.fade(0, 0.5);
+  } finally { g.player.frozen = false; st.set('yvonBusy', false); }
+}
 export const ch4: Chapter = {
   minutes: 23 * 60 + 50, floor: 34,
   setup: (g) => { const s = g.st; g.lamps.power.house = false; g.env.go('drizzle'); g.env.go('storm', 60); s.set('noNet'); s.set('needTorch'); s.set('panelOpen'); s.set('breakerOn'); s.set('porchOn', false); s.set('tapePlaying', false); s.give('radioKey'); g.fl.on = false; if (g.room === '') g.player.place(HX(6.6), HY(0.02), HZ(6), 0); },
@@ -20,8 +40,8 @@ export const ch4: Chapter = {
       // Sursaut : la porte claque dès que le courant revient et reste coincée jusqu'à la fin, impossible de sortir avant
       if (!st.is('scared')) {
         const sd = g.wd.doors.get('shed')!; g.doorHook.shed = () => { au.play('handle', { pos: [sd.box.cx, sd.y + 1, sd.box.cz], gain: 1 }); g.think('Coincée.'); return true; };
-        try { if (sd.target > 0.5) g.wd.setDoor('shed', false, 5); await tl.wait(0.9); await g.scare(g.yvon); st.set('scared'); } finally { g.doorHook.shed = undefined; }
-        await tl.wait(0.8); g.think('Le ciré jaune. Il était là. Juste derrière moi.'); await tl.wait(1.5);
+        try { if (sd.target > 0.5) g.wd.setDoor('shed', false, 5); await tl.wait(0.9); await g.scare(g.yvon, (from) => face(g, from)); await shedTalk(g, [sd.box.cx, sd.y + 1, sd.box.cz]); st.set('scared'); } finally { g.doorHook.shed = undefined; g.player.frozen = false; }
+        await tl.wait(1); g.think('Lui boite. L’autre, non. Ne pas oublier.'); await tl.wait(2.5);
       } g.think('Quelqu’un avait abaissé ce levier.'); st.set('ransacked'); st.set('noNet', false); g.wd.setDoor('front', true, 3, true); const r = g.wd.doors.get('radio')!; r.locked = ''; g.wd.setDoor('radio', true, 3, true); g.sync(); for (const s of g.wd.switches.values()) if (s.id !== 'st' && !s.id.startsWith('hg')) g.wd.toggle(s.id, s.id === 'landing' || s.id === 'radio', true); });
     await g.step('window', async () => {
       herve.unlocked.add('front'); if (!g.sees([HX(6.4), HY(4.2), HZ(0.7)], 0)) herve.spawn(HX(6.35), HY(2.82), HZ(0.85), Math.PI, 'observation'); herve.seenTotal = 0; g.objective('Retourner chercher le téléphone', [{ t: 'Dans le salon, près de la box', done: false, at: 'phoneProp' }]); await tl.until(() => g.room !== 'shed'); await tl.within(16, () => herve.seenTotal > 1.1 || g.room !== ''); if (herve.seenTotal > 0.6) { g.dir.spike(78); au.play('shiver', { bus: 'music', gain: 0.7 }); g.think('À l’étage. Quelqu’un. Dans la maison.'); await tl.wait(1.6); } herve.goto([HX(7.6), HY(2.82), HZ(1.05)], 1.2); await tl.until(() => herve.arrived); await tl.within(30, () => !g.sees(herve.pos.clone().setY(4.4), 0)); });
