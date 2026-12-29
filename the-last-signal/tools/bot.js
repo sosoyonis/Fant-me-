@@ -2,7 +2,9 @@
 (() => {
   const g = window.__TLS, V = g.cam.position.constructor, log = (window.__log = []), DT = 1 / 20; let navs = null;
   const say = (...a) => log.push(`${g.st.d.chapter}|${Math.round(g.st.d.played)}s ${a.join(' ')}`);
-  const tick = async (n = 1) => { for (let i = 0; i < n; i++) { g.update(DT); await Promise.resolve(); await Promise.resolve(); } };
+  const PICK = window.__picks ?? {}; // réponses aux choix, par début de question ; sinon la première
+  const tick = async (n = 1) => { for (let i = 0; i < n; i++) { if (g.ui.screen === 'choice') { const q = g.ui.panel.querySelector('p')?.textContent ?? '', k = Object.entries(PICK).find(([a]) => q.startsWith(a))?.[1] ?? 0; say('choix', q, '→', k); g.ui.pick(k); }
+    if (g.heart && !window.__noBeat) { const b = g.heart.bars.find((x) => x.done === undefined); if (b && Math.abs(b.at - g.heart.t) < 0.06) g.input.beat(b.side); } g.update(DT); await Promise.resolve(); await Promise.resolve(); } };
   let yc = 0; const sim = async (s, stop) => { const n = Math.ceil(s / DT); for (let i = 0; i < n; i++) { await tick(); if (++yc % 400 === 0) await new Promise((r) => setTimeout(r, 0)); if (stop && stop()) return true; } return !stop; };
   const wait = async (name, f, max = 240) => { const ok = await sim(max, f); if (!ok) throw new Error(`Bloqué : « ${name} » non atteint en ${max}s (ch.${g.st.d.chapter}, pièce ${g.room}, pos ${g.player.pos.toArray().map((v) => v.toFixed(1))}, objectif ${g.st.d.objective})`); };
   const nav = (p) => { navs ??= [g.navs.hangar, g.navs.house, g.navs.out, new g.navs.house.constructor(g.phys, 0.4).build([[55, 0, 8], [38, 0.15, 3]], [28, 60, -14, 14])]; return p.x < -88 && p.z < -176 ? navs[0] : p.x > 28 && p.z > -13 ? navs[3] : p.x < -47 && p.z < -124.5 ? navs[1] : navs[2]; };

@@ -3,7 +3,8 @@ import { existsSync } from 'node:fs';
 import { Timeline, Cancelled } from '../src/core/timeline';
 import { DEFAULTS, QUALITY, qualityFor, pickQuality, qualityOf, safeLevel, loadSettings, saveSettings, type Store } from '../src/core/settings';
 import { SaveManager, parseSave } from '../src/save/save';
-import { freshData, resolveEnding } from '../src/save/state';
+import { freshData, resolveEnding, tally } from '../src/save/state';
+import { BEAT, judge, makeBars } from '../src/ui/heart';
 import { SYNTH } from '../src/audio/synth';
 import { Rng } from '../src/core/util';
 import { nextIn, stick } from '../src/core/pad';
@@ -24,8 +25,13 @@ describe('sauvegardes', () => {
   it('survit à un stockage plein', () => { const s = new SaveManager({ getItem: () => null, setItem: () => { throw new Error('quota'); }, removeItem: () => {} }); expect(s.auto(freshData())).toBe(false); });
 });
 describe('fins', () => {
-  it('chaque fin est atteignable', () => { const r = new Set<string>(); for (const a of [false, true]) for (const b of [false, true]) for (const c of [false, true]) r.add(resolveEnding({ openedHerve: a, eliseFreed: b, tapeBroadcast: c })); expect([...r].sort()).toEqual(Object.keys(ENDINGS).sort()); });
-  it('ouvrir à Hervé l’emporte sur tout', () => { expect(resolveEnding({ openedHerve: true, eliseFreed: true, tapeBroadcast: true })).toBe('toutvabien'); });
+  it('chaque fin est atteignable', () => { const r = new Set<string>(); for (const a of [false, true]) for (const b of [false, true]) for (const c of [false, true]) r.add(resolveEnding({ openedHerve: a, eliseFreed: b, tapeBroadcast: c, lien: 3, piege: 0 })); expect([...r].sort()).toEqual(Object.keys(ENDINGS).sort()); });
+  it('ouvrir à Hervé l’emporte sur tout', () => { expect(resolveEnding({ openedHerve: true, eliseFreed: true, tapeBroadcast: true, lien: 9, piege: 0 })).toBe('toutvabien'); });
+  it('les premiers choix changent la fin', () => { const f = { openedHerve: false, eliseFreed: true, tapeBroadcast: true }; expect(resolveEnding({ ...f, lien: 3, piege: 0 })).toBe('signal'); expect(resolveEnding({ ...f, lien: 2, piege: 0 })).toBe('preuves'); expect(resolveEnding({ ...f, lien: 4, piege: 4 })).toBe('toutvabien'); expect(tally({ ch_car: 0, ch_ferme: 1, ch_visite: 0, ch_remise: 1 }).piege).toBe(4); expect(tally({ ch_phone: 0, ch_maman: 0, ch_lampe: 1, x: 3 })).toMatchObject({ lien: 2, piege: 0 }); });
+});
+describe('jeu du cœur', () => {
+  it('juge le côté et le moment', () => { const b = () => [{ side: -1 as const, at: 3 }]; expect(judge(b(), 3.1, -1)).toBe('ok'); expect(judge(b(), 3.1, 1)).toBe('raté'); expect(judge(b(), 2.6, -1)).toBe('raté'); expect(judge(b(), 1, -1)).toBeNull(); expect(judge(b(), 3.5, -1)).toBeNull(); });
+  it('propose une suite jouable', () => { const b = makeBars(30); expect(b.length).toBeGreaterThan(18); for (let i = 1; i < b.length; i++) expect(b[i].at - b[i - 1].at).toBeGreaterThan(BEAT.win * 2); expect(new Set(b.map((x) => x.side)).size).toBe(2); });
 });
 describe('réglages', () => {
   it('ignore les valeurs invalides et borne les nombres', () => { const m = mem(); m.setItem('tls.settings', JSON.stringify({ quality: 'mega', fov: 500, master: 'fort', grain: false, inconnu: 1 })); const s = loadSettings(m); expect(s.quality).toBe(DEFAULTS.quality); expect(s.fov).toBe(85); expect(s.master).toBe(DEFAULTS.master); expect(s.grain).toBe(false); expect('inconnu' in s).toBe(false); });

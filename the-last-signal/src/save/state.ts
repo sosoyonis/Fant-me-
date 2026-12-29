@@ -16,10 +16,24 @@ export class State {
   clue(c: string) { if (this.d.clues.includes(c)) return false; this.d.clues.push(c); return true; }
   thread(id: string, name = id) { let t = this.d.threads.find((k) => k.id === id); if (!t) { t = { id, name, msgs: [], unread: 0 }; this.d.threads.push(t); } return t; }
 }
-/** Détermine la fin à partir des décisions et des preuves (fonction pure, testée). */
+/** Choix comptés du premier au dernier chapitre : [texte du bilan, effet]. 1 : quelqu'un vous croit ou vous retrouve ; -1 : vous vous livrez à la mauvaise personne. */
+export const CHOICES: Record<string, [string, number][]> = {
+  car: [['Vous avez écrit à « Élise » que vous veniez seule', -1], ['Vous avez écrit que des amis savaient où vous étiez', 0]],
+  phone: [['Au téléphone, vous avez voulu savoir qui parlait', 1], ['Vous avez raccroché au nez de l’inconnu', 0]],
+  maman: [['Votre mère savait où vous étiez', 1], ['Vous n’avez pas dit à votre mère où vous étiez', 0]],
+  ferme: [['Vous avez dit à « Élise » que tout était fermé', 0], ['Vous avez dit à « Élise » que tout n’était pas fermé', -1], ['Vous avez demandé à « Élise » pourquoi elle vous vouvoyait', 0]],
+  lampe: [['Vous avez éteint la lampe, comme l’inconnu le demandait', 1], ['Vous avez laissé la lampe allumée', 0]],
+  visite: [['Vous avez entrouvert à Hervé', -1], ['Vous n’avez pas répondu à Hervé', 0]],
+  remise: [['Dans la remise, vous avez cru Yvon', 1], ['Dans la remise, vous avez repoussé Yvon', -1]],
+  yvon: [['Vous avez ouvert à Yvon', 1], ['Vous avez laissé Yvon dehors', 0]],
+  cross: [['Aux secours, vous avez donné votre position', 0], ['Aux secours, vous avez donné le nom d’Hervé', 1]],
+};
+export const LIEN = 3, PIEGE = 4;
+export function tally(f: Record<string, Flag>) { let lien = 0, piege = 0; const said: string[] = []; for (const [k, o] of Object.entries(CHOICES)) { const v = f['ch_' + k]; if (typeof v !== 'number' || !o[v]) continue; said.push(o[v][0]); if (o[v][1] > 0) lien++; else if (o[v][1] < 0) piege++; } return { lien, piege, said }; }
+/** Détermine la fin à partir de tous les choix de la partie (fonction pure, testée). */
 export type EndingId = 'toutvabien' | 'mareehaute' | 'quarantesept' | 'preuves' | 'signal';
-export function resolveEnding(f: { openedHerve: boolean; eliseFreed: boolean; tapeBroadcast: boolean }): EndingId {
-  if (f.openedHerve) return 'toutvabien';
-  if (f.eliseFreed) return f.tapeBroadcast ? 'signal' : 'preuves';
+export function resolveEnding(f: { openedHerve: boolean; eliseFreed: boolean; tapeBroadcast: boolean; lien: number; piege: number }): EndingId {
+  if (f.openedHerve || f.piege >= PIEGE) return 'toutvabien';
+  if (f.eliseFreed) return f.tapeBroadcast && f.lien >= LIEN ? 'signal' : 'preuves';
   return f.tapeBroadcast ? 'quarantesept' : 'mareehaute';
 }

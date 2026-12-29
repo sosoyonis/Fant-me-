@@ -3,7 +3,7 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { surfaceFrag, surfaceVert } from '../shaders/surfaces.glsl';
 
 /** Définition d'un matériau : surface procédurale + paramètres physiques. `size` = mètres par répétition. */
-export interface MatDef {
+export interface MatDef { skin?: boolean;
   t: string; c1: number; c2?: number; seed?: number; wear?: number; nx?: number; chk?: number; size: number; hi?: boolean;
   bump?: number; n?: number; rough?: number; metal?: number; grain?: boolean; trans?: number; wind?: number; double?: boolean;
   glass?: boolean; emissive?: number; ei?: number; alpha?: 'leaf' | 'grass' | 'ivy' | 'net'; damp?: number;
@@ -130,7 +130,7 @@ const COLOR = /* glsl */ `
 { vec3 an=abs(vWN); vec2 q=an.y>.6?vWP.xz:(an.x>an.z?vWP.zy:vWP.xy);
   vec4 n1=texture2D(uNoise,q*.071), n2=texture2D(uNoise,q*.31+.37), n3=texture2D(uNoise,q*1.7);
   float macro=n1.r*.6+n2.g*.4;
-  #ifndef FOLIAGE
+  #if !defined(FOLIAGE) && !defined(SKIN)
   diffuseColor.rgb*=(.80+.40*macro)*(.86+.28*vSurf.x);
   float gr=vSurf.y*(.35+1.1*n2.r)*(.6+.8*n3.g); gr=clamp(gr,0.,1.);
   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.42,.36,.27),gr*.85);
@@ -154,6 +154,14 @@ const AO = /* glsl */ `
   reflectedLight.indirectSpecular+=uIndoor*(1.-vSurf.w)*ao*material.specularColor*.8;
   reflectedLight.directDiffuse*=mix(ao,1.,.55); }`;
 const TRANS = /* glsl */ `
+#ifdef SKIN
+// Peau : la lumière déborde un peu dans l'ombre, en rouge
+void RE_Direct_S(const in IncidentLight directLight,const in vec3 gp,const in vec3 gn,const in vec3 gv,const in vec3 gc,const in PhysicalMaterial material,inout ReflectedLight reflectedLight){
+  RE_Direct_Physical(directLight,gp,gn,gv,gc,material,reflectedLight);
+  float nl=dot(gn,directLight.direction); float w=saturate((nl+.35)/1.35)-saturate(nl); reflectedLight.directDiffuse+=directLight.color*material.diffuseColor*max(w,0.)*vec3(.30,.11,.07); }
+#undef RE_Direct
+#define RE_Direct RE_Direct_S
+#endif
 #ifdef TRANSLUCENT
 void RE_Direct_T(const in IncidentLight directLight,const in vec3 gp,const in vec3 gn,const in vec3 gv,const in vec3 gc,const in PhysicalMaterial material,inout ReflectedLight reflectedLight){
   RE_Direct_Physical(directLight,gp,gn,gv,gc,material,reflectedLight);
@@ -173,7 +181,7 @@ export function patchMaterial(m: THREE.MeshStandardMaterial, d: Partial<MatDef>)
   const own = { uDamp: { value: d.damp ?? 0 }, uTrans: { value: d.trans ?? 0 }, uWindAmt: { value: d.wind ?? 0 } };
   const defs: Record<string, string> = {};
   if (d.wind) defs.FOLIAGE = '';
-  if (d.trans) defs.TRANSLUCENT = '';
+  if (d.trans) defs.TRANSLUCENT = ''; if (d.skin) defs.SKIN = '';
   m.defines = { ...m.defines, ...defs };
   m.userData.own = own;
   m.onBeforeCompile = (s) => {

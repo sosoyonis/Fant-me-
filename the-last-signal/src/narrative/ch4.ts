@@ -18,7 +18,7 @@ async function shedTalk(g: Game, door: [number, number, number]) {
   const Y = (id: string) => g.say(id, { follow: yvon.body.bones.head, ref: 3.2, verb: 0.25 }), C = (id: string) => g.say(id, { gain: 0.95 });
   try {
     await tl.wait(0.7); await Y('shed_y1'); await C('shed_c1'); await Y('shed_y2'); const k = await g.choose('Lui demander…', ['« Où est Élise ? »', '« C’est vous qui me regardez depuis ce soir ? »']); st.set('shedAsk', k + 1);
-    await C(k ? 'shed_c2b' : 'shed_c2a'); await Y(k ? 'shed_y3b' : 'shed_y3a'); await C('shed_c3'); await Y('shed_y4'); await C('shed_c4'); await Y('shed_y5'); await tl.wait(0.5);
+    await C(k ? 'shed_c2b' : 'shed_c2a'); await Y(k ? 'shed_y3b' : 'shed_y3a'); await C('shed_c3'); await Y('shed_y4'); await C('shed_c4'); await Y('shed_y5'); const c = await g.choose('Lui répondre…', ['« Je vous crois. »', '« Restez loin de moi. »']); await C(c ? 'shed_c5b' : 'shed_c5a'); g.decide('remise', c); await tl.wait(0.5);
     // Il s'en va comme il est venu : la lampe saute, la porte s'ouvre, un pas boiteux dans la boue
     g.ui.fade(1, 0.05); au.play('breaker', { gain: 0.7 }); await tl.wait(0.5); yvon.look(null); yvon.despawn(); yvon.seenTotal = 0; g.wd.setDoor('shed', true, 3, true); au.play('door_open', { pos: door, gain: 0.9 }); for (let i = 0; i < 5; i++) au.play('step_gravel', { pos: [door[0], door[1] - 0.9, door[2] + 0.6 + i * 0.6], gain: i % 2 ? 0.45 : 0.9, delay: 0.5 + i * 0.55 + (i % 2 ? 0.16 : 0) }); await tl.wait(2.6); g.ui.fade(0, 0.5);
   } finally { g.player.frozen = false; st.set('yvonBusy', false); }
