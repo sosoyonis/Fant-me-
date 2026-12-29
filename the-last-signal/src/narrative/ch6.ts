@@ -6,7 +6,7 @@ import * as THREE from 'three';
 const S = HG.slab, M = HG.mezz, DOOR: [number, number, number] = [-97.2, M + 1.2, -190.1];
 export const ch6: Chapter = {
   minutes: 27 * 60 + 20, floor: 48,
-  setup: (g) => { g.env.go('storm'); g.lamps.power.hangar = true; g.st.set('genOn'); g.water.level = S - 0.03; g.st.set('order', g.st.d.seed % 2); g.tuning.f = 154.35; if (g.room !== 'hgRadio') g.player.place(-97.2, M, -191.6, 0); g.wd.setDoor('hgRadio', false, 2, true); g.fl.have = true; g.fl.power = 1; g.st.give('torch'); },
+  setup: (g) => { g.env.go('storm'); g.lamps.power.hangar = true; g.st.set('genOn'); g.water.level = S - 0.03; g.st.set('order', g.st.d.seed % 2); g.tuning.f = 154.35; if (g.room !== 'hgRadio' || g.player.pos.z > -191.2) g.player.place(-97.2, M, -191.6, 0); g.wd.setDoor('hgRadio', false, 2, true); g.fl.have = true; g.fl.power = 1; g.st.give('torch'); },
   run: async (g) => {
     const { tl, au, st, yvon, herve } = g; if (!st.is('s_title6')) { await g.title(6); st.set('s_title6'); } if (st.is('eliseFreed')) { g.elise.spawn(-100.3, S, -190.2, 0.8, 'observation'); g.elise.look(g.cam.position); } else { tl.run(async () => { while (!st.is('ended')) { await tl.wait(28); if (!g.busy) g.sos([-104.5, S + 1, -193], 0.6); } }); } if (st.is('yvonIn')) { yvon.spawn(-98.7, M, -191, 0, 'observation'); }
     await g.step('power', async () => { g.objective('Remettre le poste radio sous tension', [{ t: 'Le disjoncteur est sur la cloison, près de la porte', done: false }]); await tl.until(g.flag('radioOn')); g.brown(0.8); await tl.wait(1.4); });

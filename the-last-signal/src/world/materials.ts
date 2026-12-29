@@ -59,6 +59,7 @@ export const MATS = {
   fabricCream: { t: 'fabric', c1: 0xa79d86, c2: 0x8d836d, seed: 3, wear: 0.9, nx: 70, chk: 0.2, size: 0.6, n: 0.45 },
   fabricBlue: { t: 'fabric', c1: 0x3a4a5c, c2: 0x2b3544, seed: 4, wear: 0.9, nx: 60, chk: 0.7, size: 0.5, n: 0.5 },
   rug: { t: 'fabric', c1: 0x5d2f28, c2: 0x8b7a5c, seed: 6, wear: 1, nx: 46, chk: 1, size: 1.3 },
+  runner: { t: 'fabric', c1: 0x4a2b27, c2: 0x40302a, seed: 14, wear: 1, nx: 70, chk: 0.1, size: 0.6, n: 0.5 },
   curtain: { t: 'fabric', c1: 0xa3987f, c2: 0x8b7f66, seed: 5, wear: 1, nx: 80, chk: 0.3, size: 0.9, trans: 0.75, double: true },
   leather: { t: 'leather', c1: 0x4a2c1b, c2: 0x7b5b3e, seed: 1, wear: 1, size: 0.7 },
   parka: { t: 'fabric', c1: 0x1d2024, c2: 0x15171a, seed: 8, wear: 0.6, nx: 70, chk: 0, size: 0.6, n: 0.45 },
@@ -206,7 +207,8 @@ export class Materials {
   private maps = new Map<string, MapSet>();
   private quad = new FullScreenQuad();
   private progs = new Map<string, THREE.RawShaderMaterial>();
-  overrides: Record<string, Partial<Record<'map' | 'normal' | 'orm', string>>> = {};
+  overrides: Record<string, Partial<Record<'map' | 'normal' | 'orm', string>> & { repeat?: number }> = {};
+  private targets = new Map<string, THREE.WebGLRenderTarget>();
   constructor(private r: THREE.WebGLRenderer, public hiRes = 1024, public loRes = 512, public aniso = 8) { G.uNoise.value = this.noiseTex(); }
 
   private noiseTex() {
@@ -242,7 +244,7 @@ export class Materials {
     u.uTexel.value = 1 / 512; u.uBump.value = d.bump ?? 2.2;
     this.quad.material = p; const old = this.r.getRenderTarget(); this.r.setRenderTarget(rt); this.quad.render(this.r); this.r.setRenderTarget(old);
     const s = { map: rt.textures[0], normal: rt.textures[1], orm: rt.textures[2] };
-    this.maps.set(name, s); return s;
+    this.maps.set(name, s); this.targets.set(name, rt); return s;
   }
 
   get(name: MatName): THREE.MeshStandardMaterial {
@@ -265,14 +267,18 @@ export class Materials {
   }
   /** Remplace une texture procédurale par un fichier (voir public/textures/manifest.json). */
   async loadOverrides(load: (url: string) => Promise<THREE.Texture>) {
-    for (const [name, o] of Object.entries(this.overrides)) {
-      const m = this.cache.get(name) ?? (name in MATS ? this.get(name as MatName) : null); if (!m) continue;
-      const set = async (k: 'map' | 'normal' | 'orm') => {
-        if (!o[k]) return; const t = await load(o[k]!); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = this.aniso;
-        if (k === 'map') { t.colorSpace = THREE.SRGBColorSpace; m.map = t; } else if (k === 'normal') m.normalMap = t; else { m.aoMap = t; m.roughnessMap = t; m.metalnessMap = t; }
-        m.needsUpdate = true;
-      };
-      await Promise.all([set('map'), set('normal'), set('orm')]);
-    }
+    await Promise.all(Object.entries(this.overrides).map(async ([name, o]) => {
+      const m = this.cache.get(name) ?? (name in MATS ? this.get(name as MatName) : null); if (!m) return;
+      const res = matDef(name as MatName).hi ? this.hiRes : this.loRes, get = (u?: string) => (u ? load(u).then((t) => this.fit(t, res)) : null);
+      let l: (THREE.Texture | null)[]; try { l = await Promise.all([get(o.map), get(o.normal), get(o.orm)]); } catch (e) { console.warn('Texture de remplacement ignorée :', name, e); return; }
+      for (const t of l) if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = this.aniso; t.repeat.setScalar(o.repeat ?? 1); }
+      const [c, n, r] = l; if (c) { c.colorSpace = THREE.SRGBColorSpace; m.map = c; } if (n) m.normalMap = n; if (r) { m.aoMap = m.roughnessMap = m.metalnessMap = r; }
+      if (c && n && r) { this.targets.get(name)?.dispose(); this.targets.delete(name); this.maps.set(name, { map: c, normal: n, orm: r }); } m.needsUpdate = true;
+    }));
+  }
+  /** Réduit l'image à la définition prévue par le niveau de qualité. */
+  private fit(t: THREE.Texture, res: number) {
+    const i = t.image as HTMLImageElement | undefined; if (!(i instanceof HTMLImageElement) || i.width <= res) return t;
+    const c = document.createElement('canvas'); c.width = c.height = res; const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, res, res); t.dispose(); return new THREE.CanvasTexture(c);
   }
 }

@@ -6,6 +6,8 @@ Jeudi 14 novembre 2019 : Camille arrive à Port-Hellac pour garder la maison d'�
 Six chapitres, cinq fins, une histoire et des personnages originaux.
 Avertissement : le jeu aborde la disparition, l'enfermement et la noyade.
 
+![Le salon de la maison](captures/salon.webp)
+
 ## Lancer le jeu
 
 Il faut Node.js 20.19 ou plus récent et un navigateur avec WebGL 2 (Chrome, Edge, Firefox ou Safari récents).
@@ -67,25 +69,27 @@ tests, tools      tests unitaires et robot de bout en bout
 
 La physique est écrite pour le jeu (boîtes orientées, terrain, lancer de rayons) au lieu de Rapier : déterministe, sans WebAssembly, et suffisante pour un personnage à pied.
 
-## Installer de meilleures textures
+## Textures
 
-Toutes les surfaces sont calculées au chargement par des shaders. Chacune peut être remplacée par une vraie texture PBR sans toucher au code :
+Dix-sept matériaux (pierre, ardoise, béton, asphalte, sol forestier, gravier, écorce, planchers, bois, rouille…) utilisent des photos PBR de [Poly Haven](https://polyhaven.com), recolorées pour le jeu. Les autres sont calculés au chargement par des shaders. Si un fichier manque, sa version calculée prend le relais.
 
-1. Télécharger une texture sous licence CC0, par exemple sur ambientcg.com ou polyhaven.com.
-2. Copier les fichiers dans `public/textures/`.
-3. Déclarer le matériau dans `public/textures/manifest.json` :
+Pour en changer :
+
+- **Avec le script** : modifier la table `SETS` de `tools/textures.py`, puis lancer `python3 tools/textures.py` (demande Pillow et numpy).
+- **À la main** : copier les images dans `public/textures/` et les déclarer dans `public/textures/manifest.json` :
 
 ```json
-{ "granite": { "map": "granite_couleur.jpg", "normal": "granite_normale.jpg", "orm": "granite_orm.jpg" } }
+{ "tileKitchen": { "map": "carreaux_couleur.jpg", "normal": "carreaux_normale.jpg", "orm": "carreaux_orm.jpg", "repeat": 1 } }
 ```
 
-`orm` contient l'occlusion (rouge), la rugosité (vert) et le métal (bleu). Les formats JPG, PNG, WebP et KTX2 sont acceptés. Les noms de matériaux sont dans `src/world/materials.ts`.
+`orm` contient l'occlusion (rouge), la rugosité (vert) et le métal (bleu) ; les fichiers « arm » de Poly Haven conviennent tels quels. Les normales sont au format OpenGL. JPG, PNG, WebP et KTX2 sont acceptés. Les noms de matériaux sont dans `src/world/materials.ts`.
 
 ## Crédits et licences
 
 | Ressource | Origine |
 |---|---|
-| Histoire, textes, code, décors, personnages, textures, affiches | création originale pour ce projet |
+| Histoire, textes, code, décors, personnages, affiches, textures calculées | création originale pour ce projet |
+| Textures photographiées (`public/textures`) | Poly Haven, CC0 ; la liste exacte est dans `tools/textures.py` |
 | Voix | voix de synthèse ElevenLabs |
 | Bruitages (`public/audio/sfx`) | générés avec ElevenLabs pour ce jeu |
 | Musique, sons électriques, horloge, respiration | synthétisés en temps réel par le jeu |
@@ -107,16 +111,16 @@ Machine de test : conteneur Linux, 4 cœurs, sans carte graphique (rendu logicie
 | Sons | 168 chargés, aucun manquant, signal mesuré en sortie |
 | Images relues | six chapitres, trois personnages, menus, téléphone, qualités Faible, Moyen, Élevé et Ultra |
 
-Le robot marche avec les vraies collisions, vise les objets et n'agit que s'ils sont à portée. Il triche sur un point : le réglage du poste radio, dont il fixe la fréquence. Il a aussi forcé une fois la porte de la salle radio qu'il ne parvenait pas à viser.
+Le robot marche avec les vraies collisions, vise les objets et n'agit que s'ils sont à portée. Il prend trois raccourcis : il fixe lui-même la fréquence du poste radio, il éteint la lampe directement avant de se cacher dans le hangar, et il est prévu qu'il ouvre d'office une porte contre laquelle il resterait coincé (cela ne s'est pas produit lors des dernières parties).
 
 Pour le relancer ailleurs : `npm i -D playwright && npx playwright install chromium`, puis `npm run build` et `npm run test:e2e`.
 
 ## Limites connues
 
 - **Aucun humain n'a encore joué une partie entière.** Le robot, qui connaît tout le trajet, met environ 21 minutes. La durée visée de 45 à 75 minutes est une estimation pour quelqu'un qui cherche, lit et hésite.
-- **Les 60 images par seconde ne sont pas mesurées** : il n'y avait pas de carte graphique. En vue ordinaire le jeu dessine 170 à 1 000 appels et 0,6 à 2 millions de triangles, ombres comprises. La résolution dynamique est active par défaut.
+- **Les 60 images par seconde ne sont pas mesurées** : il n'y avait pas de carte graphique. En vue ordinaire le jeu dessine 170 à 1 000 appels et 0,6 à 2,2 millions de triangles, ombres comprises. La résolution dynamique est active par défaut.
 - **Testé seulement dans Chromium.** Firefox et Safari ne l'ont pas été.
-- Les textures sont procédurales. Elles tiennent à distance de jeu, moins le nez sur un mur.
+- Les textures calculées (papier peint, enduit, tissus) sont moins fines que les photos quand on colle le nez dessus.
 - Les personnages sont modelés par calcul : crédibles dans l'ombre et à quelques mètres, simples en gros plan. Leurs lèvres ne bougent pas.
 - Clavier et souris uniquement : ni manette, ni mobile.
 - Le jeu est en français seulement.

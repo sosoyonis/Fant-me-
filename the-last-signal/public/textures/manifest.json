@@ -1,1 +1,88 @@
-{}
+{
+ "granite": {
+  "map": "granite_col.webp",
+  "normal": "granite_nor.webp",
+  "orm": "granite_orm.webp"
+ },
+ "rock": {
+  "map": "rock_col.webp",
+  "normal": "rock_nor.webp",
+  "orm": "rock_orm.webp",
+  "repeat": 2
+ },
+ "slate": {
+  "map": "slate_col.webp",
+  "normal": "slate_nor.webp",
+  "orm": "slate_orm.webp"
+ },
+ "concrete": {
+  "map": "concrete_col.webp",
+  "normal": "concrete_nor.webp",
+  "orm": "concrete_orm.webp"
+ },
+ "concreteWet": {
+  "map": "concreteWet_col.webp",
+  "normal": "concreteWet_nor.webp",
+  "orm": "concreteWet_orm.webp"
+ },
+ "asphalt": {
+  "map": "asphalt_col.webp",
+  "normal": "asphalt_nor.webp",
+  "orm": "asphalt_orm.webp"
+ },
+ "ground": {
+  "map": "ground_col.webp",
+  "normal": "ground_nor.webp",
+  "orm": "ground_orm.webp"
+ },
+ "gravel": {
+  "map": "gravel_col.webp",
+  "normal": "gravel_nor.webp",
+  "orm": "gravel_orm.webp"
+ },
+ "bark": {
+  "map": "bark_col.webp",
+  "normal": "bark_nor.webp",
+  "orm": "bark_orm.webp"
+ },
+ "floorOak": {
+  "map": "floorOak_col.webp",
+  "normal": "floorOak_nor.webp",
+  "orm": "floorOak_orm.webp"
+ },
+ "floorPine": {
+  "map": "floorPine_col.webp",
+  "normal": "floorPine_nor.webp",
+  "orm": "floorPine_orm.webp"
+ },
+ "planksGrey": {
+  "map": "planksGrey_col.webp",
+  "normal": "planksGrey_nor.webp",
+  "orm": "planksGrey_orm.webp"
+ },
+ "woodRaw": {
+  "map": "woodRaw_col.webp",
+  "normal": "woodRaw_nor.webp",
+  "orm": "woodRaw_orm.webp"
+ },
+ "woodDark": {
+  "map": "woodDark_col.webp",
+  "normal": "woodDark_nor.webp",
+  "orm": "woodDark_orm.webp"
+ },
+ "woodMid": {
+  "map": "woodMid_col.webp",
+  "normal": "woodMid_nor.webp",
+  "orm": "woodMid_orm.webp"
+ },
+ "plasterBlue": {
+  "map": "plasterBlue_col.webp",
+  "normal": "plasterBlue_nor.webp",
+  "orm": "plasterBlue_orm.webp"
+ },
+ "rust": {
+  "map": "rust_col.webp",
+  "normal": "rust_nor.webp",
+  "orm": "rust_orm.webp"
+ }
+}
