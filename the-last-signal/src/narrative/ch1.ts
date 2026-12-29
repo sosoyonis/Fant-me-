@@ -19,7 +19,7 @@ async function ride(g: Game) {
     screen(g); g.msg('maman', 'Tu es sur la route ? C’est où finalement ton boulot'); await tl.wait(7); await radio('radio2'); });
   await drive; void done; eng.stop(0.8); tyre.stop(1.2); hs.h?.stop(0.6); au.play('handle', { gain: 0.7, delay: 0.5 }); for (const m of car.userData.head as THREE.MeshStandardMaterial[]) m.emissiveIntensity = 0; st.set('parked'); g.sync(); g.think('Route barrée. La suite se fait à pied.');
 }
-const screen = (g: Game) => { const m = (g.it('phoneRideScreen').userData.mat as THREE.MeshStandardMaterial); m.emissiveIntensity = 1.6; g.tl.run(async () => { await g.tl.wait(6); m.emissiveIntensity = 0.02; }); };
+const screen = (g: Game) => { const m = (g.it('phoneRideScreen').userData.mat as THREE.MeshStandardMaterial); m.emissiveIntensity = 0.4; g.tl.run(async () => { await g.tl.wait(6); m.emissiveIntensity = 0.02; }); };
 
 export const ch1: Chapter = {
   minutes: 17 * 60 + 8, floor: 10,

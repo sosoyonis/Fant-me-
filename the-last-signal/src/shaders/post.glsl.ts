@@ -43,8 +43,8 @@ void main(){ vec4 c=texture2D(tCol,vUv); float raw=texture2D(tDepth,vUv).x; vec3
   vec3 v=vec3(0.); float w=0.; float z=linZ(vUv); for(int x=0;x<2;x++) for(int y=0;y<2;y++){ vec2 u=vUv+(vec2(float(x),float(y))-.5)*uVolPx; float k=1./(.02+abs(linZ(u)-z)/z); v+=texture2D(tVol,u).rgb*k; w+=k; } col+=v/w;
   gl_FragColor=vec4(max(col,0.),z); }`;
 
-export const MB_FRAG = /* glsl */ `varying vec2 vUv; uniform sampler2D tIn; uniform mat4 uPrev; uniform float uAmt,uDof; ${DEPTH}
-void main(){ vec4 c=texture2D(tIn,vUv); vec3 vp=viewPos(vUv); vec4 w=uInvView*vec4(vp,1.); vec4 p=uPrev*w; vec2 v=(vUv-(p.xy/p.w*.5+.5))*uAmt; float l=length(v); v*=min(1.,.03/max(l,1e-5)); float j=ign(gl_FragCoord.xy)-.5; vec3 s=c.rgb; for(int i=1;i<6;i++) s+=texture2D(tIn,vUv+v*((float(i)+j)/6.-.5)).rgb; gl_FragColor=vec4(s/6.,c.a); }`;
+export const MB_FRAG = /* glsl */ `varying vec2 vUv; uniform sampler2D tIn; uniform mat4 uPrev; uniform float uAmt,uNear; ${DEPTH}
+void main(){ vec4 c=texture2D(tIn,vUv); vec3 vp=viewPos(vUv); vec4 w=uInvView*vec4(vp,1.); vec4 p=uPrev*w; vec2 v=(vUv-(p.xy/p.w*.5+.5))*uAmt*step(uNear,-vp.z); float l=length(v); v*=min(1.,.03/max(l,1e-5)); float j=ign(gl_FragCoord.xy)-.5; vec3 s=c.rgb; for(int i=1;i<6;i++) s+=texture2D(tIn,vUv+v*((float(i)+j)/6.-.5)).rgb; gl_FragColor=vec4(s/6.,c.a); }`;
 
 export const DOWN_FRAG = /* glsl */ `varying vec2 vUv; uniform sampler2D tIn; uniform vec2 uPx; uniform float uFirst,uThr;
 vec3 S(vec2 o){ vec3 c=min(texture2D(tIn,vUv+o*uPx).rgb,vec3(60.)); if(uFirst>.5){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(uThr*.4,uThr*1.8,l)/(1.+l*.04); } return c; }
