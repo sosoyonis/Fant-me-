@@ -1,6 +1,6 @@
 """Fabrique public/heads/*.json et *.webp : têtes et mains réalistes des trois personnages.
 Source : données MakeHuman, CC0 1.0 (paquet npm ara3d-data).
-Usage : python3 -I tools/heads.py <dossier « assets » d'ara3d-data> <dossier public/heads>"""
+Usage : python3 -I tools/heads.py <dossier « assets » d'ara3d-data> <dossier public/heads> [noms à refaire]"""
 import base64, gzip, json, os, struct, sys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -30,7 +30,11 @@ WHO = {
     'yvon': dict(skin='old_caucasian_male', eye='grey', brow='eyebrow009', lash='eyelashes01', hair=None, beard=True, m={**macro('male', .72, {'average': .7, 'min': .3}, {'average': .6, 'min': .4}), 'head/head-rectangular': .35, 'cheek/*-cheek-volume-decr': .55, 'cheek/*-cheek-bones-incr': .5, 'nose/nose-hump-incr': .5, 'nose/nose-scale-vert-incr': .3, 'nose/nose-volume-incr': .25, 'eyes/*-eye-bag-incr': .6, 'eyes/*-eye-eyefold-angle-down': .5, 'mouth/mouth-angles-down': .5, 'mouth/mouth-laugh-lines-in': .5, 'forehead/forehead-temple-decr': .3, E + 'eyebrows-@-down': .25}),
     'herve': dict(skin='middleage_caucasian_male', eye='brown', brow='eyebrow010', lash='eyelashes01', hair=None, stubble=.55, m={**macro('male', .42, {'average': 1}, {'average': .45, 'max': .55}), 'head/head-square': .4, 'head/head-fat-incr': .3, 'chin/chin-width-incr': .4, 'neck/neck-double-incr': .35, 'nose/nose-width2-incr': .35, 'nose/nose-volume-incr': .3, 'eyes/*-eye-height2-decr': .25, 'eyes/*-eye-bag-incr': .35, 'mouth/mouth-lowerlip-volume-decr': .3, 'mouth/mouth-upperlip-volume-decr': .35, 'mouth/mouth-laugh-lines-in': .35, E + 'eyebrows-@-down': .35, E + 'mouth-corner-puller': .12}),
     'elise': dict(skin='young_caucasian_female', eye='bluegreen', brow='eyebrow001', lash='eyelashes02', hair='long01', tired=True, m={**macro('female', .12, {'average': .6, 'min': .4}, {'average': .5, 'min': .5}), 'head/head-oval': .4, 'eyes/*-eye-bag-incr': .35, 'cheek/*-cheek-volume-decr': .25, 'nose/nose-scale-horiz-decr': .15, E + 'eyebrows-@-inner-up': .3, E + 'mouth-corner-puller': -.1}),
+    # Rencontres du premier chapitre
+    'stop': dict(skin='young_caucasian_female', eye='brown', brow='eyebrow001', lash='eyelashes02', hair='bob02', m={**macro('female', .2, {'average': .8, 'max': .2}, {'average': .8, 'max': .2}), 'head/head-round': .4, 'nose/nose-volume-incr': .25, 'mouth/mouth-lowerlip-volume-incr': .2, 'chin/chin-width-incr': .2, E + 'eyebrows-@-down': .2}),
+    'loic': dict(skin='middleage_caucasian_male', eye='bluegreen', brow='eyebrow009', lash='eyelashes01', hair=None, stubble=.35, m={**macro('male', .55, {'average': .8, 'min': .2}, {'average': .5, 'max': .5}), 'head/head-round': .6, 'cheek/*-cheek-volume-incr': .4, 'nose/nose-volume-incr': .4, 'mouth/mouth-laugh-lines-in': .3, E + 'eyebrows-@-inner-up': .35, E + 'mouth-corner-puller': .45}),
 }
+if len(sys.argv) > 3: WHO = {k: WHO[k] for k in sys.argv[3:]}
 BLINK = morph({E + 'eye-@-closure': 1}); TERROR = morph({E + 'mouth-open': 1, E + 'eye-@-opened-up': 1, E + 'eyebrows-@-up': .5, E + 'mouth-depression': .5, E + 'nose-depression': .3}); TALK = morph({E + 'mouth-open': .42})
 
 def proxy(f, P):
@@ -100,10 +104,10 @@ for who, c in WHO.items():
     if c.get('beard'): m = raster(beard(hp)); col *= 1 - m[..., None] * .35
     if c.get('tired'):
         ex = np.abs(hp[:, 0]) - .032; k = raster(np.exp(-((ex / .02) ** 2 + ((hp[:, 1] + .012) / .009) ** 2))); col *= 1 - k[..., None] * [.16, .24, .2]; s = np.clip(raster(st(.62, .8, np.sin(hp[:, 0] * 90 + 1) * .5 + .5) * (hp[:, 1] < -.01)) * soft * 1.3 - .45, 0, 1); col = col * (1 - s[..., None] * .3) + np.array([70, 55, 44]) * s[..., None] * .3
-    if who != 'elise': col *= [1.0, .955, .93]
+    if 'female' not in c['skin']: col *= [1.0, .955, .93]
     im2 = Image.fromarray(np.clip(col, 0, 255).astype('u1')); im2.save(f'{OUT}/{who}.webp', quality=88, method=6)
     # Relief : rides et pores tirés de la photo
-    L = np.asarray(im2.convert('L')).astype(float); bl = lambda r: np.asarray(im2.convert('L').filter(ImageFilter.GaussianBlur(r))).astype(float); h = np.clip(bl(1) - bl(7), -18, 18) * (.085 if who != 'elise' else .05) + np.clip(L - bl(2), -9, 9) * .05 + grain * .07; gy, gx = np.gradient(h); n = np.stack([-gx, gy, np.ones_like(h)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True); Image.fromarray(((n * .5 + .5) * 255).round().astype('u1')).save(f'{OUT}/{who}_n.webp', quality=82, method=6)
+    L = np.asarray(im2.convert('L')).astype(float); bl = lambda r: np.asarray(im2.convert('L').filter(ImageFilter.GaussianBlur(r))).astype(float); h = np.clip(bl(1) - bl(7), -18, 18) * (.085 if 'female' not in c['skin'] else .05) + np.clip(L - bl(2), -9, 9) * .05 + grain * .07; gy, gx = np.gradient(h); n = np.stack([-gx, gy, np.ones_like(h)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True); Image.fromarray(((n * .5 + .5) * 255).round().astype('u1')).save(f'{OUT}/{who}_n.webp', quality=82, method=6)
     Q = {'head': part(hp, N[vi], huv, tr, blink=BLINK[vi] * S, terror=TERROR[vi] * S, talk=TALK[vi] * S)}
     if c.get('beard'):
         bm = beard(hp); keep = tr[(bm[tr] > .02).any(1) & big[tr].all(1)]; un, inv = np.unique(keep, return_inverse=True); kt = inv.reshape(-1, 3); LAY = 14; p0, n0, m0 = hp[un], N[vi][un], bm[un]; ps, ns, us, ts, ms, ts2 = [], [], [], [], [], []; ang = np.arctan2(p0[:, 0], p0[:, 2] + .03); u0 = np.stack([ang * 1.1 / np.pi + .5, (p0[:, 1] + .16) * 5.2], 1); lng = .008 + .03 * st(-.045, -.1, p0[:, 1]) * st(.075, .03, np.abs(p0[:, 0]))
@@ -113,7 +117,7 @@ for who, c in WHO.items():
         if key == 'hair' and not c['hair']: continue
         p, a = proxy(f, P); q, qu, uv = quads(a); a1, a2, t = split(q, qu); nn = normals(p, q); mo = {k: ((proxy(f, P + d)[0] - p) * S)[a1] for k, d in (('blink', BLINK), ('terror', TERROR), ('talk', TALK))}; Q[key] = part(T(p[a1]), nn[a1], uv[a2], t, q=10000, **({} if key == 'hair' else mo))
         i = Image.open(f'{A}/textures/{tex}.png').convert('RGBA')
-        if key == 'brow': t = np.asarray(i).astype(float); g = t[..., :3].mean(-1, keepdims=True); t[..., :3] = np.clip(np.array(dict(yvon=(150, 143, 132), herve=(74, 56, 44), elise=(66, 44, 33))[who]) * (.7 + g / 90), 0, 255); i = Image.fromarray(t.astype('u1'), 'RGBA')
+        if key == 'brow': t = np.asarray(i).astype(float); g = t[..., :3].mean(-1, keepdims=True); t[..., :3] = np.clip(np.array(dict(yvon=(150, 143, 132), herve=(74, 56, 44), elise=(66, 44, 33), stop=(58, 40, 32), loic=(110, 92, 74))[who]) * (.7 + g / 90), 0, 255); i = Image.fromarray(t.astype('u1'), 'RGBA')
         i.resize((1024, 1024) if key == 'hair' else (256, 256) if key == 'teeth' else (512, 512), Image.LANCZOS).save(f'{OUT}/{who}_{key}.webp' if key != 'teeth' else f'{OUT}/teeth.webp', quality=84, method=6, exact=True)
     p, a = proxy('eyes_high-poly', P); q, qu, uv = quads(a); nn = normals(p, q)
     for s, cen in (('L', eL), ('R', eR)):
