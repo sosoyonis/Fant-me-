@@ -162,19 +162,23 @@ export function pump(b: B) { b.box('concrete', 0, 0, 0, 1.1, 0.14, 1.8, { bevel:
 /** Voiture break : carrosserie par profils, vitrages, roues, phares. */
 export function car(b: B, m: MatName, o: { interior?: boolean; noCol?: boolean } = {}) {
   const W = 0.84;
+  // Tôle et vitres visibles des deux côtés : chaque feuille est posée à l'endroit et à l'envers
+  const both = (mat: MatName, nu: number, nv: number, f: (u: number, v: number) => [number, number, number], q: { w?: number; h?: number } = {}) => { b.sheet(mat, nu, nv, f, q); b.sheet(mat, nu, nv, (u, v) => f(1 - u, v), q); };
   const side = (z: number) => { const y = z < -1.95 ? 0.62 + (z + 2.15) * 0.8 : z < -0.95 ? 0.88 + (z + 1.95) * 0.06 : 0.95; return y; };
   const loft = (mat: MatName, prof: [number, number, number][], flip = false) => { // [z, y, demi-largeur]
-    for (let i = 0; i < prof.length - 1; i++) { const [z0, y0, w0] = prof[i], [z1, y1, w1] = prof[i + 1]; b.sheet(mat, 6, 2, (u, v) => { const x = (u - 0.5) * 2, w = w0 + (w1 - w0) * v; const cr = 0.035 * (1 - x ** 4) * (mat === 'glass' ? 0.4 : 1); return [(flip ? x : -x) * w, y0 + (y1 - y0) * v + cr, z0 + (z1 - z0) * v]; }, { w: W * 2, h: Math.hypot(z1 - z0, y1 - y0) }); }
+    for (let i = 0; i < prof.length - 1; i++) { const [z0, y0, w0] = prof[i], [z1, y1, w1] = prof[i + 1]; both(mat, 6, 2, (u, v) => { const x = (u - 0.5) * 2, w = w0 + (w1 - w0) * v; const cr = 0.035 * (1 - x ** 4) * (mat === 'glass' ? 0.4 : 1); return [(flip ? x : -x) * w, y0 + (y1 - y0) * v + cr, z0 + (z1 - z0) * v]; }, { w: W * 2, h: Math.hypot(z1 - z0, y1 - y0) }); }
   };
   loft(m, [[-2.18, 0.42, 0.74], [-2.2, 0.62, 0.78], [-2.05, 0.8, 0.8], [-1.0, 0.95, 0.82]]);            // capot
   loft(m, [[-0.2, 1.43, 0.6], [1.5, 1.4, 0.6], [1.95, 1.34, 0.58]]);                                   // toit
   loft(m, [[2.12, 0.92, 0.78], [2.2, 0.75, 0.79], [2.16, 0.4, 0.75]]);                                  // hayon bas
   for (const s of [-1, 1]) {
-    b.sheet(m, 44, 8, (u, v) => { const z = -2.18 + u * 4.36, top = side(z), wh = (c: number) => { const k = 0.37 ** 2 - (z - c) ** 2; return k > 0 ? 0.31 + Math.sqrt(k) : 0; }; const bot = Math.max(0.24, wh(-1.38), wh(1.32)), y = bot + (top - bot) * v; const tp = 1 - 0.1 * Math.max(0, Math.abs(z) - 1.7) * 2; return [s * (W * tp - 0.05 * (1 - v) ** 2 - 0.03 * v ** 3 + 0.012 * Math.sin(v * 9)) * (s > 0 ? 1 : 1), y, s > 0 ? -z : z].map((q, i) => (i === 2 && s > 0 ? z : q)) as [number, number, number]; }, { w: 4.3, h: 0.7 });
+    both(m, 44, 8, (u, v) => { const z = -2.18 + u * 4.36, top = side(z), wh = (c: number) => { const k = 0.37 ** 2 - (z - c) ** 2; return k > 0 ? 0.31 + Math.sqrt(k) : 0; }; const bot = Math.max(0.24, wh(-1.38), wh(1.32)), y = bot + (top - bot) * v; const tp = 1 - 0.1 * Math.max(0, Math.abs(z) - 1.7) * 2; return [s * (W * tp - 0.05 * (1 - v) ** 2 - 0.03 * v ** 3 + 0.012 * Math.sin(v * 9)) * (s > 0 ? 1 : 1), y, s > 0 ? -z : z].map((q, i) => (i === 2 && s > 0 ? z : q)) as [number, number, number]; }, { w: 4.3, h: 0.7 });
   }
-  if (!o.interior) for (const s of [-1, 1]) b.sheet('glassDirty', 1, 1, (u, v) => [s * (0.8 - 0.19 * v), 0.95 + 0.44 * v, -0.95 + 0.75 * v + u * (2.95 - 0.85 * v - 0.1 * v)], {});
+  // Vitres teintées : vues du dehors seulement, l'habitacle garde sa visibilité
+  for (const s of [-1, 1]) b.sheet('glassCar', 1, 1, (q, v) => { const u = s < 0 ? q : 1 - q; return [s * (0.8 - 0.19 * v), 0.95 + 0.44 * v, -0.95 + 0.75 * v + u * (2.95 - 0.85 * v - 0.1 * v)]; }, {});
   for (const s of [-1, 1]) { const P = (x: number, y: number, z: number): [number, number, number] => [s * x, y, z]; for (const [z0, z1] of [[-0.98, -0.2], [0.42, 0.42], [1.3, 1.35], [2.1, 1.93]] as const) b.tube(m, [P(0.8, 0.94, z0), P(0.7, 1.2, (z0 + z1) / 2), P(0.605, 1.42, z1)], 0.028); b.tube(m, [P(0.81, 0.955, -1), P(0.815, 0.96, 0.4), P(0.79, 0.95, 2.1)], 0.018); }
-  if (!o.interior) { loft('glassDirty', [[-0.98, 0.95, 0.76], [-0.2, 1.42, 0.6]]); loft('glassDirty', [[1.95, 1.34, 0.58], [2.12, 0.93, 0.76]]); b.box('plasticBlack', 0, 0.3, 0.2, 1.5, 0.35, 2.8); for (const x of [-0.36, 0.36]) { b.cushion('fabricBlue', x, 0.6, 0.0, 0.5, 0.18, 0.5); b.cushion('fabricBlue', x, 0.7, 0.28, 0.48, 0.62, 0.16, { rx: 0.2 }); } b.cushion('fabricBlue', 0, 0.62, 1.1, 1.3, 0.55, 0.3); }
+  for (const [f, g] of [[[-0.98, 0.95, 0.76], [-0.2, 1.42, 0.6]], [[1.95, 1.34, 0.58], [2.12, 0.93, 0.76]]] as const) b.sheet('glassCar', 6, 1, (u, v) => { const x = (0.5 - u) * 2; return [x * (f[2] + (g[2] - f[2]) * v), f[1] + (g[1] - f[1]) * v, f[0] + (g[0] - f[0]) * v]; });
+  if (!o.interior) { b.box('plasticBlack', 0, 0.3, 0.2, 1.5, 0.35, 2.8); for (const x of [-0.36, 0.36]) { b.cushion('fabricBlue', x, 0.6, 0.0, 0.5, 0.18, 0.5); b.cushion('fabricBlue', x, 0.7, 0.28, 0.48, 0.62, 0.16, { rx: 0.2 }); } b.cushion('fabricBlue', 0, 0.62, 1.1, 1.3, 0.55, 0.3); }
   for (const z of [-2.2, 2.22]) b.box('plasticBlack', 0, 0.34, z, 1.62, 0.18, 0.14, { bevel: 0.04 });
   b.box('plasticBlack', 0, 0.56, -2.19, 0.9, 0.14, 0.05); for (let i = 0; i < 5; i++) b.box('chrome', 0, 0.575 + i * 0.025, -2.215, 0.86, 0.006, 0.01);
   for (const s of [-1, 1]) { b.box('chrome', s * 0.6, 0.56, -2.13, 0.28, 0.15, 0.1, { bevel: 0.02 }); b.box('plasticRed', s * 0.68, 0.62, 2.19, 0.16, 0.26, 0.05, { bevel: 0.01 }); b.tube('plasticBlack', [[s * 0.8, 0.95, -0.72], [s * 0.92, 0.98, -0.72]], 0.02); b.box('plasticBlack', s * 0.96, 0.93, -0.72, 0.13, 0.12, 0.07, { bevel: 0.02 }); b.box('plasticBlack', s * 0.835, 0.78, 0.1, 0.02, 0.025, 0.14); }

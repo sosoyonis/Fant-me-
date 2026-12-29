@@ -21,16 +21,17 @@ export class Pad {
     try { if ('gamepadInputEmulation' in navigator) (navigator as unknown as { gamepadInputEmulation: string }).gamepadInputEmulation = 'gamepad'; } catch { /* non pris en charge */ }
     addEventListener('keydown', (e) => { if (e.isTrusted) this.use(false); }); addEventListener('mousemove', (e) => { if (e.isTrusted && Math.abs(e.movementX) + Math.abs(e.movementY) > 6) this.use(false); });
   }
-  private use(v: boolean) { if (v === this.active) return; this.active = v; document.documentElement.classList.toggle('pad', v); if (!v) { this.g.input.stick = null; this.mark(null); } const ps = /054c|playstation|dualshock|dualsense|^wireless controller/i.test(this.id); this.g.ui.keys = v ? (ps ? { act: '✕', phone: '△', crouch: '○', torch: '□', jump: '✕' } : { act: 'A', phone: 'Y', crouch: 'B', torch: 'X', jump: 'A' }) : KEYS; }
+  private use(v: boolean) { if (v === this.active) return; this.active = v; document.documentElement.classList.toggle('pad', v); if (!v) { this.g.input.stick = null; this.mark(null); } const ps = /054c|playstation|dualshock|dualsense|^wireless controller/i.test(this.id); this.g.ui.keys = v ? (ps ? { act: '✕', phone: '△', crouch: '○', torch: '□', jump: '✕', skip: 'L1' } : { act: 'A', phone: 'Y', crouch: 'B', torch: 'X', jump: 'A', skip: 'LB' }) : KEYS; }
   private mark(e: HTMLElement | null) { document.querySelectorAll('.pf').forEach((x) => { if (x !== e) x.classList.remove('pf'); }); e?.classList.add('pf'); }
   /** Lit la manette une fois par image. */
   poll(dt: number) {
     if (this.blocked) return; let l: (PadState | null)[]; try { l = this.source(); } catch { this.blocked = true; return; }
     const ok = l.filter((p): p is PadState => !!p && p.connected && p.buttons.length >= 10); const p = ok.find((q) => q.buttons.some((b) => b.pressed)) ?? (this.pad && ok.find((q) => q.id === this.pad!.id)) ?? ok[0] ?? null;
-    if (!p) { if (this.pad) { this.pad = null; this.was = []; this.run = this.crouch = false; this.g.input.stick = null; this.g.input.padUse = false; if (this.active) { this.use(false); this.g.pause(); } } return; } this.pad = p; this.id = p.id;
+    if (!p) { if (this.pad) { this.pad = null; this.was = []; this.run = this.crouch = false; this.g.input.stick = null; this.g.input.padUse = false; this.g.input.padSkip = false; if (this.active) { this.use(false); this.g.pause(); } } return; } this.pad = p; this.id = p.id;
     const on = p.buttons.map((b) => b.pressed || b.value > 0.5), hit = (i: number) => !!on[i] && !this.was[i]; const ls = stick(p.axes[0] ?? 0, p.axes[1] ?? 0), rs = stick(p.axes[2] ?? 0, p.axes[3] ?? 0, 0.12, 1.8);
     if (on.some((v, i) => v && !this.was[i]) || Math.hypot(...ls) > 0.3 || Math.hypot(...rs) > 0.2) { this.use(true); } if (!this.active) { this.was = on; return; }
     const g = this.g, i = g.input, c = g.phone.calling, menu = g.mode !== 'play', ph = !menu && g.phone.open; if (on.some((v, k) => v && !this.was[k])) g.wakeAudio();
+    i.padSkip = !menu && !i.beat && !!on[B.LB];
     if (!menu) {
       if (i.tap && !ph) { if (hit(B.A)) i.tap(); i.stick = { x: 0, y: 0, run: false, crouch: false }; if (hit(B.MENU)) i.fire('pause'); this.was = on; return; }
       if (i.beat && !ph) { if (hit(B.LB) || hit(B.LT) || hit(B.LEFT) || hit(B.X)) i.beat?.(-1); if (hit(B.RB) || hit(B.RT) || hit(B.RIGHT) || hit(B.B)) i.beat?.(1); i.stick = { x: 0, y: 0, run: false, crouch: false }; i.dx += rs[0] * 1350 * dt; if (hit(B.MENU)) i.fire('pause'); this.was = on; return; }

@@ -16,6 +16,7 @@ export class Input {
     addEventListener('mouseup', () => { if (!this.keys.has('KeyE')) this.mouseUse = false; }); el.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('pointerlockchange', () => { if (!this.locked && this.wantLock) this.onLockLost(); });
   }
+  /** Touche « passer » maintenue. */ padSkip = false; get skip() { return this.padSkip || this.keys.has('Enter') || this.keys.has('NumpadEnter'); }
   get useDown() { return this.mouseUse || this.padUse; } set useDown(v: boolean) { this.mouseUse = v; }
   get locked() { return document.pointerLockElement === this.el; }
   lock() { this.wantLock = true; if (!this.locked) { try { const p = this.el.requestPointerLock() as unknown as Promise<void> | undefined; p?.catch?.(() => {}); } catch { /* refusé : un clic réessaiera */ } } }

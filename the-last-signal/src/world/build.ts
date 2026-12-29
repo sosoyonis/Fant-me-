@@ -69,7 +69,9 @@ export function sheetSign(wd: World, parent: THREE.Object3D, tex: THREE.Texture,
   const m = new THREE.Mesh(g, wd.mats.image(tex, { rough: o.rough, emissive: o.emissive, transparent: o.transparent })); m.position.set(x, y, z); m.rotation.set(o.rx ?? 0, ry, o.rz ?? 0, 'YXZ'); m.receiveShadow = true; parent.add(m); return m;
 }
 /** Tiroir coulissant réel avec contenu : renvoie le groupe, enregistré dans world.sliders. */
-export function slider(wd: World, parent: THREE.Object3D, id: string, x: number, y: number, z: number, ry: number, w: number, h: number, d: number, m: MatName, label = 'Tiroir') {
+export function slider(wd: World, parent: THREE.Object3D, id: string, x: number, y: number, z: number, ry: number, w: number, h: number, d: number, m: MatName, label = 'Tiroir', box = false) {
+  // Caisson fixe, pour un tiroir suspendu sous un plateau
+  if (box) { const k = group(wd.mats, (b) => { for (const s of [-1, 1]) b.box(m, s * (w / 2 + 0.014), -0.018, -d / 2 - 0.012, 0.022, h + 0.036, d + 0.02); b.box(m, 0, -0.02, -d / 2 - 0.012, w + 0.05, 0.016, d + 0.02); b.box(m, 0, h + 0.004, -d / 2 - 0.012, w + 0.05, 0.016, d + 0.02); b.box(m, 0, -0.02, -d - 0.02, w + 0.05, h + 0.04, 0.014); }, { sky: 0.08, name: 'caisson:' + id }); k.position.set(x, y, z); k.rotation.y = ry; parent.add(k); }
   const g = group(wd.mats, (b) => { drawerFront(b, w, h, 0, 0, m); b.box('woodPale', 0, 0.01, -d / 2, w - 0.05, 0.01, d); for (const s of [-1, 1]) b.box('woodPale', s * (w / 2 - 0.03), 0.01, -d / 2, 0.012, h * 0.7, d); b.box('woodPale', 0, 0.01, -d + 0.01, w - 0.05, h * 0.7, 0.012); }, { sky: 0.08, name: 'drawer:' + id });
   g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); wd.addSlider(id, g, ry, d * 0.72, label, w, h); return g;
 }

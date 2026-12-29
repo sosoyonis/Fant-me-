@@ -6,7 +6,7 @@ import { surfaceFrag, surfaceVert } from '../shaders/surfaces.glsl';
 export interface MatDef { skin?: boolean;
   t: string; c1: number; c2?: number; seed?: number; wear?: number; nx?: number; chk?: number; size: number; hi?: boolean;
   bump?: number; n?: number; rough?: number; metal?: number; grain?: boolean; trans?: number; wind?: number; double?: boolean;
-  glass?: boolean; emissive?: number; ei?: number; alpha?: 'leaf' | 'grass' | 'ivy' | 'net'; damp?: number;
+  glass?: boolean; opacity?: number; emissive?: number; ei?: number; alpha?: 'leaf' | 'grass' | 'ivy' | 'net'; damp?: number;
 }
 export const MATS = {
   // — architecture —
@@ -91,6 +91,7 @@ export const MATS = {
   bark: { t: 'bark', c1: 0x1d1712, c2: 0x54483a, seed: 1, wear: 1, size: 0.9, hi: true, n: 1.4 },
   // — verre / émissifs —
   glass: { t: 'plastic', c1: 0x20282a, seed: 21, wear: 1, size: 1.4, glass: true, rough: 0.35 },
+  glassCar: { t: 'plastic', c1: 0x0b0f12, seed: 22, wear: 1, size: 1.4, glass: true, rough: 0.3, opacity: 0.8 },
   glassDirty: { t: 'plastic', c1: 0x4a4b40, seed: 22, wear: 1, size: 1.4, glass: true, rough: 0.8 },
   bulb: { t: 'plastic', c1: 0xfff0d8, seed: 1, wear: 0, size: 1, emissive: 0xffc98a, ei: 0 },
 } satisfies Record<string, MatDef>;
@@ -270,7 +271,7 @@ export class Materials {
     // Murs extérieurs et toit : les deux faces portent ombre, sinon le soleil filtre au ras des plinthes et des corniches.
     if (name === 'granite' || name === 'slate' || name === 'corrugated') m.shadowSide = THREE.DoubleSide;
     m.normalScale.setScalar(d.n ?? 1); m.name = name; m.envMapIntensity = 1;
-    if (d.glass) { m.transparent = true; m.opacity = 0.14; m.depthWrite = false; m.aoMap = null; m.metalness = 0; }
+    if (d.glass) { m.transparent = true; m.opacity = d.opacity ?? 0.14; m.depthWrite = false; m.aoMap = null; m.metalness = 0; }
     if (d.emissive !== undefined) { m.emissive.set(d.emissive); m.emissiveIntensity = d.ei ?? 1; }
     patchMaterial(m, d); this.cache.set(name, m); return m;
   }
