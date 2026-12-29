@@ -25,10 +25,12 @@ export const CHOICES: Record<string, [string, number][]> = {
   lampe: [['Vous avez éteint la lampe, comme l’inconnu le demandait', 1], ['Vous avez laissé la lampe allumée', 0]],
   visite: [['Vous avez entrouvert à Hervé', -1], ['Vous n’avez pas répondu à Hervé', 0]],
   remise: [['Dans la remise, vous avez cru Yvon', 1], ['Dans la remise, vous avez repoussé Yvon', -1]],
+  nuity: [['La nuit, vous avez reconnu le pas d’Yvon et ouvert', 1], ['La nuit, vous avez laissé Yvon dehors', 0]],
+  nuith: [['La nuit, vous avez ouvert à Hervé', -1], ['La nuit, vous avez reconnu le pas d’Hervé et gardé la porte fermée', 0]],
   yvon: [['Vous avez ouvert à Yvon', 1], ['Vous avez laissé Yvon dehors', 0]],
   cross: [['Aux secours, vous avez donné votre position', 0], ['Aux secours, vous avez donné le nom d’Hervé', 1]],
 };
-export const LIEN = 3, PIEGE = 4;
+export const LIEN = 4, PIEGE = 4;
 export function tally(f: Record<string, Flag>) { let lien = 0, piege = 0; const said: string[] = []; for (const [k, o] of Object.entries(CHOICES)) { const v = f['ch_' + k]; if (typeof v !== 'number' || !o[v]) continue; said.push(o[v][0]); if (o[v][1] > 0) lien++; else if (o[v][1] < 0) piege++; } return { lien, piege, said }; }
 /** Détermine la fin à partir de tous les choix de la partie (fonction pure, testée). */
 export type EndingId = 'toutvabien' | 'mareehaute' | 'quarantesept' | 'preuves' | 'signal';

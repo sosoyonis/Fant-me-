@@ -108,9 +108,15 @@ export class Game {
   }
   /** Découvert dans l'armoire : la porte s'ouvre d'un coup, Hervé est là. */
   async found() {
-    if (this.cut) return; this.cut = true; const h = this.herve, c = this.cam, p = this.player; h.catchable = false; this.ui.fade(1, 0.04); this.au.play('door_metal', { gain: 1.2 }); await this.tl.wait(0.35);
-    const dir = c.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), y = this.phys.ground(c.position.x + dir.x, c.position.z + dir.z, p.pos.y + 1, 0.1).y; if (this.seat) this.seat.p.y += y + 1.66 - c.position.y; p.pitch = 0; h.spawn(c.position.x + dir.x * 0.5, y, c.position.z + dir.z * 0.5, Math.atan2(-dir.x, -dir.z), 'evenement'); p.yaw = this.seat ? 0 : p.yaw; h.look(c.position); h.body.terror(true); this.fl.under = h.pos.clone().setY(y + 1.6); this.fl.dim = 0.3; this.fl.on = true; this.lamps.power.hangar = false; this.ui.clearSubs(); await this.tl.wait(0.06);
-    this.ui.fade(0, 0.03); this.au.play('scare', { gain: 1.35, bus: 'sfx', jitter: 0 }); this.au.play('impact', { gain: 0.9 }); this.dir.spike(100); p.shake = 2; await this.tl.wait(1.5); this.ui.fade(1, 0.05); h.body.terror(false); this.fl.under = null; this.fl.dim = 1; this.cut = false; await this.caught();
+    if (this.cut) return; this.cut = true; this.herve.catchable = false; await this.faceScare(this.herve, 'hangar'); this.cut = false; await this.caught();
+  }
+  /** Noir, puis un visage à quarante centimètres, éclairé par en dessous ; se termine dans le noir, lampes coupées. */
+  async faceScare(h: Actor, power: 'house' | 'hangar') {
+    const c = this.cam, p = this.player; this.ui.fade(1, 0.04); this.au.play('door_metal', { gain: power === 'house' ? 0.5 : 1.2 }); await this.tl.wait(0.35); p.pitch = 0;
+    if (!this.seat) { const y0 = p.yaw; for (const q of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) if (!this.phys.raycast(p.pos.x, p.pos.y + 1, p.pos.z, -Math.sin(y0 + q), 0, -Math.cos(y0 + q), 0.85)) { p.yaw = y0 + q; break; } } else p.yaw = 0; await this.tl.wait(0.05);
+    const dir = this.seat ? c.getWorldDirection(new THREE.Vector3()).setY(0).normalize() : new THREE.Vector3(-Math.sin(p.yaw), 0, -Math.cos(p.yaw)), y = this.phys.ground(c.position.x + dir.x * 0.5, c.position.z + dir.z * 0.5, p.pos.y + 1, 0.1).y; if (this.seat) this.seat.p.y += y + 1.66 - c.position.y;
+    h.spawn(c.position.x + dir.x * 0.5, y, c.position.z + dir.z * 0.5, Math.atan2(-dir.x, -dir.z), 'evenement'); h.look(c.position); h.body.terror(true); this.fl.under = h.pos.clone().setY(y + 1.6); this.fl.dim = 0.3; this.fl.on = true; this.lamps.power[power] = false; this.ui.clearSubs(); await this.tl.wait(0.06);
+    this.ui.fade(0, 0.03); this.au.play('scare', { gain: 1.35, bus: 'sfx', jitter: 0 }); this.au.play('impact', { gain: 0.9 }); this.dir.spike(100); p.shake = 2; await this.tl.wait(1.5); this.ui.fade(1, 0.05); await this.tl.wait(0.1); h.look(null); h.body.terror(false); h.despawn(); this.fl.under = null; this.fl.dim = 1;
   }
   async caught() { if (this.cut) return; this.cut = true; this.herve.catchable = false; this.player.frozen = true; this.dir.spike(100); this.au.play('impact', { gain: 0.9 }); this.au.play('cloth', { gain: 1 }); this.player.shake = 1.5; this.ui.fade(1, 0.35); await this.tl.wait(1); this.ui.card('', 'Une main sur votre épaule.'); await this.tl.wait(3.2); this.ui.card(''); await this.tl.wait(1.2); const s = this.saves.load(); if (s) void this.start(s, false); }
   // ——————————————————————— API de narration ———————————————————————
@@ -156,7 +162,7 @@ export class Game {
   /** Fait partir un personnage : il se retire après avoir été vu, puis n'est retiré qu'une fois hors de vue. */
   leaveUnseen(a: Actor, look: number, max: number, exit: P3 = [-70.5, 0, -146], speed?: number) { this.tl.run(async () => { await this.tl.within(max, () => a.seenTotal > look || a.pos.distanceTo(this.player.pos) < 6); a.look(null); a.goto(exit, speed ?? (a.body.limp ? 0.95 : 1.3), 'retrait'); await this.tl.within(26, () => a.arrived); await this.tl.until(() => !this.sees(a.pos.clone().setY(a.pos.y + 1.2), 0.1)); a.despawn(); a.seenTotal = 0; }); }
   near(x: number, z: number, d: number, y?: number) { const p = this.player.pos; return Math.hypot(p.x - x, p.z - z) < d && (y === undefined || Math.abs(p.y - y) < 1.6); }
-  async title(n: number) { const c = CHAPTERS[n - 1]; this.cut = true; this.player.frozen = true; this.ui.fade(1, 0); this.ui.card(c.title, `${c.time} · ${n > 4 ? 'vendredi 15' : 'jeudi 14'} novembre 2019`); await this.tl.wait(4.2); this.ui.card(''); await this.tl.wait(1); this.ui.fade(0, 2.6); this.cut = false; this.player.frozen = false; this.pipe.snap = 3; }
+  async title(n: number) { const c = CHAPTERS[n - 1]; this.cut = true; this.player.frozen = true; this.ui.fade(1, 0); this.ui.card(c.title, `${c.time} · ${n > 4 ? 'lundi 18' : 'jeudi 14'} novembre 2019`); await this.tl.wait(4.2); this.ui.card(''); await this.tl.wait(1); this.ui.fade(0, 2.6); this.cut = false; this.player.frozen = false; this.pipe.snap = 3; }
   async black(s = 1.2) { this.ui.fade(1, s); await this.tl.wait(s + 0.2); }
   // ——————————————————————— Boucle ———————————————————————
   allowed(x: number, z: number) { return inStation(x, z) < 6 || (inHouse(x, z) < 1.5) || inHangar(x, z) < 0.5 || pathDist(x, z) < 7.5 || (x > 40 && x < 68 && z > -32 && z < 48); }
