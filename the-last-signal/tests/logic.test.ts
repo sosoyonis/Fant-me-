@@ -4,6 +4,8 @@ import { Timeline, Cancelled } from '../src/core/timeline';
 import { DEFAULTS, QUALITY, qualityFor, pickQuality, qualityOf, safeLevel, loadSettings, saveSettings, type Store } from '../src/core/settings';
 import { SaveManager, parseSave } from '../src/save/save';
 import { freshData, resolveEnding } from '../src/save/state';
+import { SYNTH } from '../src/audio/synth';
+import { Rng } from '../src/core/util';
 import { nextIn, stick } from '../src/core/pad';
 import { along } from '../src/narrative/markers';
 import { Physics } from '../src/core/physics';
@@ -71,3 +73,5 @@ describe('losanges d’objectif', () => {
   it('montre le sentier devant le joueur, dans le bon sens', () => { expect(along(path, 2, 1, 5)).toEqual([7, 0]); expect(along(path, 8, 0, 5)).toEqual([10, 3]); });
   it('ramène au sentier quand on en est loin, et s’arrête au bout', () => { expect(along(path, 5, -30)).toEqual([5, 0]); expect(along(path, 10, 19)).toEqual([10, 20]); });
 });
+
+it('son du sursaut : attaque immédiate, sans valeur aberrante', () => { const a = SYNTH.scare(24000, new Rng(1)); expect(a.every(Number.isFinite)).toBe(true); expect(Math.max(...a.subarray(0, 2400).map(Math.abs))).toBeGreaterThan(0.6); expect(Math.abs(a[a.length - 1])).toBeLessThan(0.05); });

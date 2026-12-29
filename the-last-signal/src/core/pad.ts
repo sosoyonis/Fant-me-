@@ -70,4 +70,4 @@ export class Pad {
   rumble(k: number, ms: number) { if (!this.active || !this.g.settings.rumble || k < 0.04 || this.quake > 0) return; this.quake = 0.08; try { void this.pad?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: Math.min(1, k), weakMagnitude: Math.min(1, k * 0.7) })?.catch(() => {}); } catch { /* vibration refusée */ } }
 }
 /** Bruits ressentis dans la manette : force et durée (ms). */
-export const FEEL: Record<string, [number, number]> = { thunder: [0.7, 700], knock: [0.65, 130], knock_soft: [0.2, 60], door_metal: [0.45, 220], door_close: [0.3, 110], groan: [0.35, 600], pipe: [0.3, 90], heart: [0.45, 110], crank: [0.25, 160], car_start: [0.4, 600], shutter: [0.3, 180], branch: [0.35, 90], buzz: [0.3, 260] };
+export const FEEL: Record<string, [number, number]> = { scare: [1, 900], thunder: [0.7, 700], knock: [0.65, 130], knock_soft: [0.2, 60], door_metal: [0.45, 220], door_close: [0.3, 110], groan: [0.35, 600], pipe: [0.3, 90], heart: [0.45, 110], crank: [0.25, 160], car_start: [0.4, 600], shutter: [0.3, 180], branch: [0.35, 90], buzz: [0.3, 260] };
