@@ -1,6 +1,8 @@
 import type { Store } from '../core/settings';
 import { freshData, type EndingId, type GameData } from './state';
-const AUTO = 'tls.auto', CH = 'tls.ch.', META = 'tls.meta';
+const AUTO = 'tls.auto', CH = 'tls.ch.', META = 'tls.meta', TRAIL = 'tls.trail';
+/** Quêtes reprises en arrière après un game over. */
+export const BACK = 3;
 export interface Meta { unlocked: number; endings: EndingId[]; finished: number }
 /** Valide une sauvegarde ; toute donnée absente est complétée, toute donnée incompatible rejetée. */
 export function parseSave(raw: string | null): GameData | null {
@@ -15,9 +17,15 @@ export class SaveManager {
   constructor(private s: Store) {}
   private put(k: string, v: unknown) { try { this.s.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
   auto(d: GameData) { return this.put(AUTO, d); } load() { return parseSave(this.s.getItem(AUTO)); } clearAuto() { this.s.removeItem(AUTO); }
+  /** Garde le début des dernières quêtes, pour le retour en arrière après un game over. */
+  mark(d: GameData) { const l = this.trail(); l.push(structuredClone(d)); while (l.length > BACK + 1) l.shift(); if (!this.put(TRAIL, l)) this.clearTrail(); }
+  clearTrail() { this.s.removeItem(TRAIL); }
+  private trail(): GameData[] { try { const l = JSON.parse(this.s.getItem(TRAIL) ?? '[]') as unknown[]; return Array.isArray(l) ? l.map((x) => parseSave(JSON.stringify(x))).filter((x): x is GameData => !!x) : []; } catch { return []; } }
+  /** Début de la quête située trois quêtes avant celle en cours (ou la plus ancienne connue). La suite est oubliée. */
+  rewind(): { d: GameData; n: number } | null { const l = this.trail(); if (!l.length) { const d = this.load(); return d ? { d, n: 0 } : null; } const i = Math.max(0, l.length - 1 - BACK), n = l.length - 1 - i, d = l[i]; this.put(TRAIL, l.slice(0, i + 1)); this.auto(d); return { d, n }; }
   snapshot(n: number, d: GameData) { this.put(CH + n, d); const m = this.meta(); if (n > m.unlocked) { m.unlocked = n; this.put(META, m); } }
   chapter(n: number) { return parseSave(this.s.getItem(CH + n)); }
   meta(): Meta { try { const m = JSON.parse(this.s.getItem(META) ?? '{}') as Partial<Meta>; return { unlocked: Math.max(1, Math.min(6, Number(m.unlocked) || 1)), endings: Array.isArray(m.endings) ? m.endings : [], finished: Number(m.finished) || 0 }; } catch { return { unlocked: 1, endings: [], finished: 0 }; } }
   ending(e: EndingId) { const m = this.meta(); if (!m.endings.includes(e)) m.endings.push(e); m.finished++; this.put(META, m); }
-  reset() { this.clearAuto(); for (let i = 1; i <= 6; i++) this.s.removeItem(CH + i); this.s.removeItem(META); }
+  reset() { this.clearAuto(); this.clearTrail(); for (let i = 1; i <= 6; i++) this.s.removeItem(CH + i); this.s.removeItem(META); }
 }

@@ -37,7 +37,7 @@ const NAMES = Object.keys(J), SEG: Record<string, V> = { hips: [0, 0.9, 0], spin
 const mir = (l: Prim[]): Prim[] => l.concat(l.map((p) => ({ ...p, a: [-p.a[0], p.a[1], p.a[2]] as V, b: [-p.b[0], p.b[1], p.b[2]] as V })));
 const C = (a: V, b: V, ra: number, rb = ra, o: Partial<Prim> = {}): Prim => ({ a, b, ra, rb, ...o });
 
-export type Look = 'yvon' | 'herve' | 'elise';
+export type Look = 'yvon' | 'herve' | 'elise' | 'stop' | 'loic';
 export type Pose = 'stand' | 'sit' | 'crouch';
 /** Personnage complet : vêtements et visage sculptés par champs de distance, squelette de 17 os, animation procédurale. */
 export class Humanoid {
@@ -58,7 +58,7 @@ export class Humanoid {
     const boots = (h: number, r: number) => mir([C([0.115, h, -0.012], [0.115, 0.07, -0.015], r, r * 0.9, { k: 0.04 }), C([0.115, 0.045, -0.04], [0.122, 0.04, 0.13], 0.046, 0.044, { k: 0.05, sz: 1 })]);
     const hands = mir([C([0.286, 0.91, 0.02], [0.297, 0.84, 0.032], 0.032, 0.03, { sz: 1.25, k: 0.02 }), C([0.297, 0.85, 0.018], [0.298, 0.765, 0.03], 0.0125, 0.01, { k: 0.012 }), C([0.297, 0.85, 0.04], [0.298, 0.758, 0.055], 0.0125, 0.01, { k: 0.012 }), C([0.296, 0.85, 0.06], [0.296, 0.772, 0.077], 0.012, 0.009, { k: 0.012 }), C([0.28, 0.88, 0.05], [0.268, 0.825, 0.083], 0.013, 0.011, { k: 0.014 })]);
     const real = HEADS.get(look); if (real) this.real(real);
-    const H = 0.0225, fem = look === 'elise', hs = fem ? 0.94 : 1;
+    const H = 0.0225, fem = look === 'elise' || look === 'stop', hs = fem ? 0.94 : 1;
     if (!real) { const face: Prim[] = [C([0, 1.68, -0.012], [0, 1.68, 0.018], 0.088 * hs, 0.082 * hs, { k: 0.05 }), C([0, 1.632, 0.032], [0, 1.585, 0.05], fem ? 0.064 : 0.06, fem ? 0.041 : 0.036, { k: fem ? 0.06 : 0.045 }), C([0, 1.5, -0.012], [0, 1.6, 0], 0.052 * hs, 0.05 * hs, { k: 0.04 }), C([0, 1.672, 0.092], [0, 1.638, 0.115], 0.008, 0.0135, { k: 0.016 }), C([-0.012, 1.632, 0.098], [0.012, 1.632, 0.098], 0.009, undefined, { k: 0.012 }), C([-0.032, 1.697, 0.083], [0.032, 1.697, 0.083], 0.011, undefined, { k: 0.02 }), C([-0.019, 1.604, 0.088], [0.019, 1.604, 0.088], 0.0085, undefined, { k: 0.022 }), C([-0.016, 1.592, 0.086], [0.016, 1.592, 0.086], 0.0085, undefined, { k: 0.022 }), C([0, 1.566, 0.072], [0, 1.57, 0.074], 0.019, undefined, { k: 0.02 }), ...mir([C([0.021, 1.685, 0.0875], [0.044, 1.6845, 0.0815], 0.0072, 0.0068, { k: 0.007 }), C([0.022, 1.6655, 0.087], [0.043, 1.6665, 0.0805], 0.0062, 0.006, { k: 0.008 }), C([0.047, 1.652, 0.062], [0.05, 1.632, 0.05], 0.021, undefined, { k: 0.03 }), C([0.084 * hs, 1.675, -0.004], [0.083 * hs, 1.64, 0.002], 0.013, 0.009, { k: 0.01, sz: 1.5 }), C([0.0235, 1.6755, 0.098], [0.041, 1.6765, 0.093], 0.0058, undefined, { k: 0.006, sub: true })])];
     const fg = surfaceNets(face, 0.0048, look === 'yvon' ? (x, y, z) => 0.0005 * Math.sin(y * 260 + Math.sin(x * 60) * 2) * (z > 0.03 ? 1 : 0) : undefined); {
       const p = fg.attributes.position, c = new Float32Array(p.count * 3), g2 = (v: number) => Math.exp(-v * v), her = look === 'herve';
@@ -80,8 +80,10 @@ export class Humanoid {
       add(surfaceNets([...torso(1.38, 0.9), ...arms(0.066), C([0, 1.1, 0.005], [0, 0.86, 0.0], 0.205, 0.2, { k: 0.1, sz: 0.86 }), C([0, real ? 1.46 : 1.52, real ? -0.03 : -0.02], [0, 1.45, -0.02], real ? 0.078 : 0.092, 0.11, { k: 0.05 })], H, fold(0.012), (_x, y, _z, d) => Math.max(d, 0.84 - y)), 'parka'); add(surfaceNets(legs(0.08), H, fold(0.008)), 'jeans'); add(surfaceNets(boots(0.24, 0.066), 0.017), 'boot', ['shinL', 'footL', 'shinR', 'footR']);
       add(surfaceNets([C([0, 1.725, -0.025], [0, 1.722, 0.012], 0.096, 0.092, { k: 0.04 })], 0.009, undefined, (_x, y, z, d) => Math.max(d, 1.702 - y - z * 0.02)), 'fabricBlue', ['head']);
       add(surfaceNets([C([0, 1.71, 0.05], [0, 1.7, 0.115], 0.08, 0.062)], 0.0055, undefined, (x, y, z, d) => Math.max(d, 0.03 - z, Math.abs(y - 1.712 + (z - 0.08) * 0.3 + x * x * 4) - 0.0055)), 'fabricBlue', ['head']); 
+    } else if (look === 'loic') {
+      add(surfaceNets([...torso(1.14, 0.84), ...arms(0.055), C([0, 1.1, 0], [0, 0.88, 0], 0.18, 0.186, { k: 0.1, sz: 0.84 }), C([0, 1.462, -0.03], [0, 1.45, -0.02], 0.076, 0.105, { k: 0.05 })], H, fold(0.009), (_x, y, _z, d) => Math.max(d, 0.84 - y)), 'fabricOlive'); add(surfaceNets([C([0, 1.73, -0.03], [0, 1.722, 0.005], 0.102, 0.097, { k: 0.04 })], 0.009, (x, y, z) => 0.0014 * Math.sin(Math.atan2(z, x) * 46) + (y < 1.715 + z * 0.1 ? 0.005 : 0), (_x, y, z, d) => Math.max(d, 1.688 + z * 0.12 - y)), 'fabricBlue', ['head']); add(surfaceNets(legs(0.075), H, fold(0.007)), 'jeans'); add(surfaceNets(boots(0.38, 0.072), 0.017), 'boot', ['shinL', 'footL', 'shinR', 'footR']);
     } else {
-      add(surfaceNets([...torso(0.92, 0.8), ...arms(0.043), C([0, 1.1, 0], [0, 0.93, 0], 0.158, 0.175, { k: 0.1, sz: 0.8 })], H * 0.85, fold(0.008), (_x, y, _z, d) => Math.max(d, 0.88 - y)), 'fabricRust'); add(surfaceNets(legs(0.066), H * 0.9, fold(0.006)), 'jeans'); add(surfaceNets(boots(0.2, 0.052), 0.016), 'leather', ['shinL', 'footL', 'shinR', 'footR']);
+      add(surfaceNets([...torso(0.92, 0.8), ...arms(0.043), C([0, 1.1, 0], [0, 0.93, 0], 0.158, 0.175, { k: 0.1, sz: 0.8 })], H * 0.85, fold(0.008), (_x, y, _z, d) => Math.max(d, 0.88 - y)), look === 'stop' ? 'fabricBlue' : 'fabricRust'); add(surfaceNets(legs(0.066), H * 0.9, fold(0.006)), 'jeans'); add(surfaceNets(boots(0.2, 0.052), 0.016), 'leather', ['shinL', 'footL', 'shinR', 'footR']);
       if (!real) add(surfaceNets([C([0, 1.695, -0.02], [0, 1.685, 0.005], 0.098, 0.092, { k: 0.04 }), C([0, 1.66, -0.055], [0, 1.44, -0.075], 0.075, 0.062, { k: 0.06, sz: 0.7 }), ...mir([C([0.07, 1.67, -0.01], [0.085, 1.47, 0.02], 0.04, 0.028, { k: 0.04 })]), C([0.006, 1.652, 0.14], [0, 1.57, 0.14], 0.086, 0.082, { sub: true, k: 0.02 })], 0.0095, (x, y, z) => 0.0035 * Math.sin((Math.atan2(z, x) * 22 + y * 14) * 2) + 0.002 * Math.sin(x * 190 + y * 40)), 'hair', ['head', 'neck', 'chest']);
     }
   }

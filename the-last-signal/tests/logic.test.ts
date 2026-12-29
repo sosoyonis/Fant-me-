@@ -23,6 +23,10 @@ describe('sauvegardes', () => {
   it('rejette les données abîmées', () => { for (const r of [null, '', '{', '{}', '{"v":1}', JSON.stringify({ ...freshData(), chapter: 9 }), JSON.stringify({ ...freshData(), pos: [1, 2] }), JSON.stringify({ ...freshData(), clues: 'x' })]) expect(parseSave(r)).toBeNull(); });
   it('complète un champ manquant', () => { const d = freshData() as unknown as Record<string, unknown>; delete d.photos; expect(parseSave(JSON.stringify(d))?.photos).toEqual([]); });
   it('débloque les chapitres, retient les fins, efface tout', () => { const m = mem(), s = new SaveManager(m); expect(s.meta().unlocked).toBe(1); s.snapshot(4, freshData()); s.snapshot(2, freshData()); s.ending('signal'); s.ending('signal'); expect(s.meta()).toEqual({ unlocked: 4, endings: ['signal'], finished: 2 }); s.reset(); expect(s.meta().unlocked).toBe(1); expect(m.m.size).toBe(0); });
+  it('game over : revient trois quêtes en arrière', () => {
+    const s = new SaveManager(mem()); for (let i = 1; i <= 6; i++) { const d = freshData(1); d.chapter = 4; d.flags['s_q' + i] = true; d.battery = i / 10; s.mark(d); }
+    const r = s.rewind()!; expect(r.n).toBe(3); expect(r.d.battery).toBe(0.3); expect(s.load()!.battery).toBe(0.3); expect(s.rewind()!.n).toBe(0);
+  });
   it('survit à un stockage plein', () => { const s = new SaveManager({ getItem: () => null, setItem: () => { throw new Error('quota'); }, removeItem: () => {} }); expect(s.auto(freshData())).toBe(false); });
 });
 describe('fins', () => {
