@@ -1,0 +1,9 @@
+// Connexion au serveur : profil, amis, salons, matchmaking, relais des commandes
+import { S, save } from './store.js';
+export const net = { on: false, me: null, friends: [], reqs: [], room: null, ping: 0, url: '', tried: false, L: {}, q: false };
+let ws = null, tm = 0, hb = 0, dead = false; export const on = (t, f) => { (net.L[t] ||= []).push(f); }; const emit = (t, d) => (net.L[t] || []).forEach((f) => f(d)); export const send = (o) => { if (ws?.readyState === 1) ws.send(JSON.stringify(o)); };
+export function connect() { if (ws && ws.readyState < 2) return; const u = S.server || (location.protocol.startsWith('http') ? location.origin : ''); if (!u) { net.tried = true; emit('state'); return; } net.url = u; dead = false; try { ws = new WebSocket(u.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws'); } catch { net.tried = true; emit('state'); return; }
+  ws.onopen = () => { tm = 0; send({ t: 'hello', token: S.token, name: S.name, c: S.main, title: S.title }); clearInterval(hb); hb = setInterval(() => send({ t: 'ping', s: performance.now() }), 1000); };
+  ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } switch (m.t) { case 'me': net.on = true; net.tried = true; net.me = m.me; if (m.token) { S.token = m.token; save(); } emit('state'); break; case 'friends': net.friends = m.l; net.reqs = m.r; emit('state'); break; case 'room': net.room = m.r; emit('room', m.r); break; case 'pong': { const p = performance.now() - m.s; net.ping = net.ping ? net.ping * .7 + p * .3 : p; emit('ping'); break; } case 'q': net.q = m.v; emit('state'); break; default: emit(m.t, m); } };
+  ws.onclose = () => { const was = net.on; net.on = false; net.tried = true; net.room = null; clearInterval(hb); emit('state'); if (was) emit('lost'); if (!dead && (was || tm)) { tm = Math.min(6, tm + 1); if (tm < 30) setTimeout(connect, tm * 500); } }; ws.onerror = () => { }; }
+export const drop = () => ws?.close(); // utilisé par les tests de reconnexion
