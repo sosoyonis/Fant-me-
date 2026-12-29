@@ -1,0 +1,30 @@
+/** Robot de test injecté dans la page : marche, vise et agit comme un joueur (collisions et portée réelles). */
+(() => {
+  const g = window.__TLS, V = g.cam.position.constructor, log = (window.__log = []), DT = 1 / 20; let navs = null;
+  const say = (...a) => log.push(`${g.st.d.chapter}|${Math.round(g.st.d.played)}s ${a.join(' ')}`);
+  const tick = async (n = 1) => { for (let i = 0; i < n; i++) { g.update(DT); await Promise.resolve(); await Promise.resolve(); } };
+  let yc = 0; const sim = async (s, stop) => { const n = Math.ceil(s / DT); for (let i = 0; i < n; i++) { await tick(); if (++yc % 400 === 0) await new Promise((r) => setTimeout(r, 0)); if (stop && stop()) return true; } return !stop; };
+  const wait = async (name, f, max = 240) => { const ok = await sim(max, f); if (!ok) throw new Error(`Bloqué : « ${name} » non atteint en ${max}s (ch.${g.st.d.chapter}, pièce ${g.room}, pos ${g.player.pos.toArray().map((v) => v.toFixed(1))}, objectif ${g.st.d.objective})`); };
+  const nav = (p) => { navs ??= [g.navs.hangar, g.navs.house, g.navs.out, new g.navs.house.constructor(g.phys, 0.4).build([[55, 0, 8], [38, 0.15, 3]], [28, 60, -14, 14])]; return p.x < -88 && p.z < -176 ? navs[0] : p.x > 28 && p.z > -13 ? navs[3] : p.x < -47 && p.z < -124.5 ? navs[1] : navs[2]; };
+  const keys = g.input.keys; const aim = (t) => g.player.look(t.x, t.y, t.z);
+  const go = async (x, y, z, o = {}) => {
+    const near = o.near ?? 0.35; if (y === 0) y = g.phys.height(x, z); for (let tr = 0; tr < 9; tr++) {
+      nav({ x, z }); const from = [g.player.pos.x, g.player.pos.y, g.player.pos.z], to = [x, y, z]; let path = null, len = 1e9; for (const n of navs) { const s = n.nodes[n.nearest(...from, 1.6)], e = n.nodes[n.nearest(...to, 1.6)]; if (!s || !e || Math.hypot(s.x - from[0], s.z - from[2]) > 1.5 || Math.abs(s.y - from[1]) > 1 || Math.hypot(e.x - x, e.z - z) > 1.5 || Math.abs(e.y - y) > 1.2) continue; const q = n.path(from, to, (k) => g.wd.leafCost(k.x, k.y, k.z)) ?? n.path(from, to); if (!q) continue; let l = 25 * Math.hypot(e.x - x, e.z - z); for (let i = 1; i < q.length; i++) l += Math.hypot(q[i][0] - q[i - 1][0], q[i][2] - q[i - 1][2]); if (l < len) { len = l; path = q; } } if (!path) throw new Error(`Aucun chemin vers ${to.map((v) => v.toFixed(1))} depuis ${g.player.pos.toArray().map((v) => v.toFixed(1))}`);
+      let stuck = 0, lx = 0, lz = 0; for (const [i, w] of path.entries()) { const last = i === path.length - 1; let n = 0; while (Math.hypot(w[0] - g.player.pos.x, w[2] - g.player.pos.z) > (last ? near : 0.28)) {
+        if (o.stop?.()) { keys.delete('KeyW'); return true; } g.player.yaw = Math.atan2(g.player.pos.x - w[0], g.player.pos.z - w[2]); g.player.pitch = -0.1; keys.add('KeyW'); o.crouch ? keys.add('KeyC') : keys.delete('KeyC'); o.run ? keys.add('ShiftLeft') : keys.delete('ShiftLeft'); await tick(); if (++yc % 400 === 0) await new Promise((r) => setTimeout(r, 0));
+        if (g.mode !== 'play') { keys.clear(); if (g.ui.screen === 'doc') g.ui.closeDoc(); await tick(); } if (Math.hypot(g.player.pos.x - lx, g.player.pos.z - lz) < 0.012) stuck++; else stuck = 0; lx = g.player.pos.x; lz = g.player.pos.z;
+        if (stuck > 12) { stuck = 0; say('coincé', lx.toFixed(2), lz.toFixed(2), 'vers', w.map((v) => v.toFixed(2)), 'point', i, '/', path.length); let d = null, m = 1.5; for (const q of g.wd.doors.values()) { const k = Math.hypot(q.box.cx - lx, q.box.cz - lz); if (k < m && Math.abs(q.y - g.player.pos.y) < 1) { m = k; d = q; } } keys.delete('KeyW'); if (d && d.target < 0.5) { await sim(0.1); await act('door:' + d.id, true); await sim(1.6); n = 4; } else { keys.add('KeyS'); await sim(0.25); keys.delete('KeyS'); keys.add(tr % 2 ? 'KeyA' : 'KeyD'); await sim(0.35); keys.delete('KeyS'); keys.delete('KeyA'); keys.delete('KeyD'); } if (++n > 3) break; } }
+        if (n > 3) break; }
+      keys.delete('KeyW'); keys.delete('ShiftLeft'); if (Math.hypot(x - g.player.pos.x, z - g.player.pos.z) < near + 0.5) { await sim(0.2); return true; }
+    } throw new Error(`Destination non atteinte : ${x.toFixed(1)},${z.toFixed(1)} — arrêt à ${g.player.pos.toArray().map((v) => v.toFixed(1))}`); };
+  /** Vise et déclenche une interaction ; échoue si elle n'est pas réellement accessible. */
+  const act = async (id, soft = false) => {
+    const i = g.wd.inter.get(id); if (!i) throw new Error('Interaction inconnue ' + id); let off = [[0, 0, 0]]; for (const y of [-0.6, 0.6]) for (const x of [-0.6, 0.6]) off.push([x, y, 0], [0, y, x]); off.push([0.8, 0, 0], [-0.8, 0, 0], [0, 0, 0.8], [0, 0, -0.8], [0, 0.85, 0]);
+    for (const q of off) { if (i.follow) i.follow.getWorldPosition(i.c); aim(new V(i.c.x + q[0] * i.h.x, i.c.y + q[1] * i.h.y, i.c.z + q[2] * i.h.z)); await tick(2); if (g.inter.focus?.id === id) break; }
+    if (g.inter.focus?.id !== id) { if (soft) { g.wd.inter.get(id).use(); say('porte forcée', id); return; } throw new Error(`Non accessible : ${id} (visé : ${g.inter.focus?.id ?? 'rien'}, actif ${i.enabled()}, dist ${i.c.distanceTo(g.cam.position).toFixed(2)}, œil ${g.cam.position.toArray().map((v) => v.toFixed(2))}, cible ${i.c.toArray().map((v) => v.toFixed(2))})`); }
+    g.input.useDown = true; g.inter.press(g.cam); if (i.hold) await sim(i.hold + 0.4, () => g.inter.hold === 0 && false); else await tick(2); g.input.useDown = false; await tick(2); };
+  const read = async (id) => { await act(id); if (g.ui.screen !== 'doc') throw new Error('Document non affiché : ' + id); await tick(3); g.ui.closeDoc(); await tick(2); };
+  const reply = async (k = 0) => { await sim(80, () => !!g.phone.replies); if (!g.phone.replies) return; g.togglePhone(true); g.phone.toThread(g.phone.replies.thread); await tick(3); const b = g.phone.el.querySelector(`[data-a="rep:${k}"]`); if (!b) throw new Error('Réponse absente'); b.click(); await tick(3); g.togglePhone(false); };
+  const phone = async (t) => { g.togglePhone(true); g.phone.toThread(t); await sim(1); g.togglePhone(false); };
+  Object.assign(window, { bot: { g, say, tick, sim, wait, go, act, read, reply, phone, keys, aim, V, log } });
+})();

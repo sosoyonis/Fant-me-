@@ -1,0 +1,45 @@
+import * as THREE from 'three';
+import type { Game } from '../core/game';
+import type { Chapter } from './story';
+import { PARK } from '../interactions/registry';
+import { roadX, terrainHeight } from '../world/terrain';
+import { clamp, damp, smooth } from '../core/util';
+
+const laneX = (z: number) => { const k = smooth(58, 17, z); return (roadX(z) + 1.6) * (1 - k) + PARK.x * k; };
+/** Place la voiture sur la chaussée, avec assiette et cap déduits du relief. */
+function place(g: Game, z: number) { const c = g.it('car'), x = laneX(z), a = laneX(z - 1.5), b = laneX(z + 1.5), ya = terrainHeight(a, z - 1.4), yb = terrainHeight(b, z + 1.4); c.position.set(x, (ya + yb) / 2 + 0.06, z); c.rotation.set(Math.atan2(ya - yb, 2.8), Math.atan2(b - a, 3), 0, 'YXZ'); }
+async function ride(g: Game) {
+  const { tl, au, st } = g, car = g.it('car'), seat = { o: car, p: new THREE.Vector3(-0.36, 1.17, 0.2), yaw: 0, lim: 2.2 }; let z = 1035, v = 12.4, done = false; g.seat = seat; g.player.yaw = 0; g.player.pitch = -0.03; g.bounds = false; place(g, z); g.sync(); g.env.go('afternoon'); g.env.go('sunset', 85); for (const m of car.userData.head as THREE.MeshStandardMaterial[]) m.emissiveIntensity = 6; const eng = au.play('car', { loop: true, gain: 0.4, fade: 1.5 }), tyre = au.play('wind', { loop: true, gain: 0.12, fade: 2 }); g.pipe.snap = 3; g.ui.fade(0, 3.5);
+  const wheel = g.it('wheel'); let last = tl.t;
+  const drive = tl.until(() => { const dt = tl.t - last; last = tl.t; const want = z > 75 ? 12.4 : z > 24 ? 6.5 : clamp((z - PARK.z) * 0.42 + 0.25, 0, 6.5); v = damp(v, want, 0.9, dt); z = Math.max(PARK.z, z - v * dt); place(g, z); const cv = laneX(z - 9) - 2 * laneX(z) + laneX(z + 9); wheel.rotation.z = damp(wheel.rotation.z, clamp(-cv * 0.25, -1.2, 1.2), 4, dt); eng.gain(0.2 + v * 0.017, 0.3); tyre.gain(v * 0.011); car.position.y += Math.sin(tl.t * 11) * 0.0022 * Math.min(v / 8, 1); return (done = z - PARK.z < 0.05); });
+  const rad = new THREE.Object3D(); rad.position.set(0, 0.8, -0.5); car.add(rad); const hs: { h: ReturnType<typeof au.play> | null } = { h: null };
+  const radio = async (id: string) => { hs.h ??= au.play('static', { loop: true, gain: 0.05, follow: rad, bus: 'sfx' }); await tl.until(() => !st.is('radioOff')); await g.say(id, { follow: rad, fx: 'radio', gain: 0.95, ref: 1.4 }); st.set('heard_' + id); };
+  tl.run(async () => {
+    await tl.wait(5); g.think('Trois jours. Une maison vide, des cassettes, et personne pour me demander si j’ai bien dormi.'); await tl.wait(9.5); screen(g); g.msg('elise', 'Bonsoir Camille. Les clés sont à la station-service, dans le tiroir sous la caisse. Entrez, c’est ouvert.'); await tl.wait(4); g.think('« Bonsoir Camille. » On dirait ma banque.'); await tl.wait(6); await radio('radio1'); await tl.wait(3); g.think('Port-Hellac. C’est là que je vais.'); await tl.wait(5);
+    screen(g); g.msg('maman', 'Tu es sur la route ? C’est où finalement ton boulot'); await tl.wait(7); await radio('radio2'); });
+  await drive; void done; eng.stop(0.8); tyre.stop(1.2); hs.h?.stop(0.6); au.play('handle', { gain: 0.7, delay: 0.5 }); for (const m of car.userData.head as THREE.MeshStandardMaterial[]) m.emissiveIntensity = 0; st.set('parked'); g.sync(); g.think('Route barrée. La suite se fait à pied.');
+}
+const screen = (g: Game) => { const m = (g.it('phoneRideScreen').userData.mat as THREE.MeshStandardMaterial); m.emissiveIntensity = 1.6; g.tl.run(async () => { await g.tl.wait(6); m.emissiveIntensity = 0.02; }); };
+
+export const ch1: Chapter = {
+  minutes: 17 * 60 + 8, floor: 10,
+  setup: (g) => { g.lamps.power.house = false; g.lamps.power.station = true; g.env.go('afternoon'); g.player.place(PARK.x - 1.6, 0, PARK.z, 0); g.st.d.photos = []; },
+  run: async (g) => {
+    const { tl, au, st, ui } = g;
+    await g.step('intro', async () => { g.cut = true; ui.fade(1, 0); await tl.wait(1.2); const s = au.play('static', { loop: true, gain: 0.22, fade: 1.5, bus: 'music' }); ui.card('', '14 novembre 1998, 23 h 26'); await tl.wait(2.6); ui.card(''); await g.say('mayday', { fx: 'radio', gain: 0.9 }); s.gain(0.4, 0.6); await tl.wait(3.2); s.stop(0.05); await tl.wait(1.4); ui.card('The Last Signal', 'Vingt et un ans plus tard'); au.play('note_2', { gain: 0.5, bus: 'music', verb: 0.5 }); await tl.wait(4.4); ui.card(''); await tl.wait(1.2); g.cut = false; });
+    if (!st.is('parked')) await ride(g);
+    if (!st.is('outCar')) { const c = g.it('car'); g.sync(); g.seat = { o: c, p: new THREE.Vector3(-0.36, 1.17, 0.2), yaw: 0, lim: 2.2 }; ui.fade(0, 1); g.objective('Sortir de la voiture'); await tl.until(g.flag('outCar')); au.play('door_metal', { gain: 0.6, rate: 1.3 }); g.seat = null; g.player.place(PARK.x - 1.55, 0, PARK.z - 0.2, 1.3); au.play('door_close', { gain: 0.6, delay: 0.7, rate: 1.2 }); g.save(); } g.bounds = true; ui.fade(0, 1);
+    await g.step('station', async () => {
+      tl.run(async () => { await tl.until(() => g.near(46.6, 10, 5)); g.once('break', 'Une voiture grise. Personne au volant.'); }); tl.run(async () => { await tl.until(() => g.room === 'shop'); g.once('shop', 'Il y a quelqu’un ?'); if (!st.is('shopRadioOff')) { const h = au.play('static', { loop: true, pos: [37.55, 1.25, 5.6], gain: 0.12, ref: 0.8 }); try { await tl.until(() => st.is('shopRadioOff') || g.player.pos.z < -24); } finally { h.stop(0.1); } } });
+      await g.tasks('Récupérer les clés à la station Lannic', [['Prendre les clés sous la caisse', () => st.has('houseKeys')], ['Prendre mon sac dans le coffre', () => st.has('bag') || st.is('bagPlaced')]]); });
+    await g.step('landline', async () => {
+      if (g.room !== 'shop') { await tl.within(30, () => g.room === 'shop' || g.player.pos.z < -14); if (g.room !== 'shop') return; } await tl.wait(1.8); st.set('landline'); g.dir.spike(38); const p: [number, number, number] = [40.55, 1.2, 5.62]; const h = au.play('ring_landline', { loop: true, pos: p, gain: 0.95, ref: 2.5 }); g.caption('Le téléphone fixe sonne'); g.objective('Le téléphone de la station sonne'); const r = await tl.within(32, () => st.is('answered')); h.stop(0.05); st.set('landline', false);
+      if (r) { await tl.wait(0.9); await g.say('yvon_phone', { fx: 'phone', pos: p, ref: 3 }); au.play('hangup', { pos: p, gain: 0.35 }); await tl.wait(2.4); (g.it('shopHandset').userData.back as (() => void) | undefined)?.(); au.play('handle', { pos: p }); g.think('Une voix d’homme. Âgé.'); st.set('warned'); } });
+    await g.step('forest', async () => {
+      g.objective('Suivre le sentier jusqu’à la maison Kermadec', [{ t: 'Il part derrière la station', done: false }]); await tl.until(() => g.player.pos.z < -15); g.env.go('overcast', 55); g.once('path', 'Le sentier de la grève. Vingt minutes, disait Élise. Dix si on ne s’arrête pas.');
+      await tl.until(() => g.player.pos.z < -30 || g.player.pos.x < 18); g.dir.spike(30); au.play('car_start', { pos: [46.6, 0.8, 10], gain: 1, ref: 14, max: 400 }); g.caption('Un moteur démarre, derrière'); await tl.wait(3.4); const e = au.play('car', { pos: [46.6, 0.8, 10], gain: 0.8, ref: 12, max: 400, loop: true, fade: 0.6 }); g.think('La voiture grise. Il y avait bien quelqu’un.'); tl.run(async () => { try { for (let i = 0; i < 24; i++) { e.pos!.z += 4 + i * 0.8; e.pos!.x = 60; await tl.wait(0.25); } } finally { e.stop(3); } }); g.wd.items.get('cap')!.visible = true;
+      await tl.until(() => g.near(-31, -77, 9)); g.once('calv', 'Un calvaire. Quelqu’un vient de poser des fleurs.'); g.objective('Suivre le sentier jusqu’à la maison Kermadec'); tl.run(async () => { await tl.until(() => st.is('doc_names')); st.set('knowFather'); g.dir.spike(34); await tl.wait(1); g.think('Morvan. Paul Morvan. C’est le nom de mon père.'); await tl.wait(5); g.think('Il y a des tas de Morvan en Bretagne.'); });
+      await tl.until(() => g.player.pos.z < -88); g.env.go('dusk', 70); const y = g.yvon, P = new THREE.Vector3(-59.2, terrainHeight(-59.2, -121), -121); if (!g.sees(P.clone().setY(P.y + 1.3), 0.05) || P.distanceTo(g.player.pos) > 34) { y.spawn(P.x, P.y, P.z, 0.6, 'observation'); y.look(g.player.pos); g.dir.spike(46); g.leaveUnseen(y, 1.1, 14, [-78, 0, -168], 1.75); tl.run(async () => { await tl.within(20, () => y.seenTotal > 0.7 || y.state === 'absente'); if (y.seenTotal > 0.4) g.once('silh1', 'Il y a quelqu’un, là-bas.'); }); } });
+    await g.step('door', async () => { g.objective('Entrer dans la maison'); await tl.until(() => g.room === 'hall'); await tl.wait(1.2); });
+  },
+};

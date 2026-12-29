@@ -6,7 +6,7 @@ export interface GameData {
   v: 2; chapter: number; flags: Record<string, Flag>; clues: string[]; docs: string[]; items: string[]; threads: Thread[]; calls: { who: string; t: string; kind: 'in' | 'out' | 'missed'; voice?: string }[]; photos: string[];
   minutes: number; battery: number; torch: number; objective: string; pos: [number, number, number, number, number]; doors: Record<string, [number, string]>; switches: Record<string, boolean>; shutters: Record<string, number>; sliders: Record<string, number>; movables: Record<string, [number, number, number, number]>; sky: string; power: { house: boolean; station: boolean; hangar: boolean }; tide: number; played: number; tension: number; seed: number;
 }
-export const freshData = (seed = 1): GameData => ({ v: 2, chapter: 1, flags: {}, clues: [], docs: [], items: [], threads: [], calls: [], photos: [], minutes: 17 * 60 + 8, battery: 0.41, torch: 0.9, objective: '', pos: [0, 0, 0, 0, 0], doors: {}, switches: {}, shutters: {}, sliders: {}, movables: {}, sky: 'afternoon', power: { house: false, station: true, hangar: false }, tide: 0, played: 0, tension: 10, seed });
+export const freshData = (seed = 1): GameData => ({ v: 2, chapter: 1, flags: {}, clues: [], docs: [], items: [], threads: [], calls: [], photos: [], minutes: 17 * 60 + 8, battery: 0.41, torch: 0.9, objective: '', pos: [0, 0, 0, 0, 0], doors: {}, switches: {}, shutters: {}, sliders: {}, movables: {}, sky: 'afternoon', power: { house: false, station: true, hangar: false }, tide: -3.28, played: 0, tension: 10, seed });
 export class State {
   d: GameData; constructor(d: GameData = freshData()) { this.d = d; }
   get(n: string) { return this.d.flags[n]; } is(n: string) { return !!this.d.flags[n]; }

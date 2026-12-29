@@ -52,6 +52,10 @@ export class World {
   /** Joueur ou personnage : une porte ne traverse jamais un corps. */
   body: { x: number; y: number; z: number } | null = null;
   private blocked(d: Door) { const p = this.body!; if (Math.abs(p.y - d.y) > 1.6) return false; const a = d.ry + d.swing * d.open, ux = Math.cos(a), uz = -Math.sin(a), px = p.x - d.x, pz = p.z - d.z, t = clamp(px * ux + pz * uz, 0, d.w); const n = Math.hypot(px - ux * t, pz - uz * t); if (n > 0.31) return false; const b = d.ry + d.swing * d.last, vx = Math.cos(b), vz = -Math.sin(b), q = clamp(px * vx + pz * vz, 0, d.w); return n < Math.hypot(px - vx * q, pz - vz * q); }
+  /** Coût d'un point occupé par un battant ouvert (à contourner). */
+  leafCost(x: number, y: number, z: number) { for (const d of this.doors.values()) if (d.target > 0.5 && Math.abs(d.y - y) < 1) { const a = d.ry + d.swing, ux = Math.cos(a), uz = -Math.sin(a), px = x - d.x, pz = z - d.z, t = clamp(px * ux + pz * uz, 0, d.w); if (Math.hypot(px - ux * t, pz - uz * t) < 0.29) return Infinity; } return 0; }
+  /** Le battant repousse doucement le joueur plutôt que de se bloquer contre lui. */
+  private shove(d: Door) { const p = this.body!, a = d.ry + d.swing * d.open, ux = Math.cos(a), uz = -Math.sin(a), px = p.x - d.x, pz = p.z - d.z, t = clamp(px * ux + pz * uz, 0, d.w); let nx = px - ux * t, nz = pz - uz * t; const n = Math.hypot(nx, nz) || 1e-3; nx /= n; nz /= n; const m = Math.min(0.33 - n, 0.12); d.box.enabled = false; this.phys.slide(p, nx * m, nz * m, 0.24, 1.7); d.box.enabled = true; }
   private placeDoor(d: Door) {
     if (d.last === d.open) return; d.last = d.open; const a = d.ry + d.swing * d.open; d.pivot.rotation.y = a;
     const cx = d.x + (Math.cos(a) * d.w) / 2, cz = d.z - (Math.sin(a) * d.w) / 2; this.phys.moveBox(d.box, cx, d.y + d.h / 2, cz, a);
@@ -63,7 +67,7 @@ export class World {
   }
   toggle(id: string, on?: boolean, silent = false) { const s = this.switches.get(id); if (!s) return; const v = on ?? !s.on; if (v === s.on) return; s.on = v; s.knob.rotation.x = v ? 0.18 : -0.18; for (const l of s.lamps) this.lamps.set(l, v); if (!silent) this.bus.emit('door', { id: 'switch:' + id, open: v }); }
   setSlider(id: string, open: boolean) { const s = this.sliders.get(id); if (!s || !!s.target === open) return; s.target = open ? 1 : 0; this.bus.emit('door', { id: 'slider:' + id, open }); }
-  roomAt(x: number, y: number, z: number) { for (const r of this.rooms) if (x > r.min.x && x < r.max.x && y > r.min.y && y < r.max.y && z > r.min.z && z < r.max.z) return r; return null; }
+  roomAt(x: number, y: number, z: number) { for (const e of [0, 0.3]) for (const r of this.rooms) if (x > r.min.x - e && x < r.max.x + e && y > r.min.y - e && y < r.max.y + e && z > r.min.z - e && z < r.max.z + e) return r; return null; }
   addRoom(id: string, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, verb: Room['verb']) { const r = { id, min: new THREE.Vector3(x0, y0, z0), max: new THREE.Vector3(x1, y1, z1), verb }; this.rooms.push(r); return r; }
   /** Volets battants pilotés de l'intérieur. */
   addShutter(id: string, l: THREE.Object3D, r: THREE.Object3D, x: number, y: number, z: number) { this.shutters.set(id, { id, l, r, k: 0, target: 0, span: 2.9, x, y, z }); }
@@ -73,7 +77,7 @@ export class World {
   batch() { return new Batch(this.phys); }
   update(dt: number, t: number, cam: THREE.Vector3, k: number) {
     let mv = false;
-    for (const d of this.doors.values()) if (d.open !== d.target) { const dl = d.target - d.open; const was = d.open; d.open = Math.abs(dl) < 0.004 ? d.target : d.open + Math.sign(dl) * Math.min(Math.abs(dl), dt * d.speed * (0.25 + 1.3 * Math.sin(clamp(d.open, 0.04, 0.96) * Math.PI)) * 0.8); if (this.body && this.blocked(d)) { d.open = was; continue; } this.placeDoor(d); mv = true; }
+    for (const d of this.doors.values()) if (d.open !== d.target) { const dl = d.target - d.open; const was = d.open; d.open = Math.abs(dl) < 0.004 ? d.target : d.open + Math.sign(dl) * Math.min(Math.abs(dl), dt * d.speed * (0.25 + 1.3 * Math.sin(clamp(d.open, 0.04, 0.96) * Math.PI)) * 0.8); if (this.body && this.blocked(d) && (this.shove(d), this.blocked(d))) { d.open = was; continue; } this.placeDoor(d); mv = true; }
     for (const s of this.shutters.values()) if (Math.abs(s.k - s.target) > 1e-3) { s.k = damp(s.k, s.target, 3.2, dt); if (Math.abs(s.k - s.target) < 2e-3) s.k = s.target; s.l.rotation.y = s.span * (1 - s.k); s.r.rotation.y = -s.span * (1 - s.k); mv = true; }
     for (const s of this.sliders.values()) if (s.k !== s.target) { s.k = damp(s.k, s.target, 7, dt); if (Math.abs(s.k - s.target) < 2e-3) s.k = s.target; s.g.position.copy(s.home).addScaledVector(s.dir, s.k); const it = this.inter.get('slider:' + s.id); if (it) { it.c.x = s.g.position.x; it.c.z = s.g.position.z; } mv = true; }
     if (mv) this.lamps.invalidate();
