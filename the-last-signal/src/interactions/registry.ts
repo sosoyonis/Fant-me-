@@ -79,7 +79,8 @@ export function registerInteractions(g: Game) {
   box('elise', { x: -104, y: S + 1, z: -193, w: 0.7, hh: 1.6, d: 0.7, label: 'Parler à Élise', enabled: () => false, use: () => {} });
   // ——— Poste radio ———
   item('radioBreaker', 'Alimenter le poste radio', () => { st().set('radioOn'); au.play('breaker', { gain: 0.9 }); const l = g.it('radioLever'); inter.tween(0.15, (k) => { l.rotation.x = 0.6 * (1 - 2 * k); }); }, { enabled: () => st().d.chapter === 6 && !st().is('radioOn') });
-  item('antennaPlug', 'Rebrancher l’antenne', () => { st().set('antenna'); au.play('door_metal', { gain: 0.3, rate: 2 }); }, { hold: 2.6, pad: 0.14, enabled: () => st().d.chapter === 6 && st().is('radioOn') && !st().is('antenna') });
+  item('antennaPlug', 'Rebrancher l’antenne', () => { st().set('antenna'); au.play('door_metal', { gain: 0.3, rate: 2 }); }, { hold: 1.4, pad: 0.14, enabled: () => st().d.chapter === 6 && !st().is('antenna') });
+  { const q = g.int('antennaPlug')!, z = g.it('antennaPlug').position; q.c.set(z.x, z.y, z.z); q.h.set(0.27, 0.45, 0.2); } // tout le boîtier, pas seulement la fiche
   item('dial', 'Chercher le canal 16', () => { g.tuning.on = true; g.inter.focus = null; }, { enabled: () => st().is('antenna') && !st().is('tuned'), pad: 0.07 }); item('mic', () => (st().is('called') ? 'Reprendre le micro' : 'Appeler les secours'), () => { st().set('called'); au.play('static', { gain: 0.3 }); }, { hold: 0.8, pad: 0.05, enabled: () => st().is('canCall') && !st().is('called') });
   item('tapeDeck', 'Diffuser la bande sur le canal 16', () => { st().set('tapeOnAir'); st().take('masterTape'); au.play('tape_click', { gain: 0.9 }); }, { hold: 1, pad: 0.05, enabled: () => st().is('canPlay') && !st().is('tapeOnAir') });
   // ——— Aspect du monde déduit de l'état ———

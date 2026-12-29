@@ -97,7 +97,7 @@ export class Game {
     const seen = () => { v.copy(a.pos).sub(p.pos); return -Math.sin(p.yaw) * v.x - Math.cos(p.yaw) * v.z > Math.cos(0.95) * Math.hypot(v.x, v.z); };
     put(); const t0 = this.tl.t; let heard = false, turned = false;
     // Il reste dans le dos : replacé seulement hors champ, si le joueur s'éloigne sans se retourner
-    await this.tl.until(() => { const t = this.tl.t - t0; if (t > 3.5 && !heard) { heard = true; this.au.play('breath_out', { pos: [a.pos.x, a.pos.y + 1.6, a.pos.z], gain: 1.6, rate: 0.72, ref: 1.5 }); this.caption('Une respiration, juste derrière vous'); } if (!a.visible) { put(); return false; } if (seen()) return true; if (a.pos.distanceTo(p.pos) > 1.15) put(); turned = t > 8; return turned; });
+    await this.tl.until(() => { const t = this.tl.t - t0; if (t > 1.6 && !heard) { heard = true; this.au.play('breath_out', { pos: [a.pos.x, a.pos.y + 1.6, a.pos.z], gain: 1.6, rate: 0.72, ref: 1.5 }); this.caption('Une respiration, juste derrière vous'); } if (!a.visible) { put(); return false; } if (seen()) return true; if (a.pos.distanceTo(p.pos) > 1.15) put(); turned = t > 4.2; return turned; });
     this.cut = true; p.frozen = p.lookFrozen = true; if (this.phone.open) this.togglePhone(false, true); p.lookFrozen = true; const head = a.pos.clone().setY(a.pos.y + 1.62), y0 = p.yaw, q0 = p.pitch, d = a.pos.distanceTo(p.pos), from = a.pos.clone(); p.look(head.x, head.y, head.z); const y1 = y0 + Math.atan2(Math.sin(p.yaw - y0), Math.cos(p.yaw - y0)), q1 = clamp(p.pitch, -0.2, 0.25); p.yaw = y0; p.pitch = q0;
     const near = p.pos.clone().add(from.clone().sub(p.pos).multiplyScalar(0.41 / Math.max(d, 0.01))).setY(from.y); this.ui.clearSubs(); this.au.play('scare', { gain: 1, bus: 'sfx' }); this.au.play('impact', { gain: 0.8 }); this.dir.spike(100); p.shake = 2.2; const pw = this.lamps.power.house, on = this.fl.on; this.lamps.power.house = false; a.body.terror(true); this.fl.on = true; this.fl.under = near.clone().setY(near.y + 1.6);
     this.inter.tween(0.16, (k) => { p.yaw = y0 + (y1 - y0) * k; p.pitch = q0 + (q1 - q0) * k; a.pos.lerpVectors(from, near, k); a.yaw = Math.atan2(p.pos.x - a.pos.x, p.pos.z - a.pos.z); });
@@ -121,7 +121,7 @@ export class Game {
   goals: Goal[] = []; private goalPts: Mark[] = []; private goalT = 0;
   /** Losanges d'objectif : projetés à l'écran, ramenés au bord quand la cible est hors champ. */
   private marks(dt: number) {
-    const on = this.settings.markers && !this.cut && !this.phone.open && this.mode === 'play' && this.goals.length > 0; this.goalT -= dt; if (this.goalT <= 0) { this.goalT = 0.2; this.goalPts = on ? targets(this, this.goals) : []; }
+    const on = this.settings.markers && !this.cut && !this.phone.open && this.mode === 'play' && this.goals.length > 0; this.goalT -= dt; if (this.goalT <= 0) { this.goalT = 0.2; this.goalPts = on ? targets(this, this.goals, this.inter.goals) : []; if (!on) this.inter.goals.clear(); }
     if (!on || !this.goalPts.length) { this.ui.marks([]); return; } const c = this.cam, v = this.mv; c.updateMatrixWorld();
     this.ui.marks(this.goalPts.map(({ p, name }) => { const d = Math.hypot(p[0] - c.position.x, p[1] - c.position.y, p[2] - c.position.z); v.set(p[0], p[1] + 0.12, p[2]).applyMatrix4(c.matrixWorldInverse); const back = v.z > -0.05; if (back) v.z = -0.05; v.applyMatrix4(c.projectionMatrix); let x = v.x, y = v.y; const m = Math.max(Math.abs(x) / 0.93, Math.abs(y) / 0.86), edge = back || m > 1; if (edge) { x /= m || 1; y /= m || 1; } return { x: 50 + x * 50, y: 50 - y * 50, d, edge, name }; }));
   }

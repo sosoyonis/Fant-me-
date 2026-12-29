@@ -39,10 +39,12 @@ export function via(g: Game, t: P3): P3 {
 }
 export interface Mark { p: P3; name: string }
 /** Un losange par tâche encore ouverte (le plus proche s'il y a plusieurs lieux), nommé quand il y en a plusieurs. */
-export function targets(g: Game, goals: readonly Goal[]): Mark[] {
+export function targets(g: Game, goals: readonly Goal[], ids?: Set<string>): Mark[] {
+  ids?.clear();
   const out: Mark[] = [], me = g.player.pos, far = (p: P3) => Math.hypot(p[0] - me.x, (p[1] - me.y - 1) * 2, p[2] - me.z);
   for (const q of goals) {
     if (q.done || !q.at) continue; const r = typeof q.at === 'function' ? q.at() : q.at, l = r === null ? [] : Array.isArray(r) && typeof r[0] !== 'number' ? (r as (Spot | null)[]) : [r as Spot];
+    for (const s of l) if (typeof s === 'string') ids?.add(s);
     const c = l.map((s) => s && locate(g, s)).filter((p): p is P3 => !!p).sort((a, b) => far(a) - far(b))[0]; if (!c) continue;
     const p = via(g, c), name = q.t.split(/ : | \(/)[0], o = out.find((m) => Math.hypot(m.p[0] - p[0], m.p[1] - p[1], m.p[2] - p[2]) < 0.6); if (o) o.name += ' + ' + name; else out.push({ p, name });
   }
