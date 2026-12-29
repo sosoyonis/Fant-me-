@@ -4,7 +4,7 @@ import { SEA_Y } from './terrain';
 import { seaFrag, seaVert, skyFrag, skyVert } from '../shaders/sky.glsl';
 import { clamp, damp, lerp } from '../core/util';
 
-export type SkyName = 'afternoon' | 'sunset' | 'overcast' | 'dusk' | 'night' | 'drizzle' | 'storm' | 'dawn';
+export type SkyName = 'afternoon' | 'sunset' | 'overcast' | 'dusk' | 'night' | 'drizzle' | 'storm' | 'dawn' | 'day';
 interface Preset { zen: number[]; hor: number[]; sun: number[]; lit: number[]; dark: number[]; az: number; el: number; key: number; cover: number; stars: number; fog: number; fogc: number[]; rain: number; wind: number; wet: number; swell: number; amb: number; thunder: number }
 /** Couleurs linéaires HDR. az : 0 = nord (−Z), 90 = est. Le soleil se couche sur la mer (ouest, 270). */
 const P: Record<SkyName, Preset> = {
@@ -16,6 +16,7 @@ const P: Record<SkyName, Preset> = {
   drizzle: { zen: [0.0032, 0.005, 0.009], hor: [0.0095, 0.012, 0.018], sun: [0.24, 0.3, 0.44], lit: [0.013, 0.016, 0.022], dark: [0.003, 0.004, 0.006], az: 225, el: 40, key: 0.08, cover: 0.9, stars: 0.1, fog: 0.018, fogc: [0.0078, 0.0098, 0.014], rain: 0.3, wind: 0.8, wet: 0.75, swell: 1.15, amb: 1.6, thunder: 0 },
   storm: { zen: [0.0026, 0.0038, 0.0062], hor: [0.0075, 0.0095, 0.0135], sun: [0.2, 0.26, 0.38], lit: [0.0095, 0.0115, 0.016], dark: [0.0022, 0.003, 0.0044], az: 225, el: 42, key: 0.045, cover: 1, stars: 0, fog: 0.021, fogc: [0.0065, 0.008, 0.0115], rain: 1, wind: 1.35, wet: 1, swell: 1.7, amb: 1.7, thunder: 1 },
   dawn: { zen: [0.07, 0.1, 0.16], hor: [0.36, 0.3, 0.27], sun: [0.9, 0.62, 0.42], lit: [0.34, 0.28, 0.27], dark: [0.08, 0.09, 0.12], az: 95, el: 7, key: 1.1, cover: 0.72, stars: 0, fog: 0.012, fogc: [0.2, 0.19, 0.19], rain: 0, wind: 0.35, wet: 0.7, swell: 0.7, amb: 1, thunder: 0 },
+  day: { zen: [0.3, 0.37, 0.45], hor: [0.62, 0.64, 0.66], sun: [1.0, 0.95, 0.86], lit: [0.78, 0.79, 0.8], dark: [0.34, 0.37, 0.41], az: 205, el: 30, key: 2.4, cover: 0.72, stars: 0, fog: 0.008, fogc: [0.5, 0.53, 0.56], rain: 0, wind: 0.5, wet: 0.5, swell: 1, amb: 1.6, thunder: 0 },
 };
 const clone = (p: Preset): Preset => JSON.parse(JSON.stringify(p));
 const mixP = (a: Preset, b: Preset, t: number): Preset => { const o = {} as Record<string, unknown>; for (const k in a) { const x = a[k as keyof Preset], y = b[k as keyof Preset]; o[k] = Array.isArray(x) ? x.map((v, i) => lerp(v, (y as number[])[i], t)) : lerp(x as number, y as number, t); } return o as unknown as Preset; };

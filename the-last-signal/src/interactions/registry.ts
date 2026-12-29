@@ -4,6 +4,7 @@ import type { Game } from '../core/game';
 import { HX, HY, HZ } from '../world/house';
 import { HG } from '../world/hangar';
 import { terrainHeight } from '../world/terrain';
+import { registerDays, syncDays } from '../narrative/days';
 import { wifiOk } from '../narrative/content';
 
 export const PARK = { x: 56.7, z: 4 };
@@ -85,9 +86,10 @@ export function registerInteractions(g: Game) {
   { const q = g.int('antennaPlug')!, z = g.it('antennaPlug').position; q.c.set(z.x, z.y, z.z); q.h.set(0.27, 0.45, 0.2); } // tout le boîtier, pas seulement la fiche
   item('dial', 'Chercher le canal 16', () => { g.tuning.on = true; g.inter.focus = null; }, { enabled: () => st().is('antenna') && !st().is('tuned'), pad: 0.07 }); item('mic', () => (st().is('called') ? 'Reprendre le micro' : 'Appeler les secours'), () => { st().set('called'); au.play('static', { gain: 0.3 }); }, { hold: 0.8, pad: 0.05, enabled: () => st().is('canCall') && !st().is('called') });
   item('tapeDeck', 'Diffuser la bande sur le canal 16', () => { st().set('tapeOnAir'); st().take('masterTape'); au.play('tape_click', { gain: 0.9 }); }, { hold: 1, pad: 0.05, enabled: () => st().is('canPlay') && !st().is('tapeOnAir') });
+  registerDays(g);
   // ——— Aspect du monde déduit de l'état ———
   const home = new Map<string, THREE.Vector3>(); for (const k of ['pot', 'bowl', 'bag', 'shopHandset']) home.set(k, g.it(k).position.clone()); const bagPar = g.it('bag').parent!, bagRot = g.it('bag').rotation.clone(), hs = wd.zones.find((z) => z.name === 'house')!.g; const freq = g.it('freq') as THREE.Mesh;
-  g.sync = () => {
+  g.sync = () => { syncDays(g);
     const s = st(), v = (id: string, on: boolean) => { g.it(id).visible = on; }; const parked = s.is('parked'); cb.enabled = parked; if (parked) { car.position.set(PARK.x, terrainHeight(PARK.x, PARK.z) + 0.03, PARK.z); car.rotation.set(0, 0, 0); g.it('hatch').rotation.x = s.is('hatchOpen') ? -1.45 : 0; } v('phoneRide', !parked);
     const bag = g.it('bag'); if (s.is('bagPlaced')) { hs.add(bag); bag.position.set(HX(1.7), HY(3.42), HZ(6.7)); bag.rotation.set(0, 1.3, 0); bag.visible = true; } else { bagPar.add(bag); bag.position.copy(home.get('bag')!); bag.rotation.copy(bagRot); bag.visible = !s.has('bag'); }
     v('houseKeys', !s.has('houseKeys')); g.it('shopHandset').position.copy(home.get('shopHandset')!); g.it('panelDoor').rotation.y = s.is('panelOpen') ? -1.9 : 0; v('breaker', s.is('panelOpen')); g.it('breaker').rotation.x = s.is('breakerOn') ? -0.5 : 0.5; fd.rotation.y = fr() ? -1.75 : 0; cd.rotation.y = cabOpen() ? 1.8 : 0; placeCab(); g.lamps.set('fridge', fr());

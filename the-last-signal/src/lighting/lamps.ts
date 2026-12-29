@@ -19,6 +19,7 @@ export class LampManager {
     n = Math.min(n, MAX_LAMPS);
     for (let i = 0; i < n; i++) { const l = new THREE.PointLight(0xffffff, 0, 8, 2); if (i === 0 && shadowSize) { l.castShadow = true; l.shadow.mapSize.set(shadowSize, shadowSize); l.shadow.bias = -0.00015; l.shadow.normalBias = 0.03; l.shadow.radius = 2.5; l.shadow.camera.near = 0.02; l.shadow.camera.far = 14; l.shadow.autoUpdate = false; } this.pool.push(l); this.owner.push(null); scene.add(l); }
   }
+  /** Lumière du jour qui entre par les fenêtres (0 la nuit). */ day = 0;
   add(o: { id: string; x: number; y: number; z: number; color?: number; i?: number; range?: number; min: [number, number, number]; max: [number, number, number]; circuit?: Circuit; on?: boolean; flicker?: number; bulbs?: THREE.MeshStandardMaterial[]; bulbPower?: number; shadow?: boolean }) {
     const l: Lamp = { id: o.id, pos: new THREE.Vector3(o.x, o.y, o.z), color: new THREE.Color(o.color ?? 0xffb46b), intensity: o.i ?? 6, range: o.range ?? 9, min: new THREE.Vector3(...o.min), max: new THREE.Vector3(...o.max), on: o.on ?? false, circuit: o.circuit ?? 'house', flicker: o.flicker ?? 0, level: 0, bulbs: o.bulbs ?? [], bulbPower: o.bulbPower ?? 5, shadow: o.shadow ?? true, score: 0 };
     this.lamps.set(o.id, l); return l;
@@ -41,7 +42,7 @@ export class LampManager {
       }
     }
     let br = 0, bg = 0, bb = 0; for (const l of act) { const dx = Math.max(l.min.x - cam.x, 0, cam.x - l.max.x), dy = Math.max(l.min.y - cam.y, 0, cam.y - l.max.y), dz = Math.max(l.min.z - cam.z, 0, cam.z - l.max.z); const vol = Math.min(400, (l.max.x - l.min.x) * (l.max.z - l.min.z)), k = (l.intensity * l.level * 0.42) / (6 + vol) / (1 + (dx * dx + dy * dy * 3 + dz * dz) * 0.5); br += l.color.r * k; bg += l.color.g * k; bb += l.color.b * k; }
-    this.bounce.lerp(new THREE.Color(br, bg, bb), 1 - Math.exp(-dt * 12)); G.uIndoor.value.copy(this.base).add(this.bounce);
+    this.bounce.lerp(new THREE.Color(br, bg, bb), 1 - Math.exp(-dt * 12)); G.uIndoor.value.copy(this.base).add(this.bounce); if (this.day) { const c = G.uIndoor.value as THREE.Color; c.r += 0.4 * this.day; c.g += 0.42 * this.day; c.b += 0.45 * this.day; }
     act.sort((a, b) => b.score - a.score); this.active = act; const hero = act.find((l) => l.shadow) ?? act[0] ?? null; const list = hero ? [hero, ...act.filter((l) => l !== hero)] : [];
     // Hystérésis du projecteur d'ombre pour éviter les bascules
     const old = this.owner[0]; if (old && old !== hero && hero && old.level > 0 && list.includes(old) && old.score * 1.35 > hero.score) { list.splice(list.indexOf(old), 1); list.unshift(old); }
