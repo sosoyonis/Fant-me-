@@ -12,12 +12,14 @@ async function hitch(g: Game, z: number, hold: (z: number | null) => void) {
   const { tl, au, stop: a } = g, at = z - 62, x = laneX(at) + 1.95, zz = at - 6.4; a.spawn(x, terrainHeight(x, zz), zz, 0.2); a.look(g.cam.position); a.wantReach = 0.75; hold(at); const v = { follow: a.body.bones.head, ref: 4.5 };
   await tl.until(() => g.it('car').position.z < at + 17); void g.say('hitch_1', v).catch(() => {}); await tl.until(() => g.it('car').position.z < at + 0.9); await tl.wait(0.8); const k = await g.choose('Elle veut monter…', ['« Non, désolée. »', 'Redémarrer sans répondre']); if (!k) await g.say('hitch_c', { gain: 0.95 }); a.wantReach = 0; await tl.wait(0.5); au.play('car_start', { gain: 0.35, rate: 1.15 }); hold(null); await tl.wait(0.5); await g.say('hitch_2', { ...v, ref: 9 }); await tl.wait(1); g.think('Charmant. Le karma, maintenant.'); await tl.wait(3); a.despawn();
 }
-/** Loïc remonte le sentier à la rencontre de Camille et lui conseille gentiment de faire demi-tour. */
+/** Loïc : une branche craque, Camille se retourne, un visage souriant est collé au sien… et il est adorable. */
 async function walker(g: Game) {
-  const { tl, st, loic: a, player: p } = g; if (st.is('metLoic')) return; await tl.until(() => p.pos.z < -46); a.spawn(-21, g.phys.height(-21, -71.2), -71.2, 2.3); a.look(g.cam.position); a.goto([-8, g.phys.height(-8, -59.7), -59.7], 1.05);
-  g.objective('Quelqu’un vient sur le sentier', [{ t: 'Aller à sa rencontre', done: false, at: () => [a.pos.x, a.pos.y + 1.3, a.pos.z] }]); await tl.until(() => a.pos.distanceTo(p.pos) < 3.6 || p.pos.z < -84); if (a.pos.distanceTo(p.pos) > 6) { st.set('metLoic'); a.despawn(); return; }
-  a.goto([a.pos.x, a.pos.y, a.pos.z], 0.1); p.frozen = true; const L = (id: string) => g.say(id, { follow: a.body.bones.head, ref: 3 });
-  try { await L('loic_1'); await g.say('loic_c', { gain: 0.95 }); await L('loic_2'); const k = await g.choose('Lui répondre…', ['« Pourquoi ? »', '« Merci, ça ira. »']); if (!k) await L('loic_3'); await L('loic_4'); st.set('metLoic'); } finally { p.frozen = false; }
+  const { tl, st, loic: a, player: p } = g; if (st.is('metLoic')) return; await tl.until(() => p.pos.z < -48 && !g.phone.open); const L = (id: string) => g.say(id, { follow: a.body.bones.head, ref: 3 });
+  try {
+    await g.scare(a, undefined, true); await L('loic_1'); a.body.terror(false); const f = a.pos.clone(), d = f.clone().sub(p.pos).setY(0).normalize(); for (const k of [0, 0.45]) g.au.play('step_gravel', { pos: [f.x, f.y, f.z], gain: 0.6, delay: k });
+    g.inter.tween(1, (k) => { const e = k * k * (3 - 2 * k); a.pos.set(f.x + d.x * 0.85 * e, f.y, f.z + d.z * 0.85 * e); a.pos.y = g.phys.height(a.pos.x, a.pos.z); }); await tl.wait(1); p.lookFrozen = false;
+    await g.say('loic_c', { gain: 0.95 }); await L('loic_2'); const k = await g.choose('Lui répondre…', ['« Pourquoi ? »', '« Merci, ça ira. »']); if (!k) await L('loic_3'); await L('loic_4'); st.set('metLoic');
+  } finally { a.body.terror(false); g.cut = false; p.frozen = p.lookFrozen = false; }
   g.leaveUnseen(a, 0, 0.1, [24, g.phys.height(24, -28), -28], 1.25); g.save(); g.think('Il avait l’air sincère. C’est ça qui m’inquiète.');
 }
 /** Place la voiture sur la chaussée, avec assiette et cap déduits du relief. */

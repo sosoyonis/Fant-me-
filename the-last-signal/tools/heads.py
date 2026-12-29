@@ -32,10 +32,10 @@ WHO = {
     'elise': dict(skin='young_caucasian_female', eye='bluegreen', brow='eyebrow001', lash='eyelashes02', hair='long01', tired=True, m={**macro('female', .12, {'average': .6, 'min': .4}, {'average': .5, 'min': .5}), 'head/head-oval': .4, 'eyes/*-eye-bag-incr': .35, 'cheek/*-cheek-volume-decr': .25, 'nose/nose-scale-horiz-decr': .15, E + 'eyebrows-@-inner-up': .3, E + 'mouth-corner-puller': -.1}),
     # Rencontres du premier chapitre
     'stop': dict(skin='young_caucasian_female', eye='brown', brow='eyebrow001', lash='eyelashes02', hair='bob02', m={**macro('female', .2, {'average': .8, 'max': .2}, {'average': .8, 'max': .2}), 'head/head-round': .4, 'nose/nose-volume-incr': .25, 'mouth/mouth-lowerlip-volume-incr': .2, 'chin/chin-width-incr': .2, E + 'eyebrows-@-down': .2}),
-    'loic': dict(skin='middleage_caucasian_male', eye='bluegreen', brow='eyebrow009', lash='eyelashes01', hair=None, stubble=.35, m={**macro('male', .55, {'average': .8, 'min': .2}, {'average': .5, 'max': .5}), 'head/head-round': .6, 'cheek/*-cheek-volume-incr': .4, 'nose/nose-volume-incr': .4, 'mouth/mouth-laugh-lines-in': .3, E + 'eyebrows-@-inner-up': .35, E + 'mouth-corner-puller': .45}),
+    'loic': dict(skin='middleage_caucasian_male', eye='bluegreen', brow='eyebrow009', lash='eyelashes01', hair=None, stubble=.35, smile={E + 'mouth-corner-puller': 1.25, E + 'mouth-elevation': .25, E + 'eye-@-opened-up': .3, E + 'eyebrows-@-up': .45}, m={**macro('male', .55, {'average': .8, 'min': .2}, {'average': .5, 'max': .5}), 'head/head-round': .6, 'cheek/*-cheek-volume-incr': .4, 'nose/nose-volume-incr': .4, 'mouth/mouth-laugh-lines-in': .3, E + 'eyebrows-@-inner-up': .35, E + 'mouth-corner-puller': .45}),
 }
 if len(sys.argv) > 3: WHO = {k: WHO[k] for k in sys.argv[3:]}
-BLINK = morph({E + 'eye-@-closure': 1}); TERROR = morph({E + 'mouth-open': 1, E + 'eye-@-opened-up': 1, E + 'eyebrows-@-up': .5, E + 'mouth-depression': .5, E + 'nose-depression': .3}); TALK = morph({E + 'mouth-open': .42})
+BLINK = morph({E + 'eye-@-closure': 1}); FEAR = morph({E + 'mouth-open': 1, E + 'eye-@-opened-up': 1, E + 'eyebrows-@-up': .5, E + 'mouth-depression': .5, E + 'nose-depression': .3}); TALK = morph({E + 'mouth-open': .42})
 
 def proxy(f, P):
     m, a = pack('proxies/' + f); r = a['refs'].reshape(-1, 3); w = a['weights'].reshape(-1, 3); s = [abs(P[i][k] - P[j][k]) / d for k, (i, j, d) in enumerate(m['scale'])]
@@ -108,6 +108,7 @@ for who, c in WHO.items():
     im2 = Image.fromarray(np.clip(col, 0, 255).astype('u1')); im2.save(f'{OUT}/{who}.webp', quality=88, method=6)
     # Relief : rides et pores tirés de la photo
     L = np.asarray(im2.convert('L')).astype(float); bl = lambda r: np.asarray(im2.convert('L').filter(ImageFilter.GaussianBlur(r))).astype(float); h = np.clip(bl(1) - bl(7), -18, 18) * (.085 if 'female' not in c['skin'] else .05) + np.clip(L - bl(2), -9, 9) * .05 + grain * .07; gy, gx = np.gradient(h); n = np.stack([-gx, gy, np.ones_like(h)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True); Image.fromarray(((n * .5 + .5) * 255).round().astype('u1')).save(f'{OUT}/{who}_n.webp', quality=82, method=6)
+    TERROR = morph(c['smile']) if 'smile' in c else FEAR  # promeneur : un sourire figé à la place de l'effroi
     Q = {'head': part(hp, N[vi], huv, tr, blink=BLINK[vi] * S, terror=TERROR[vi] * S, talk=TALK[vi] * S)}
     if c.get('beard'):
         bm = beard(hp); keep = tr[(bm[tr] > .02).any(1) & big[tr].all(1)]; un, inv = np.unique(keep, return_inverse=True); kt = inv.reshape(-1, 3); LAY = 14; p0, n0, m0 = hp[un], N[vi][un], bm[un]; ps, ns, us, ts, ms, ts2 = [], [], [], [], [], []; ang = np.arctan2(p0[:, 0], p0[:, 2] + .03); u0 = np.stack([ang * 1.1 / np.pi + .5, (p0[:, 1] + .16) * 5.2], 1); lng = .008 + .03 * st(-.045, -.1, p0[:, 1]) * st(.075, .03, np.abs(p0[:, 0]))
