@@ -210,7 +210,7 @@ export class Materials {
   overrides: Record<string, Partial<Record<'map' | 'normal' | 'orm', string>> & { sheet?: string; repeat?: number }> = {};
   readonly names = Object.keys(MATS) as MatName[];
   private targets = new Map<string, THREE.WebGLRenderTarget>();
-  constructor(private r: THREE.WebGLRenderer, public hiRes = 1024, public loRes = 512, public aniso = 8) { G.uNoise.value = this.noiseTex(); }
+  constructor(private r: THREE.WebGLRenderer, public hiRes = 1024, public loRes = 512, public aniso = 8, private lite = false) { G.uNoise.value = this.noiseTex(); }
 
   private noiseTex() {
     const n = 256, d = new Uint8Array(n * n * 4);
@@ -274,19 +274,30 @@ export class Materials {
   async loadOverrides(load: (url: string) => Promise<THREE.Texture>, progress: (k: number) => void = () => {}) {
     const list = Object.entries(this.overrides).filter(([n]) => n in MATS); let n = 0;
     const again = async (u: string) => { try { return await load(u); } catch { return load(u); } };
-    await Promise.all(list.map(async ([name, o]) => {
+    const one = async ([name, o]: (typeof list)[number]) => {
       const res = matDef(name as MatName).hi ? this.hiRes : this.loRes;
       try {
-        const l = o.sheet ? this.split(await again(o.sheet), res) : o.map && o.normal && o.orm ? (await Promise.all([again(o.map), again(o.normal), again(o.orm)])).map((t) => this.fit(t, res)) : null;
-        if (l) { for (const t of l) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = this.aniso; t.repeat.setScalar(o.repeat ?? 1); } l[0].colorSpace = THREE.SRGBColorSpace; this.maps.set(name, { map: l[0], normal: l[1], orm: l[2] }); }
+        const l = o.sheet ? await this.split(o.sheet, res) : o.map && o.normal && o.orm ? (await Promise.all([again(o.map), again(o.normal), again(o.orm)])).map((t) => this.fit(t, res)) : null;
+        if (l) { for (const t of l) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = this.aniso; t.repeat.setScalar(o.repeat ?? 1); } l[0].colorSpace = THREE.SRGBColorSpace; this.maps.set(name, { map: l[0], normal: l[1], orm: l[2] }); for (const t of l) this.r.initTexture(t); }
       } catch (e) { console.warn('Texture recalculée faute de fichier :', name, e); }
       progress(++n / list.length);
-    }));
+    };
+    // Quatre planches à la fois : décodées toutes ensemble, elles prennent plusieurs centaines de Mo
+    const q = [...list]; await Promise.all(Array.from({ length: this.lite ? 2 : 4 }, async () => { for (let x = q.shift(); x; x = q.shift()) await one(x); }));
   }
   /** Découpe une planche verticale en trois textures à la définition voulue. */
-  private split(t: THREE.Texture, res: number) {
-    const i = t.image as HTMLImageElement, w = i.width, r = Math.min(res, w);
-    return [0, 1, 2].map((k) => { const c = document.createElement('canvas'); c.width = c.height = r; const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, k * w, w, w, 0, 0, r, r); return new THREE.CanvasTexture(c); });
+  private async split(file: string, res: number) {
+    const get = async () => { const r = await fetch(import.meta.env.BASE_URL + 'textures/' + file); if (!r.ok) throw new Error(String(r.status)); return r.blob(); };
+    const blob = await get().catch(get), i = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), w = i.width;
+    try {
+      return await Promise.all([0, 1, 2].map(async (k) => {
+        // Mode économe : le relief et la rugosité supportent mieux une réduction que la couleur
+        const r = Math.min(this.lite ? res >> k : res, w), b = await createImageBitmap(i, 0, k * w, w, w, { resizeWidth: r, resizeHeight: r, resizeQuality: 'high', imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+        const t = new THREE.Texture(b); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true;
+        t.onUpdate = () => { t.onUpdate = null; b.close(); }; // la copie en mémoire centrale ne sert plus
+        return t;
+      }));
+    } finally { i.close(); }
   }
   /** Réduit l'image à la définition prévue par le niveau de qualité. */
   private fit(t: THREE.Texture, res: number) {

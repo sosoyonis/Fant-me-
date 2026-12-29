@@ -1,8 +1,9 @@
 import type { PipeQuality } from '../effects/pipeline';
-export type QualityName = 'low' | 'medium' | 'high' | 'ultra';
-export interface Quality extends PipeQuality { hi: number; lo: number; aniso: number; sun: number; spot: number; hero: number; lamps: number; nature: number; rain: number; dust: number; refl: number; view: number; scale: number }
+export type QualityName = 'console' | 'low' | 'medium' | 'high' | 'ultra';
+export interface Quality extends PipeQuality { hi: number; lo: number; aniso: number; sun: number; spot: number; hero: number; lamps: number; nature: number; rain: number; dust: number; refl: number; view: number; scale: number; /** Mode économe : textures réduites, son allégé, ciel et mer simplifiés. */ lite?: boolean }
 /** Modes graphiques. Tous gardent la même direction artistique ; seuls densité et précision changent. */
 export const QUALITY: Record<QualityName, Quality> = {
+  console: { hi: 512, lo: 256, aniso: 1, sun: 1024, spot: 512, hero: 0, lamps: 3, nature: 0.3, rain: 1200, dust: 50, refl: 0.15, view: 0.5, scale: 0.6, msaa: 0, ao: 0, vol: 1, volScale: 0.16, volSteps: 9, bloomLevels: 4, lite: true },
   low: { hi: 512, lo: 256, aniso: 2, sun: 1024, spot: 512, hero: 256, lamps: 4, nature: 0.4, rain: 2200, dust: 90, refl: 0.22, view: 0.62, scale: 0.72, msaa: 0, ao: 0, vol: 1, volScale: 0.2, bloomLevels: 5 },
   medium: { hi: 512, lo: 256, aniso: 4, sun: 1536, spot: 768, hero: 384, lamps: 5, nature: 0.65, rain: 4500, dust: 170, refl: 0.35, view: 0.8, scale: 0.85, msaa: 0, ao: 1, vol: 1, volScale: 0.3, bloomLevels: 6 },
   high: { hi: 1024, lo: 512, aniso: 8, sun: 2048, spot: 1024, hero: 512, lamps: 6, nature: 1, rain: 9000, dust: 260, refl: 0.5, view: 1, scale: 1, msaa: 2, ao: 2, vol: 2, volScale: 0.4, bloomLevels: 6 },
@@ -30,9 +31,19 @@ export function saveSettings(s: Store, v: Settings) { try { s.setItem(KEY, JSON.
 export function hasQuality(s: Store) { try { return typeof (JSON.parse(s.getItem(KEY) ?? '{}') as { quality?: unknown }).quality === 'string'; } catch { return false; } }
 /** Qualité de départ selon la puce graphique : prudente sur les puces intégrées et la console. */
 export function qualityFor(gpu: string, agent = ''): QualityName {
-  if (/xbox|playstation|android|iphone|ipad/i.test(agent) || /swiftshader|basic render|llvmpipe|adreno|mali|powervr/i.test(gpu)) return 'low';
+  if (/xbox|playstation|android|iphone|ipad/i.test(agent)) return 'console';
+  if (/swiftshader|basic render|llvmpipe|adreno|mali|powervr/i.test(gpu)) return 'low';
   if (/nvidia|geforce|rtx|gtx|quadro|radeon (rx|pro)|\barc\b.*[ab]\d{3}|apple m/i.test(gpu)) return 'high';
   if (/iris.*xe|\barc\b|radeon.*(6[68]0m|7[68]0m|8[0-9]0m)/i.test(gpu)) return 'medium';
   return /intel|radeon|vega|amd/i.test(gpu) ? 'low' : 'medium';
 }
 export function guessQuality(gl: WebGLRenderingContext | WebGL2RenderingContext): QualityName { const e = gl.getExtension('WEBGL_debug_renderer_info'); return qualityFor(String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER)), navigator.userAgent); }
+/** Niveau de secours : 0 normal, 1 mode Console, 2 minimum. Monte d'un cran à chaque plantage de la puce graphique. */
+export function safeLevel(s: Store) { const n = Number(s.getItem('tls.safe') ?? 0); return n >= 2 ? 2 : n === 1 ? 1 : 0; }
+/** Qualité réellement utilisée : une console repart une fois en mode Console, un plantage impose un mode plus léger. */
+export function pickQuality(s: Store, saved: QualityName, agent: string): QualityName {
+  if (/xbox|playstation/i.test(agent) && !s.getItem('tls.console')) { try { s.setItem('tls.console', '1'); } catch { /* stockage indisponible */ } return 'console'; }
+  return safeLevel(s) > 0 ? 'console' : saved;
+}
+/** Réglages d'un mode, réduits encore au dernier niveau de secours. */
+export function qualityOf(name: QualityName, safe: number): Quality { const q = QUALITY[name]; return safe < 2 ? q : { ...q, hi: 256, lo: 128, sun: 0, spot: 0, lamps: 2, nature: 0.18, rain: 600, refl: 0, view: 0.4, scale: 0.5, volSteps: 5, bloomLevels: 3 }; }

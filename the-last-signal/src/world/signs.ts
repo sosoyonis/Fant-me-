@@ -2,11 +2,14 @@ import * as THREE from 'three';
 import { Rng } from '../core/util';
 
 /** Textures dessinées : affiches, papiers, photos, enseignes, écrans. Tout est original. */
+/** Mode économe : images dessinées réduites de moitié. */
+export const SLIM = { half: false };
 export type Draw = (x: CanvasRenderingContext2D, w: number, h: number, r: Rng) => void;
 export function canvasTex(w: number, h: number, f: Draw, seed = 1, age = 1) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d')!, r = new Rng(seed); f(x, w, h, r);
   if (age) { const g = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.2, w / 2, h / 2, Math.hypot(w, h) * 0.55); g.addColorStop(0, 'rgba(90,60,20,0)'); g.addColorStop(1, `rgba(70,45,15,${0.4 * age})`); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 14 * age; i++) { x.fillStyle = `rgba(80,55,25,${r.range(0.02, 0.09)})`; x.beginPath(); x.ellipse(r.range(0, w), r.range(0, h), r.range(4, w * 0.16), r.range(4, h * 0.1), r.range(0, 3), 0, 7); x.fill(); } for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(${r.chance(0.5) ? '20,15,8' : '255,250,235'},${r.range(0.02, 0.1)})`; x.fillRect(r.range(0, w), r.range(0, h), 1.5, 1.5); } }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  let o = c; if (SLIM.half && w * h > 60000) { o = document.createElement('canvas'); o.width = w >> 1; o.height = h >> 1; const y = o.getContext('2d')!; y.imageSmoothingQuality = 'high'; y.drawImage(c, 0, 0, o.width, o.height); c.width = c.height = 0; }
+  const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = SLIM.half ? 2 : 8; return t;
 }
 const text = (x: CanvasRenderingContext2D, s: string, px: number, py: number, font: string, col: string, al: CanvasTextAlign = 'center') => { x.font = font; x.fillStyle = col; x.textAlign = al; x.fillText(s, px, py); };
 const lines = (x: CanvasRenderingContext2D, px: number, py: number, w: number, n: number, gap: number, r: Rng, col = 'rgba(30,25,20,.75)') => { x.fillStyle = col; for (let i = 0; i < n; i++) { let q = px; const e = px + w * (i === n - 1 ? 0.6 : r.range(0.9, 1)); while (q < e) { const l = r.range(8, 34); x.fillRect(q, py + i * gap, Math.min(l, e - q), 2.4); q += l + 6; } } };

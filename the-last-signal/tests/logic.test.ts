@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { Timeline, Cancelled } from '../src/core/timeline';
-import { DEFAULTS, QUALITY, qualityFor, loadSettings, saveSettings, type Store } from '../src/core/settings';
+import { DEFAULTS, QUALITY, qualityFor, pickQuality, qualityOf, safeLevel, loadSettings, saveSettings, type Store } from '../src/core/settings';
 import { SaveManager, parseSave } from '../src/save/save';
 import { freshData, resolveEnding } from '../src/save/state';
 import { nextIn, stick } from '../src/core/pad';
@@ -57,5 +57,10 @@ describe('manette', () => {
   it('ne saute pas un petit interrupteur placé sur le côté', () => { const l = [{ x: 600, y: 0, w: 300, h: 20 }, { x: 850, y: 45, w: 46, h: 24 }, { x: 600, y: 90, w: 300, h: 20 }]; expect(nextIn(l, 0, 0, 1)).toBe(1); expect(nextIn(l, 1, 0, 1)).toBe(2); expect(nextIn(l, 2, 0, -1)).toBe(1); });
 });
 describe('qualité de départ', () => {
-  it('reste prudente sur puce intégrée et console', () => { const a = (s: string) => `ANGLE (X, ${s} Direct3D11 vs_5_0 ps_5_0, D3D11)`; expect(qualityFor(a('Intel(R) UHD Graphics 620'))).toBe('low'); expect(qualityFor(a('AMD Radeon(TM) Graphics'))).toBe('low'); expect(qualityFor(a('Intel(R) Iris(R) Xe Graphics'))).toBe('medium'); expect(qualityFor(a('NVIDIA GeForce RTX 3060'))).toBe('high'); expect(qualityFor(a('AMD Radeon RX 6600'))).toBe('high'); expect(qualityFor('AMD', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox Series X) Edg/120')).toBe('low'); });
+  it('reste prudente sur puce intégrée et console', () => { const a = (s: string) => `ANGLE (X, ${s} Direct3D11 vs_5_0 ps_5_0, D3D11)`; expect(qualityFor(a('Intel(R) UHD Graphics 620'))).toBe('low'); expect(qualityFor(a('AMD Radeon(TM) Graphics'))).toBe('low'); expect(qualityFor(a('Intel(R) Iris(R) Xe Graphics'))).toBe('medium'); expect(qualityFor(a('NVIDIA GeForce RTX 3060'))).toBe('high'); expect(qualityFor(a('AMD Radeon RX 6600'))).toBe('high'); expect(qualityFor('AMD', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox Series X) Edg/120')).toBe('console'); });
+});
+describe('secours après un plantage graphique', () => {
+  const mem = (o: Record<string, string> = {}) => { const m = new Map(Object.entries(o)); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
+  it('passe une seule fois la console en mode Console, puis respecte le choix', () => { const s = mem(), x = 'Windows NT 10.0; Xbox; Xbox One'; expect(pickQuality(s, 'medium', x)).toBe('console'); expect(pickQuality(s, 'medium', x)).toBe('medium'); });
+  it('allège à chaque plantage', () => { expect(pickQuality(mem(), 'high', 'Windows')).toBe('high'); const s = mem({ 'tls.safe': '1' }); expect(pickQuality(s, 'high', 'Windows')).toBe('console'); expect(safeLevel(mem({ 'tls.safe': 'x' }))).toBe(0); expect(qualityOf('console', 2).hi).toBeLessThan(qualityOf('console', 1).hi); });
 });

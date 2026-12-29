@@ -27,13 +27,13 @@ export class Environment {
   onThunder: (near: number) => void = () => {};
   private u: Record<string, THREE.IUniform>; private sky: THREE.Mesh; private skyScene = new THREE.Scene(); private pmrem: THREE.PMREMGenerator; private env: THREE.WebGLRenderTarget | null = null; private envAge = 1e9; private envKey = '';
   sea: THREE.Mesh; tide = 0; shadowRange = 30;
-  constructor(r: THREE.WebGLRenderer, private scene: THREE.Scene, shadow: number) {
+  constructor(r: THREE.WebGLRenderer, private scene: THREE.Scene, shadow: number, private lite = false) {
     const v = () => ({ value: new THREE.Color() });
     this.u = { uZen: v(), uHor: v(), uSunCol: v(), uSunDir: { value: this.sunDir }, uCloudLit: v(), uCloudDark: v(), uCover: { value: 0 }, uStars: { value: 0 }, uTime: G.uTime, uFlash: { value: 0 }, uSunSize: { value: 0.99962 }, uNoise: G.uNoise, uSwell: { value: 1 }, uShore: { value: 0 } };
     const mat = new THREE.ShaderMaterial({ vertexShader: skyVert, fragmentShader: skyFrag, uniforms: this.u, side: THREE.BackSide, depthWrite: false });
     const geo = new THREE.SphereGeometry(1, 48, 32); this.sky = new THREE.Mesh(geo, mat); this.sky.frustumCulled = false; this.sky.renderOrder = -10; scene.add(this.sky); this.skyScene.add(new THREE.Mesh(geo, mat));
     this.pmrem = new THREE.PMREMGenerator(r);
-    const sg = new THREE.PlaneGeometry(700, 1500, 175, 260); sg.rotateX(-Math.PI / 2); this.sea = new THREE.Mesh(sg, new THREE.ShaderMaterial({ vertexShader: seaVert, fragmentShader: seaFrag, uniforms: this.u })); this.sea.position.set(-395, SEA_Y, 330); this.sea.name = 'sea'; scene.add(this.sea);
+    const sg = new THREE.PlaneGeometry(700, 1500, lite ? 70 : 175, lite ? 104 : 260); sg.rotateX(-Math.PI / 2); this.sea = new THREE.Mesh(sg, new THREE.ShaderMaterial({ vertexShader: seaVert, fragmentShader: seaFrag, uniforms: this.u })); this.sea.position.set(-395, SEA_Y, 330); this.sea.name = 'sea'; scene.add(this.sea);
     const s = this.sun; s.castShadow = shadow > 0; s.shadow.mapSize.set(shadow || 1, shadow || 1); s.shadow.camera.near = 1; s.shadow.camera.far = 150; s.shadow.bias = -0.0006; s.shadow.normalBias = 0.09; s.shadow.radius = 3; scene.add(s, s.target); this.setRange(30); this.apply(); this.updateEnv();
   }
   setRange(k: number) { this.shadowRange = k; const c = this.sun.shadow.camera; c.left = c.bottom = -k; c.right = c.top = k; c.updateProjectionMatrix(); }
@@ -43,12 +43,12 @@ export class Environment {
     const c = this.cur, u = this.u; (u.uZen.value as THREE.Color).fromArray(c.zen); (u.uHor.value as THREE.Color).fromArray(c.hor); (u.uSunCol.value as THREE.Color).fromArray(c.sun); (u.uCloudLit.value as THREE.Color).fromArray(c.lit); (u.uCloudDark.value as THREE.Color).fromArray(c.dark);
     u.uCover.value = c.cover; u.uStars.value = c.stars; u.uSwell.value = c.swell; const az = (c.az * Math.PI) / 180, el = (c.el * Math.PI) / 180; this.sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); this.sun.color.fromArray(c.sun); this.sun.intensity = c.key; G.uWind.value = c.wind; G.uWet.value = c.wet;
   }
-  private updateEnv() { const old = this.env; this.env = this.pmrem.fromScene(this.skyScene, 0, 0.1, 10); this.scene.environment = this.env.texture; old?.dispose(); this.envAge = 0; this.envKey = this.cur.hor.map((v) => v.toFixed(4)).join() + this.cur.cover.toFixed(2); }
+  private updateEnv() { const old = this.env; this.env = this.pmrem.fromScene(this.skyScene, 0, 0.1, 10, { size: this.lite ? 64 : 256 }); this.scene.environment = this.env.texture; old?.dispose(); this.envAge = 0; this.envKey = this.cur.hor.map((v) => v.toFixed(4)).join() + this.cur.cover.toFixed(2); }
   update(dt: number, cam: THREE.Vector3) {
     this.time += dt; G.uTime.value = this.time; this.envAge += dt;
     if (this.t < 1) { this.t = clamp(this.t + dt / this.dur); this.cur = mixP(this.from, this.to, this.t); }
     this.apply();
-    if (this.envAge > 4 && this.t <= 1 && this.envKey !== this.cur.hor.map((v) => v.toFixed(4)).join() + this.cur.cover.toFixed(2)) this.updateEnv();
+    if (this.envAge > (this.lite ? 18 : 4) && this.t <= 1 && this.envKey !== this.cur.hor.map((v) => v.toFixed(4)).join() + this.cur.cover.toFixed(2)) this.updateEnv();
     // Orage : salves d'éclairs, tonnerre retardé par la distance (géré par l'audio)
     if (this.cur.thunder > 0.5 && this.time > this.nextStrike) { this.strike(Math.random()); this.nextStrike = this.time + 14 + Math.random() * 32; }
     let f = 0; this.strikes = this.strikes.filter((s) => { const a = this.time - s.at; if (a > 0.9) return false; f = Math.max(f, (0.35 + 0.65 * s.near) * (a < 0.07 ? 1 : a < 0.13 ? 0.15 : a < 0.22 ? 0.85 : Math.exp(-(a - 0.22) * 6) * 0.7)); return true; }); this.flash = damp(this.flash, f, 40, dt); this.u.uFlash.value = this.flash;

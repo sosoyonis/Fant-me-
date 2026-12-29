@@ -28,7 +28,7 @@ npm start          # construit le jeu puis l'ouvre dans le navigateur
 
 `dist/` est un site statique à chemins relatifs : il se dépose tel quel chez n'importe quel hébergeur. Ouvrir `dist/index.html` par double-clic ne marche pas, il faut un serveur.
 
-Si le jeu rame, passez en qualité « Faible » dans les paramètres, ou ajoutez `?q=low` à l'adresse.
+Si le jeu rame, passez en qualité « Faible » ou « Console » dans les paramètres, ou ajoutez `?q=low` ou `?q=console` à l'adresse. Si la puce graphique plante, le jeu sauvegarde et redémarre seul dans un mode plus léger.
 
 ## Commandes
 
@@ -122,12 +122,14 @@ Machine de test : conteneur Linux, 4 cœurs, sans carte graphique (rendu logicie
 | Vérification | Résultat |
 |---|---|
 | Types TypeScript stricts, construction Vite | sans erreur |
-| Tests unitaires (sauvegardes, fins, réglages, chronologie, directeur, physique, navigation, contenu) | 26 sur 26 |
+| Tests unitaires (sauvegardes, fins, réglages, chronologie, directeur, physique, navigation, contenu) | 28 sur 28 |
 | Robot, parties complètes du menu au générique | 5 fins sur 5, aucune erreur en console |
 | Pause, quitter, recharger la page, « Continuer » | position, porte, volet, lampe, objectif et messages retrouvés |
 | Manette simulée (`node tools/pad.mjs`) | 17 points sur 17 : menus, marche, téléphone, documents, leviers, radio, Wi-Fi, vibrations |
+| Reprise d'une partie (`node tools/resume.mjs`) | image visible à 26 étapes sur 26 |
+| Plantage graphique provoqué | sauvegarde, redémarrage allégé et reprise |
 | Sons | 168 chargés, aucun manquant, signal mesuré en sortie |
-| Images relues | six chapitres, trois personnages, menus, téléphone, qualités Faible, Moyen, Élevé et Ultra |
+| Images relues | six chapitres, trois personnages, menus, téléphone, qualités Console, Faible, Moyen, Élevé et Ultra |
 
 Le robot marche avec les vraies collisions, vise les objets et n'agit que s'ils sont à portée. Il prend trois raccourcis : il fixe lui-même la fréquence du poste radio, il éteint la lampe directement avant de se cacher dans le hangar, et il est prévu qu'il ouvre d'office une porte contre laquelle il resterait coincé (cela ne s'est pas produit lors des dernières parties).
 
@@ -141,6 +143,6 @@ Pour le relancer ailleurs : `npm i -D playwright && npx playwright install chrom
 - Les surfaces originales (papier peint, enduit, tissus) sont moins fines que les photos quand on colle le nez dessus.
 - Les personnages sont modelés par calcul : crédibles dans l'ombre et à quelques mètres, simples en gros plan. Leurs lèvres ne bougent pas.
 - **Manette** : testée avec une manette simulée, pas encore avec une vraie. Pas de version mobile.
-- **Xbox** : prévu pour le navigateur Edge de la console, mais jamais essayé dessus.
+- **Xbox** : le jeu démarre dans Edge, mais la puce graphique y a planté avant le mode Console. Ce mode n'a pas encore été confirmé sur une vraie console.
 - Le jeu est en français seulement.
 - Un tremblement ou un scintillement léger reste possible sur les rideaux et tissus vus de loin.
