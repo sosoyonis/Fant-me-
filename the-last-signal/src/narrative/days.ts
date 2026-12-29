@@ -3,6 +3,7 @@ import type { Game } from '../core/game';
 import { group } from '../world/geo';
 import { HX, HY, HZ } from '../world/house';
 import { terrainHeight } from '../world/terrain';
+import { groceries } from './stalker';
 /** Les journées passées dans la maison, entre deux nuits : une chose à faire dans chaque pièce, et une chose qui cloche à chaque fois. */
 type P3 = [number, number, number];
 const U = 2.8, FRONT: P3 = [HX(6.75), HY(0.5), HZ(8.8)], PHONE: P3 = [HX(7.72), HY(0.95), HZ(8.05)], GATE: [number, number] = [-59.2, -131.5];
@@ -15,6 +16,7 @@ const JOBS: Job[] = [
   { id: 'feu', day: 1, x: 2.55, y: 0.35, z: 0.62, w: 1.1, h: 0.7, d: 0.5, label: 'Allumer un feu dans la cheminée', hold: 1.8, reach: 2.2, done: (g, at) => { g.au.play('torch', { pos: at, gain: 0.7, rate: 1.4 }); seq(g, 'branch', at, 3, 0.7, { gain: 0.35, rate: 1.5 }); fire(g, true); g.think('Voilà. On dirait presque des vacances.'); } },
   { id: 'mot', day: 1, x: 6.72, y: 0.05, z: 8.4, w: 0.4, h: 0.14, d: 0.4, label: 'Ramasser le papier', reach: 2.4, need: 'motLa', done: (g) => { g.it('dayNote').visible = false; g.read('dayNote'); } },
   { id: 'mere', day: 1, x: 7.72, y: 0.95, z: 8.05, w: 0.4, h: 0.4, d: 0.8, label: 'Décrocher', need: 'mereSonne', done: () => {} },
+  { id: 'bouffe', day: 1, x: 104, y: 0.7, z: 148.48, w: 2.6, h: 1.3, d: 0.3, label: 'Prendre à manger', hold: 1.6, reach: 2.3, need: 'metBack', done: (g, at) => { seq(g, 'cloth', at, 3, 0.4, { gain: 1 }); g.au.play('handle', { pos: at, gain: 0.5, rate: 1.5, delay: 0.6 }); g.think('Des raviolis, du pain, du chocolat. Je laisse vingt euros sur le comptoir.'); } },
   { id: 'linge', day: 2, x: 8.5, y: 0.5, z: 1.0, w: 0.65, h: 0.9, d: 0.65, label: 'Vider la machine', hold: 1.2, done: (g, at) => { g.au.play('cloth', { pos: at, gain: 1 }); g.au.play('shiver', { bus: 'music', gain: 0.5, delay: 1 }); g.dir.spike(48); g.think('Une casquette « Station Lannic ». Au milieu de MON linge.'); } },
   { id: 'chasse', day: 2, x: 11.6, y: 0.7, z: 0.6, w: 0.5, h: 0.8, d: 0.6, label: 'Tirer la chasse', done: (g, at) => { g.au.play('step_water', { pos: at, gain: 1, rate: 0.6 }); seq(g, 'drip', at, 9, 0.2, { gain: 0.8, rate: 0.7 }); g.think('La lunette était relevée. Je suis seule, ici.'); } },
   { id: 'armoire', day: 2, x: 4.1, y: U + 1.0, z: 5.15, w: 1.2, h: 1.6, d: 0.2, label: 'Ranger mes vêtements dans l’armoire', hold: 1.2, done: (g, at) => { g.au.play('creak', { pos: at, gain: 1 }); g.think('Des traits gravés à l’intérieur. Quarante-sept.'); } },
@@ -43,15 +45,15 @@ type Task = [string, () => boolean, string]; const task = (g: Game, id: string, 
 export async function day(g: Game, n: number) {
   const { tl, au, st } = g;
   if (n === 1) {
-    g.think('Il fait jour. La mer est toujours sur le sentier.');
-    await g.tasks('Tenir la journée', [task(g, 'cafe', 'Cuisine : faire un café'), task(g, 'machine', 'Buanderie : laver mes affaires'), task(g, 'visage', 'Salle de bain, à l’étage : me laver le visage'), task(g, 'feu', 'Salon : allumer un feu')]); g.objective('Quelqu’un est devant la porte', [{ t: 'Aller voir dans l’entrée', done: false, at: FRONT }]);
+    g.think('Il fait jour. J’ai dormi quatorze heures.');
+    await g.tasks('Tenir la journée', [task(g, 'cafe', 'Cuisine : faire un café'), task(g, 'machine', 'Buanderie : laver mes affaires'), task(g, 'visage', 'Salle de bain, à l’étage : me laver le visage'), task(g, 'feu', 'Salon : allumer un feu')]); await groceries(g); g.objective('Quelqu’un est devant la porte', [{ t: 'Aller voir dans l’entrée', done: false, at: FRONT }]);
     for (let i = 0; i < 5; i++) au.play('step_gravel', { pos: [FRONT[0], 0.3, HZ(12 - i * 0.6)], gain: i % 2 ? 0.7 : 1.3, delay: i * 0.6, ref: 3.4 }); g.caption('Un pied qui traîne, dehors'); await tl.wait(3); au.play('paper', { pos: FRONT, gain: 1.2, ref: 3 }); st.set('motLa'); syncDays(g); g.caption('Un papier glisse sous la porte d’entrée');
     await g.tasks('Un papier sous la porte', [task(g, 'mot', 'Le ramasser dans l’entrée')]); await tl.until(() => g.mode === 'play'); await tl.wait(0.5); g.think('Quelqu’un me surveille. Ou me protège.'); await tl.wait(4);
     // L'appel de la mère, sur le fixe de l'entrée : le portable est noyé
     st.set('mereSonne'); const r = au.play('ring_landline', { loop: true, pos: PHONE, gain: 1, ref: 3 }); g.caption('Le téléphone de l’entrée sonne'); try { await g.tasks('Le téléphone fixe sonne', [task(g, 'mere', 'Entrée : décrocher')]); } finally { r.stop(0.05); }
     au.play('handle', { pos: PHONE, gain: 0.8 }); g.objective('Maman est au téléphone', [{ t: 'Écouter', done: false, at: PHONE }]); await tl.wait(0.8); const s = au.play('static', { loop: true, gain: 0.05, fx: 'phone' }); try { await g.say('maman2', { fx: 'phone' }); } finally { s.stop(0.05); } au.play('hangup', { gain: 0.5 }); g.clue('morvan'); g.dir.spike(60); await tl.wait(1.5); g.think('Maman ? … La ligne vient d’être coupée. Net.'); await tl.wait(4.5); g.think('Mon père. L’Astrée. Et c’est moi qu’on a fait venir ici.'); await tl.wait(3);
   } else if (n === 2) {
-    g.think('Le soleil ne passe même pas les nuages. Bon. Du rangement.');
+    g.think('Des traces de mains, sur la vitre du salon. Côté dehors. Je ne regarde plus.');
     await g.tasks('Occuper la journée', [task(g, 'linge', 'Buanderie : vider la machine'), task(g, 'chasse', 'Toilettes : tirer la chasse'), task(g, 'armoire', 'Chambre d’amis : ranger mes vêtements'), task(g, 'dossiers', 'Bureau d’Élise : fouiller ses dossiers')]); st.set('bruitDehors'); au.play('knock_soft', { pos: [HX(6.75), HY(U + 1.4), HZ(9)], gain: 1.2, ref: 4 }); g.caption('Un caillou contre une vitre, à l’étage');
     const h = g.herve, y = terrainHeight(...GATE); h.spawn(GATE[0], y, GATE[1], Math.PI, 'observation'); h.look(g.cam.position); await g.tasks('Quelqu’un est dehors', [task(g, 'fenetre', 'Palier, à l’étage : regarder par la fenêtre')]);
     const p = g.player, f = g.cam.fov; g.cut = true; p.frozen = p.lookFrozen = true; try { const x0 = p.pos.x, z0 = p.pos.z, zoom = (v: number) => { g.cam.fov = v; g.cam.updateProjectionMatrix(); }, y0 = p.yaw, q0 = p.pitch; p.pos.x = HX(6.93); p.pos.z = HZ(8.3); g.cam.position.set(p.pos.x, p.pos.y + 1.6, p.pos.z); p.look(GATE[0], y + 1.5, GATE[1]); const y1 = y0 + Math.atan2(Math.sin(p.yaw - y0), Math.cos(p.yaw - y0)), q1 = p.pitch; p.yaw = y0; p.pitch = q0; g.inter.tween(1.1, (t) => { const k = t * t * (3 - 2 * t); p.pos.x = x0 + (HX(6.93) - x0) * k; p.pos.z = z0 + (HZ(8.3) - z0) * k; zoom(f + (26 - f) * k); p.yaw = y0 + (y1 - y0) * k; p.pitch = q0 + (q1 - q0) * k; }); await tl.wait(1.2); au.play('shiver', { bus: 'music', gain: 0.8 }); g.dir.spike(72); h.wantReach = 1; g.think('En plein jour. Il me fait coucou.'); await tl.wait(3.6); g.inter.tween(0.6, (k) => zoom(26 + (f - 26) * k)); await tl.wait(0.7); h.wantReach = 0; } finally { g.cam.fov = f; g.cam.updateProjectionMatrix(); g.cut = false; p.frozen = p.lookFrozen = false; }

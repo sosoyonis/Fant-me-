@@ -9,7 +9,7 @@ export interface Handle { id: string; dur: number; stop: (fade?: number) => void
 interface Live extends Handle { pan: PannerNode; lpf: BiquadFilterNode; occ: GainNode; follow?: THREE.Object3D; next: number }
 const VARIANTS: Record<string, number> = { door_open: 4, door_close: 4, door_metal: 3, step_wood: 4, step_gravel: 6, step_concrete: 6, step_water: 6, step_grass: 5, step_metal: 6, step_tile: 6, groan: 3, thunder: 3, pipe: 3, knock: 2, creak: 3, shutter: 2, drawer: 2, keys: 2, crank: 2, paper: 2, branch: 2, cloth: 4, drip: 5, switch: 2, handle: 3, tick: 2, note: NOTES.length };
 const FILES = ['door_open', 'door_close', 'door_metal', 'step_wood', 'step_gravel', 'step_concrete', 'step_water', 'step_grass', 'step_metal', 'groan', 'thunder', 'pipe', 'knock', 'creak', 'shutter', 'drawer', 'keys', 'crank', 'paper', 'branch'];
-const LOOPS = ['sea', 'wind', 'rain', 'rain_metal', 'car', 'generator', 'heli']; const ONE = ['car_start', 'scare', 'behind', 'gameover'];
+const LOOPS = ['sea', 'wind', 'rain', 'rain_metal', 'car', 'generator', 'heli']; const ONE = ['car_start', 'scare', 'behind', 'gameover', 'shriek'];
 
 /** Moteur sonore Web Audio : bus, spatialisation HRTF, obstacles, réverbérations par lieu, variations. */
 export class AudioEngine {

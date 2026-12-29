@@ -2,6 +2,7 @@ import type { Game } from '../core/game';
 import { HX, HY, HZ } from '../world/house';
 import { terrainHeight } from '../world/terrain';
 import { day, fire } from './days';
+import { atWindow } from './stalker';
 type P3 = [number, number, number];
 const DR: P3 = [HX(6.75), HY(1.3), HZ(8.9)], PX = HX(6.75), WATCH = { x: -59.4, z: -130.5 };
 const door = (g: Game, id: string) => g.wd.doors.get(id)!;
@@ -32,7 +33,7 @@ async function wake(g: Game, n: number, title: string, date: string, minutes: nu
 }
 /** Une journée : réveil, tâches, puis le canapé en attendant la nuit. */
 async function daytime(g: Game, n: number, title: string, date: string, minutes: number) {
-  await wake(g, n + 1, title, date, minutes, n); g.doorHook.front = g.doorHook.back = () => { g.think('Le sentier est sous l’eau. Je reste à l’intérieur.'); return true; }; try { await day(g, n); await sleep(g); } finally { g.doorHook.front = g.doorHook.back = undefined; fire(g, false); }
+  await wake(g, n + 1, title, date, minutes, n); g.doorHook.front = g.doorHook.back = () => { if (g.st.is('dehors')) return false; g.think('Le sentier est sous l’eau. Je reste à l’intérieur.'); return true; }; try { await day(g, n); await sleep(g); } finally { g.doorHook.front = g.doorHook.back = undefined; g.st.set('dehors', false); fire(g, false); }
 }
 /** Trois nuits de plus dans la maison, le sentier sous l'eau et le téléphone noyé. */
 export async function nights(g: Game) {
@@ -45,7 +46,8 @@ export async function nights(g: Game) {
   if (!st.is('s_night2')) await g.step('day1', () => daytime(g, 1, 'Vendredi', '15 novembre 2019 · 14 h 10', 14 * 60 + 10));
   await g.step('night2', async () => {
     await wake(g, 2, 'Deuxième nuit', 'vendredi 15 novembre 2019 · 23 h 20', 23 * 60 + 20); hooks(); try {
-      const B = door(g, 'back'); B.locked = ''; g.doorHook.back = undefined; g.wd.setDoor('back', true, 9, true); await tl.wait(1); g.think('La nuit, déjà. Toujours pas de réseau.'); await tl.wait(2.5); au.play('door_open', { pos: [B.box.cx, B.y + 1, B.box.cz], gain: 1, ref: 4 }); g.caption('Une porte grince, dans la cuisine'); g.dir.spike(58);
+      if (!st.is('winDone')) await atWindow(g);
+      const B = door(g, 'back'); B.locked = ''; g.doorHook.back = undefined; g.wd.setDoor('back', true, 9, true); await tl.wait(2); au.play('door_open', { pos: [B.box.cx, B.y + 1, B.box.cz], gain: 1, ref: 4 }); g.caption('Une porte grince, dans la cuisine'); g.dir.spike(58);
       await g.tasks('Une porte a grincé', [['Aller fermer la porte de la cuisine', () => B.target < 0.5 && g.room !== '', 'door:back']]); B.locked = 'interieur'; g.doorHook.back = stay(g); au.play('keys', { pos: [B.box.cx, B.y + 1, B.box.cz], gain: 0.7 }); g.think('Je l’avais fermée. J’en suis sûre.'); await tl.wait(3);
       await knock(g, first, first === 'yvon' ? 'nuity' : 'nuith'); await sleep(g); } finally { free(); } });
   if (!st.is('s_night3')) await g.step('day2', () => daytime(g, 2, 'Samedi', '16 novembre 2019 · 11 h 30', 11 * 60 + 30));
