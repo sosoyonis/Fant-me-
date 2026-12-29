@@ -105,7 +105,7 @@ export class Physics {
     }
   }
   /** Lancer de rayon. ignoreGlass pour la lumière et la vue ; ignoreInside évite l'auto-occlusion. */
-  raycast(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, o: { glass?: boolean; dynamic?: boolean; terrain?: boolean; ignore?: Box; tagSkip?: string } = {}): Hit | null {
+  raycast(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, o: { glass?: boolean; dynamic?: boolean; terrain?: boolean; ignore?: Box; tagSkip?: string; tagOnly?: string } = {}): Hit | null {
     let best = max, hit: Box | null = null, found = false; const st = ++this.stamp;
     let cx = Math.floor(ox / CELL), cz = Math.floor(oz / CELL);
     const sx = Math.sign(dx), sz = Math.sign(dz);
@@ -115,7 +115,7 @@ export class Physics {
       const l = this.grid.get((cx + OFF) * 8192 + cz + OFF);
       if (l) for (const b of l) {
         if (b.stamp === st || !b.enabled || b === o.ignore) continue; b.stamp = st;
-        if ((b.glass && !o.glass) || (b.dynamic && o.dynamic === false) || (o.tagSkip && b.tag === o.tagSkip)) continue;
+        if ((b.glass && !o.glass) || (b.dynamic && o.dynamic === false) || (o.tagSkip && b.tag === o.tagSkip) || (o.tagOnly && b.tag !== o.tagOnly && b.tag !== 'door')) continue;
         const px = ox - b.cx, pz = oz - b.cz;
         const lx = b.c * px - b.s * pz, lz = b.s * px + b.c * pz, ly = oy - b.cy, vx = b.c * dx - b.s * dz, vz = b.s * dx + b.c * dz;
         let t0 = 0, t1 = best;

@@ -1,0 +1,28 @@
+import type { PipeQuality } from '../effects/pipeline';
+export type QualityName = 'low' | 'medium' | 'high' | 'ultra';
+export interface Quality extends PipeQuality { hi: number; lo: number; aniso: number; sun: number; spot: number; hero: number; lamps: number; nature: number; rain: number; dust: number; refl: number; view: number; scale: number }
+/** Modes graphiques. Tous gardent la même direction artistique ; seuls densité et précision changent. */
+export const QUALITY: Record<QualityName, Quality> = {
+  low: { hi: 512, lo: 256, aniso: 2, sun: 1024, spot: 512, hero: 256, lamps: 4, nature: 0.4, rain: 2200, dust: 90, refl: 0.22, view: 0.62, scale: 0.72, msaa: 0, ao: 0, vol: 1, volScale: 0.2, bloomLevels: 5 },
+  medium: { hi: 512, lo: 256, aniso: 4, sun: 1536, spot: 768, hero: 384, lamps: 5, nature: 0.65, rain: 4500, dust: 170, refl: 0.35, view: 0.8, scale: 0.85, msaa: 0, ao: 1, vol: 1, volScale: 0.3, bloomLevels: 6 },
+  high: { hi: 1024, lo: 512, aniso: 8, sun: 2048, spot: 1024, hero: 512, lamps: 6, nature: 1, rain: 9000, dust: 260, refl: 0.5, view: 1, scale: 1, msaa: 2, ao: 2, vol: 2, volScale: 0.4, bloomLevels: 6 },
+  ultra: { hi: 2048, lo: 1024, aniso: 16, sun: 3072, spot: 2048, hero: 1024, lamps: 8, nature: 1.25, rain: 14000, dust: 380, refl: 0.8, view: 1.3, scale: 1, msaa: 4, ao: 2, vol: 2, volScale: 0.5, bloomLevels: 7 },
+};
+export interface Settings {
+  quality: QualityName; resolution: number; dynamicRes: boolean; brightness: number; master: number; sfx: number; music: number; voice: number; sensitivity: number; invertY: boolean; fov: number;
+  subtitles: boolean; subtitleSize: number; motionBlur: boolean; grain: boolean; chroma: boolean; headBob: boolean; reduceFlash: boolean; holdToToggle: boolean; crosshair: boolean; captions: boolean; crouchToggle: boolean;
+}
+export const DEFAULTS: Settings = {
+  quality: 'high', resolution: 1, dynamicRes: true, brightness: 1, master: 0.9, sfx: 1, music: 0.8, voice: 1, sensitivity: 1, invertY: false, fov: 62,
+  subtitles: true, subtitleSize: 1, motionBlur: true, grain: true, chroma: true, headBob: true, reduceFlash: false, holdToToggle: false, crosshair: true, captions: false, crouchToggle: false,
+};
+const KEY = 'tls.settings';
+export interface Store { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
+const RANGE: Partial<Record<keyof Settings, [number, number]>> = { resolution: [0.5, 1.5], brightness: [0.6, 1.6], master: [0, 1], sfx: [0, 1], music: [0, 1], voice: [0, 1], sensitivity: [0.2, 3], fov: [50, 85], subtitleSize: [0.8, 1.8] };
+/** Lit les réglages en ignorant toute valeur invalide. */
+export function loadSettings(s: Store): Settings {
+  const o: Settings = { ...DEFAULTS };
+  try { const j = JSON.parse(s.getItem(KEY) ?? '{}') as Record<string, unknown>; for (const k of Object.keys(DEFAULTS) as (keyof Settings)[]) { const v = j[k]; if (typeof v !== typeof DEFAULTS[k]) continue; if (k === 'quality') { if ((v as string) in QUALITY) o.quality = v as QualityName; } else if (typeof v === 'number') { const r = RANGE[k]!; if (Number.isFinite(v)) (o as unknown as Record<string, number>)[k] = Math.min(r[1], Math.max(r[0], v)); } else (o as unknown as Record<string, unknown>)[k] = v; } } catch { /* réglages illisibles : valeurs par défaut */ }
+  return o;
+}
+export function saveSettings(s: Store, v: Settings) { try { s.setItem(KEY, JSON.stringify(v)); } catch { /* stockage indisponible */ } }

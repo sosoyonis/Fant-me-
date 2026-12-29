@@ -22,7 +22,7 @@ export function panel(b: Batch, mat: MatName, x0: number, z0: number, x1: number
       for (const h of hs) { if (h.y0 > y) seg.push([y, Math.min(h.y0, Y1)]); y = Math.max(y, h.y1); } if (y < Y1) seg.push([y, Y1]);
       for (const [p, q] of seg) if (q - p > 1e-3) {
         b.box(mat, m, p, o.off ?? 0, w, q - p, t, { tess: o.tess ?? 0.42, base: o.base });
-        if (o.col !== false) b.col(m, p, o.off ?? 0, w, q - p, t, { surface: o.surface ?? 'concrete' });
+        if (o.col !== false) b.col(m, p, o.off ?? 0, w, q - p, t, { surface: o.surface ?? 'concrete', tag: 'wall' });
         if (o.skirt && p === Y0) b.box(o.skirt, m, p, (o.off ?? 0) + sd * (t / 2 + 0.008), w, 0.11, 0.018, { bevel: 0.005 });
         if (o.rail && p <= Y0 + 0.9 && q >= Y0 + 1) b.box(o.rail, m, Y0 + 0.92, (o.off ?? 0) + sd * (t / 2 + 0.008), w, 0.05, 0.022, { bevel: 0.008 });
         if (o.cornice && q === Y1) b.box(o.cornice, m, Y1 - 0.06, (o.off ?? 0) + sd * (t / 2 + 0.015), w, 0.06, 0.035, { bevel: 0.012 });

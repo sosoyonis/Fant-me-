@@ -1,0 +1,31 @@
+import * as THREE from 'three';
+import type { AudioEngine, Handle } from './engine';
+import type { World } from '../world/world';
+import type { Environment } from '../world/environment';
+import { HX, HY, HZ } from '../world/house';
+import { HG } from '../world/hangar';
+import { Rng, clamp, damp, smooth } from '../core/util';
+
+interface Emit { id: string; pos: [number, number, number]; g: number; ref: number; on: () => boolean; h: Handle | null; near: number }
+interface Rand { id: string; min: number; max: number; at: number; ok: () => boolean; fire: () => void }
+/** Couches d'ambiance permanentes, sources localisées et événements aléatoires espacés. */
+export class Ambience {
+  private beds: Record<string, { h: Handle | null; g: number; t: number }> = {}; private em: Emit[] = []; private rn: Rand[] = []; private r = new Rng(17); private tick = 0; private tk = 0; quiet = 0; enabled = false; fridge = true; private t = 0;
+  constructor(private a: AudioEngine, private w: World, private env: Environment, private where: () => { pos: THREE.Vector3; room: string }) {
+    for (const k of ['sea', 'wind', 'rain', 'rain_metal']) this.beds[k] = { h: null, g: 0, t: 0 }; const L = w.lamps, E = (id: string, pos: [number, number, number], g: number, ref: number, near: number, on: () => boolean) => this.em.push({ id, pos, g, ref, on, h: null, near });
+    E('fridge', [HX(12.3), HY(0.5), HZ(6)], 0.5, 1, 14, () => L.power.house && this.fridge); E('hum', [HX(10.4), HY(1.5), HZ(2.7)], 0.16, 0.6, 9, () => L.power.house); E('hum', [38, 2.9, 3], 0.22, 1, 14, () => L.power.station); E('hum', [49, 4, 1], 0.2, 1.4, 20, () => L.power.station); E('fridge', [34.5, 1, 1.6], 0.55, 1, 14, () => true); E('generator', [-93.2, HG.slab + 0.5, -192.4], 0.75, 2.4, 60, () => L.power.hangar); E('hum', [-95.6, HG.mezz + 1, -195.2], 0.16, 0.6, 8, () => L.power.hangar); E('insects', [49, 4, 1], 0.5, 1.4, 22, () => env.cur.rain < 0.1);
+    const at = () => this.where(), inH = () => ['salon', 'hall', 'kitchen', 'laundry', 'wc', 'guest', 'office', 'landing', 'radio', 'bath'].includes(at().room), hg = () => ['hangar', 'cold', 'coop', 'hgRadio'].includes(at().room), out = () => ['', 'canopy'].includes(at().room); const near = (d: number, y = 0): [number, number, number] => { const p = at().pos, q = this.r.range(0, 6.28); return [p.x + Math.cos(q) * d, p.y + y, p.z + Math.sin(q) * d]; }; const N = (id: string, min: number, max: number, ok: () => boolean, fire: () => void) => this.rn.push({ id, min, max, at: this.r.range(min, max), ok, fire });
+    N('creak', 26, 80, inH, () => a.play('creak', { pos: near(this.r.range(3, 6), this.r.pick([0, 2.6])), gain: 0.35, bus: 'amb' })); N('pipeHouse', 45, 130, inH, () => a.play('pipe', { pos: [HX(8.1), HY(this.r.range(0.4, 4)), HZ(0.6)], gain: 0.22, bus: 'amb', rate: 0.8 })); N('branch', 18, 60, () => out() && at().pos.x > -90, () => a.play('branch', { pos: near(this.r.range(9, 20), 1), gain: 0.4, bus: 'amb' })); N('groan', 20, 58, hg, () => a.play('groan', { pos: [this.r.range(-120, -94), 2, this.r.range(-195, -181)], gain: 0.6, ref: 4, bus: 'amb' })); N('chain', 28, 85, hg, () => a.play('pipe', { pos: [-109, 0, -190], gain: 0.25, ref: 2.5, rate: 1.4, bus: 'amb' })); N('drip', 1.1, 5.5, hg, () => { const p: [number, number, number] = [this.r.range(-119, -101), HG.water, this.r.range(-194, -182)]; a.play('drip', { pos: p, gain: 0.5, ref: 1.8, bus: 'amb', verb: 0.9 }); this.onDrip(p[0], p[2]); }); N('dripHouse', 4, 11, () => at().room === 'bath' || at().room === 'kitchen', () => a.play('drip', { pos: at().room === 'bath' ? [HX(12.3), HY(3.2), HZ(7)] : [HX(10.4), HY(1), HZ(8.4)], gain: 0.25, bus: 'amb' })); N('neon', 9, 30, () => L.power.station && at().pos.x > 25, () => a.play('neon', { pos: [38, 2.9, 1.2], gain: 0.5, bus: 'amb' })); N('gust', 24, 70, () => env.cur.wind > 0.5 && inH(), () => a.play('shutter', { pos: [HX(0.1), HY(3.9), HZ(2.4)], gain: 0.2 * env.cur.wind, bus: 'amb' })); N('engine', 90, 240, () => out() && at().pos.x > -20, () => a.play('car', { pos: [110, 0, 60], gain: 0.3, ref: 8, max: 300, fade: 2.5, bus: 'amb' }));
+  }
+  onDrip: (x: number, z: number) => void = () => {};
+  update(dt: number) {
+    if (!this.enabled || !this.a.ctx) return; this.t += dt; const { pos, room } = this.where(), e = this.env.cur, ins = room !== '' && room !== 'canopy', hgr = ['hangar', 'cold', 'coop', 'hgRadio'].includes(room), q = 1 - this.quiet; const west = smooth(40, -95, pos.x); const opens = ['front', 'back'].reduce((s, d) => { const o = this.w.doors.get(d)!; return s + o.open * clamp(1 - Math.hypot(o.x - pos.x, o.z - pos.z) / 9); }, 0);
+    const T: Record<string, number> = { sea: (0.12 + 0.85 * west ** 1.5) * (ins ? (hgr ? 0.55 : 0.17 + 0.4 * opens) : 1) * (0.55 + 0.45 * e.swell), wind: clamp(e.wind * 0.6) * (ins ? (hgr ? 0.4 : 0.26 + 0.4 * opens) : 1), rain: e.rain * (ins ? (hgr ? 0.12 : 0.22 + 0.5 * opens) : 0.85), rain_metal: e.rain * (hgr ? 0.75 : room === 'shed' || room === 'canopy' ? 0.7 : ins ? 0.05 : 0) };
+    for (const [k, b] of Object.entries(this.beds)) { b.t = T[k] * q; b.g = damp(b.g, b.t, 1.6, dt); if (b.g > 0.004 && !b.h) { b.h = this.a.play(k, { loop: true, gain: 0.0001, bus: 'amb', offset: this.r.range(0, 9) }); } if (b.h) b.h.gain(b.g, 0.15); }
+    for (const m of this.em) { const d = Math.hypot(m.pos[0] - pos.x, m.pos[1] - pos.y, m.pos[2] - pos.z), on = m.on() && d < m.near; if (on && !m.h) m.h = this.a.play(m.id, { pos: m.pos, loop: true, gain: m.g, ref: m.ref, bus: 'amb', fade: 0.7, offset: this.r.range(0, 3) }); else if (!on && m.h) { m.h.stop(m.on() ? 0.6 : 0.25); m.h = null; } }
+    for (const r of this.rn) { r.at -= dt; if (r.at <= 0) { r.at = this.r.range(r.min, r.max); if (r.ok() && this.r.next() < q) r.fire(); } }
+    // Horloge murale de la cuisine : tic-tac réel
+    this.tick += dt; if (this.tick >= 1) { this.tick -= 1; this.tk ^= 1; if (Math.hypot(HX(8.1) - pos.x, HZ(5.95) - pos.z) < 11 && Math.abs(pos.y - HY(0)) < 1.5) this.a.play('tick_' + this.tk, { pos: [HX(8.15), HY(1.95), HZ(5.95)], gain: 0.3, ref: 1, bus: 'amb', jitter: 0 }); }
+  }
+  stop() { for (const b of Object.values(this.beds)) { b.h?.stop(0.8); b.h = null; b.g = 0; } for (const m of this.em) { m.h?.stop(0.4); m.h = null; } }
+}
