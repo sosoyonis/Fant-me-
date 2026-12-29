@@ -8,7 +8,7 @@ type P3 = [number, number, number];
 const SHOP: P3 = [39.2, 0.15, -0.35], WIN: P3 = [HX(2.9), HY(1.5), HZ(8.82)], inside = (g: Game) => g.room !== '' && g.room !== 'shed' && g.player.pos.z < -141.3 && Math.abs(g.player.pos.x + 59.5) < 7;
 /** Premier jour : plus rien à manger. Aller à pied à la station, tomber sur elle, rentrer avec elle dans le dos. */
 export async function groceries(g: Game) {
-  const { tl, au, st, stop: a } = g, F = g.wd.doors.get('front')!; if (st.is('courses')) return; const done = g.flag('j_bouffe');
+  const { tl, au, st, stop: a } = g, F = g.wd.doors.get('front')!; if (st.is('courses')) return; g.point('courses'); const done = g.flag('j_bouffe');
   await tl.wait(1); g.think('Les placards sont vides. Je n’ai rien mangé depuis hier.'); st.set('dehors'); F.locked = '';
   try {
     if (!done()) {
