@@ -33,7 +33,7 @@ export const CHOICES: Record<string, [string, number][]> = {
 export const LIEN = 4, PIEGE = 4;
 export function tally(f: Record<string, Flag>) { let lien = 0, piege = 0; const said: string[] = []; for (const [k, o] of Object.entries(CHOICES)) { const v = f['ch_' + k]; if (typeof v !== 'number' || !o[v]) continue; said.push(o[v][0]); if (o[v][1] > 0) lien++; else if (o[v][1] < 0) piege++; } return { lien, piege, said }; }
 /** Détermine la fin à partir de tous les choix de la partie (fonction pure, testée). */
-export type EndingId = 'toutvabien' | 'mareehaute' | 'quarantesept' | 'preuves' | 'signal';
+export type EndingId = 'toutvabien' | 'mareehaute' | 'quarantesept' | 'preuves' | 'signal' | 'demitour';
 export function resolveEnding(f: { openedHerve: boolean; eliseFreed: boolean; tapeBroadcast: boolean; lien: number; piege: number }): EndingId {
   if (f.openedHerve || f.piege >= PIEGE) return 'toutvabien';
   if (f.eliseFreed) return f.tapeBroadcast && f.lien >= LIEN ? 'signal' : 'preuves';

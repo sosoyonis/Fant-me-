@@ -2,10 +2,11 @@ import type { Game } from '../core/game';
 import { tally, type EndingId } from '../save/state';
 import { ENDINGS } from './content';
 import { CREDITS } from '../ui/ui';
-/** Cinq épilogues, selon la porte ouverte, Élise et la bande. */
+/** Cinq épilogues et une fin secrète, selon la porte ouverte, Élise et la bande. */
 export async function endings(g: Game, id: EndingId) {
   const { tl, au, ui, st } = g; st.set('ended'); g.cut = true; g.player.frozen = true; g.objective(''); g.dir.quiet = true; g.dir.floor = 0; g.dir.tension = 30; const card = async (h: string, p: string, s: number) => { ui.card(h, p); await tl.wait(s); ui.card(''); await tl.wait(1.5); };
   if (id === 'toutvabien') { if (st.is('piege')) { await g.black(0.3); await card('', 'Il avait la clé.\nVous lui aviez dit tout le reste.', 5); } au.play('impact', { gain: 1 }); await g.black(0.5); g.fl.on = false; await tl.wait(3); g.music.mood = 'none'; g.amb.quiet = 0.9; await card('', 'lundi 18 novembre, 08:12\n\nDe : Camille\nÀ : Maman', 5); au.play('notif', { gain: 0.7 }); await card('', '« Bonsoir Maman. Tout va bien. »', 4.5); au.play('notif', { gain: 0.7 }); await card('', '« Je reste quelques jours de plus. La maison est très agréable. »', 5.5); au.play('notif', { gain: 0.7 }); await card('', '« Ne m’attendez pas. »', 5); }
+  else if (id === 'demitour') { g.music.mood = 'end'; g.amb.quiet = 0.7; await card('', 'Le lendemain matin.\nCent douze kilomètres plus loin.', 5); await g.say('news_dead', { fx: 'radio' }); await tl.wait(1.5); await card('', 'Elle frappait encore à minuit.\nVous étiez la seule attendue dans cette maison.', 6); await card('', 'La voix vous avait dit de partir.\nElle ne vous avait pas dit pourquoi.', 6); au.play('notif', { gain: 0.7 }); await card('', 'De : Élise\n\n« La maison est toujours libre. »', 6); }
   else {
     const h = au.play('heli', { loop: true, gain: 0.02, bus: 'sfx' }); h.gain(0.55, 5); g.env.go('dawn', 16); await tl.wait(5); await g.black(3.5); h.gain(0.15, 2); g.music.mood = 'end'; g.amb.quiet = 0.5; await tl.wait(2); h.stop(4);
     if (id === 'mareehaute') { await card('', 'Pleine mer, 4 h 12.', 4); await g.say('news_dead', { fx: 'radio' }); await tl.wait(1); g.sos([g.player.pos.x + 2, g.player.pos.y, g.player.pos.z], 0.25); await tl.wait(8); await card('', 'Vous saviez qu’on frappait.', 5); }

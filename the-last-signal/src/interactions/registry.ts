@@ -4,6 +4,7 @@ import type { Game } from '../core/game';
 import { HX, HY, HZ } from '../world/house';
 import { HG } from '../world/hangar';
 import { terrainHeight } from '../world/terrain';
+import { askLeave } from '../narrative/leave';
 import { registerDays, syncDays } from '../narrative/days';
 import { wifiOk } from '../narrative/content';
 
@@ -23,7 +24,8 @@ export function registerInteractions(g: Game) {
   // ——— Voiture et station ———
   const car = g.it('car'); wd.scene.add(car); const seat = new THREE.Object3D(); seat.position.set(-0.62, 0.95, 0.1); car.add(seat); const rad = new THREE.Object3D(); rad.position.set(0, 0.78, -0.53); car.add(rad);
   wd.interact({ id: 'carRadio', x: 0, y: 0, z: 0, w: 0.3, hh: 0.2, d: 0.14, follow: rad, label: () => (st().is('radioOff') ? 'Allumer la radio' : 'Couper la radio'), enabled: () => !!g.seat && !st().is('parked'), use: () => { st().set('radioOff', !st().is('radioOff')); au.play('switch', { gain: 0.6 }); } });
-  wd.interact({ id: 'carOut', x: 0, y: 0, z: 0, w: 0.5, hh: 0.8, d: 1.2, follow: seat, label: 'Sortir de la voiture', enabled: () => !!g.seat && st().is('parked'), use: () => st().set('outCar') });
+  wd.interact({ id: 'carOut', x: 0, y: 0, z: 0, w: 0.5, hh: 0.8, d: 1.2, follow: seat, label: 'Sortir de la voiture', enabled: () => !!g.seat && st().is('parked') && !st().is('outCar'), use: () => st().set('outCar') });
+  wd.interact({ id: 'carIn', x: PARK.x - 0.85, y: 0.95, z: PARK.z + 0.1, w: 0.4, hh: 0.9, d: 1.3, hold: 0.8, label: 'Remonter dans la voiture', enabled: () => !g.seat && !g.cut && st().d.chapter === 1 && st().is('warned') && st().is('outCar'), use: () => { g.tl.run(() => askLeave(g)); } });
   const cb = g.phys.addBox(PARK.x, 0.7, PARK.z, 1.66, 1.4, 4.2, { surface: 'metal', tag: 'car' });
   box('hatch', { x: PARK.x, y: 1.0, z: PARK.z + 2.05, w: 1.3, hh: 0.9, d: 0.4, label: 'Ouvrir le coffre', enabled: () => st().is('parked') && !st().is('hatchOpen') && !g.seat, use: () => { st().set('hatchOpen'); au.play('door_metal', { pos: [PARK.x, 1, PARK.z + 2], gain: 0.5, rate: 1.4 }); const h = g.it('hatch'); inter.tween(0.9, (k) => { h.rotation.x = -1.45 * k * k * (3 - 2 * k); }); } });
   wd.interact({ id: 'bag', x: 0, y: 0, z: 0, w: 0.7, hh: 0.4, d: 0.5, follow: g.it('bag'), reach: 2.3, label: 'Prendre mon sac', enabled: () => st().is('hatchOpen') && !st().has('bag') && !st().is('bagPlaced'), use: () => { st().give('bag'); inter.take('bag', g.cam, () => g.sync()); } });

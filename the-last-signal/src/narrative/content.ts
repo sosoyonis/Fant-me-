@@ -108,7 +108,7 @@ export const CLUES: Record<string, string> = {
 };
 export const CHAPTERS: { n: number; title: string; time: string }[] = [{ n: 1, title: 'Le trajet', time: '17 h 08' }, { n: 2, title: 'La maison', time: '18 h 10' }, { n: 3, title: "Quelqu'un dehors", time: '21 h 40' }, { n: 4, title: 'La panne', time: '23 h 50' }, { n: 5, title: 'Le hangar maritime', time: '01 h 30' }, { n: 6, title: 'Le dernier signal', time: '03 h 20' }];
 export const ENDINGS: Record<string, { title: string; line: string }> = {
-  toutvabien: { title: 'Tout va bien', line: "Vous avez ouvert la porte." }, mareehaute: { title: 'Marée haute', line: "Les secours sont arrivés. La mer aussi." }, quarantesept: { title: 'Quarante-sept minutes', line: 'La vérité, avec une nuit de retard.' }, preuves: { title: 'Faute de preuves', line: 'Élise est vivante. Lui est rentré chez lui.' }, signal: { title: 'Le dernier signal', line: 'Cette fois, quelqu’un a répondu.' },
+  toutvabien: { title: 'Tout va bien', line: "Vous avez ouvert la porte." }, mareehaute: { title: 'Marée haute', line: "Les secours sont arrivés. La mer aussi." }, quarantesept: { title: 'Quarante-sept minutes', line: 'La vérité, avec une nuit de retard.' }, preuves: { title: 'Faute de preuves', line: 'Élise est vivante. Lui est rentré chez lui.' }, signal: { title: 'Le dernier signal', line: 'Cette fois, quelqu’un a répondu.' }, demitour: { title: 'Demi-tour', line: 'Fin secrète. Vous avez écouté la voix. Elle, personne ne l’a écoutée.' },
 };
 /** Mot de passe Wi-Fi : tolérant aux accents, espaces et majuscules. */
 export const wifiOk = (s: string) => ['astree1998', 'lastree1998'].includes(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''));

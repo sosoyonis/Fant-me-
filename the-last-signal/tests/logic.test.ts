@@ -30,7 +30,7 @@ describe('sauvegardes', () => {
   it('survit à un stockage plein', () => { const s = new SaveManager({ getItem: () => null, setItem: () => { throw new Error('quota'); }, removeItem: () => {} }); expect(s.auto(freshData())).toBe(false); });
 });
 describe('fins', () => {
-  it('chaque fin est atteignable', () => { const r = new Set<string>(); for (const a of [false, true]) for (const b of [false, true]) for (const c of [false, true]) r.add(resolveEnding({ openedHerve: a, eliseFreed: b, tapeBroadcast: c, lien: 4, piege: 0 })); expect([...r].sort()).toEqual(Object.keys(ENDINGS).sort()); });
+  it('chaque fin est atteignable', () => { const r = new Set<string>(); for (const a of [false, true]) for (const b of [false, true]) for (const c of [false, true]) r.add(resolveEnding({ openedHerve: a, eliseFreed: b, tapeBroadcast: c, lien: 4, piege: 0 })); expect([...r].sort()).toEqual(Object.keys(ENDINGS).filter((e) => e !== 'demitour').sort()); });
   it('ouvrir à Hervé l’emporte sur tout', () => { expect(resolveEnding({ openedHerve: true, eliseFreed: true, tapeBroadcast: true, lien: 9, piege: 0 })).toBe('toutvabien'); });
   it('les premiers choix changent la fin', () => { const f = { openedHerve: false, eliseFreed: true, tapeBroadcast: true }; expect(resolveEnding({ ...f, lien: 4, piege: 0 })).toBe('signal'); expect(resolveEnding({ ...f, lien: 3, piege: 0 })).toBe('preuves'); expect(resolveEnding({ ...f, lien: 4, piege: 4 })).toBe('toutvabien'); expect(tally({ ch_car: 0, ch_ferme: 1, ch_visite: 0, ch_remise: 1 }).piege).toBe(4); expect(tally({ ch_phone: 0, ch_maman: 0, ch_lampe: 1, x: 3 })).toMatchObject({ lien: 2, piege: 0 }); });
 });
