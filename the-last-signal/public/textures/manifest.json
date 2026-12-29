@@ -1,88 +1,294 @@
 {
  "granite": {
-  "map": "granite_col.webp",
-  "normal": "granite_nor.webp",
-  "orm": "granite_orm.webp"
+  "sheet": "granite.webp"
  },
  "rock": {
-  "map": "rock_col.webp",
-  "normal": "rock_nor.webp",
-  "orm": "rock_orm.webp",
+  "sheet": "rock.webp",
   "repeat": 2
  },
  "slate": {
-  "map": "slate_col.webp",
-  "normal": "slate_nor.webp",
-  "orm": "slate_orm.webp"
+  "sheet": "slate.webp"
  },
  "concrete": {
-  "map": "concrete_col.webp",
-  "normal": "concrete_nor.webp",
-  "orm": "concrete_orm.webp"
+  "sheet": "concrete.webp"
  },
  "concreteWet": {
-  "map": "concreteWet_col.webp",
-  "normal": "concreteWet_nor.webp",
-  "orm": "concreteWet_orm.webp"
+  "sheet": "concreteWet.webp"
  },
  "asphalt": {
-  "map": "asphalt_col.webp",
-  "normal": "asphalt_nor.webp",
-  "orm": "asphalt_orm.webp"
+  "sheet": "asphalt.webp"
  },
  "ground": {
-  "map": "ground_col.webp",
-  "normal": "ground_nor.webp",
-  "orm": "ground_orm.webp"
+  "sheet": "ground.webp"
  },
  "gravel": {
-  "map": "gravel_col.webp",
-  "normal": "gravel_nor.webp",
-  "orm": "gravel_orm.webp"
+  "sheet": "gravel.webp"
  },
  "bark": {
-  "map": "bark_col.webp",
-  "normal": "bark_nor.webp",
-  "orm": "bark_orm.webp"
+  "sheet": "bark.webp"
  },
  "floorOak": {
-  "map": "floorOak_col.webp",
-  "normal": "floorOak_nor.webp",
-  "orm": "floorOak_orm.webp"
+  "sheet": "floorOak.webp"
  },
  "floorPine": {
-  "map": "floorPine_col.webp",
-  "normal": "floorPine_nor.webp",
-  "orm": "floorPine_orm.webp"
+  "sheet": "floorPine.webp"
  },
  "planksGrey": {
-  "map": "planksGrey_col.webp",
-  "normal": "planksGrey_nor.webp",
-  "orm": "planksGrey_orm.webp"
+  "sheet": "planksGrey.webp"
  },
  "woodRaw": {
-  "map": "woodRaw_col.webp",
-  "normal": "woodRaw_nor.webp",
-  "orm": "woodRaw_orm.webp"
+  "sheet": "woodRaw.webp"
  },
  "woodDark": {
-  "map": "woodDark_col.webp",
-  "normal": "woodDark_nor.webp",
-  "orm": "woodDark_orm.webp"
+  "sheet": "woodDark.webp"
  },
  "woodMid": {
-  "map": "woodMid_col.webp",
-  "normal": "woodMid_nor.webp",
-  "orm": "woodMid_orm.webp"
+  "sheet": "woodMid.webp"
  },
  "plasterBlue": {
-  "map": "plasterBlue_col.webp",
-  "normal": "plasterBlue_nor.webp",
-  "orm": "plasterBlue_orm.webp"
+  "sheet": "plasterBlue.webp"
  },
  "rust": {
-  "map": "rust_col.webp",
-  "normal": "rust_nor.webp",
-  "orm": "rust_orm.webp"
+  "sheet": "rust.webp"
+ },
+ "plasterWhite": {
+  "sheet": "plasterWhite.webp",
+  "baked": true
+ },
+ "plasterDirty": {
+  "sheet": "plasterDirty.webp",
+  "baked": true
+ },
+ "ceiling": {
+  "sheet": "ceiling.webp",
+  "baked": true
+ },
+ "wallpaperGreen": {
+  "sheet": "wallpaperGreen.webp",
+  "baked": true
+ },
+ "wallpaperRose": {
+  "sheet": "wallpaperRose.webp",
+  "baked": true
+ },
+ "tileKitchen": {
+  "sheet": "tileKitchen.webp",
+  "baked": true
+ },
+ "tileWhite": {
+  "sheet": "tileWhite.webp",
+  "baked": true
+ },
+ "tileGreen": {
+  "sheet": "tileGreen.webp",
+  "baked": true
+ },
+ "tileShop": {
+  "sheet": "tileShop.webp",
+  "baked": true
+ },
+ "corrugated": {
+  "sheet": "corrugated.webp",
+  "baked": true
+ },
+ "corrugatedRust": {
+  "sheet": "corrugatedRust.webp",
+  "baked": true
+ },
+ "woodPale": {
+  "sheet": "woodPale.webp",
+  "baked": true
+ },
+ "paintWhite": {
+  "sheet": "paintWhite.webp",
+  "baked": true
+ },
+ "paintGreen": {
+  "sheet": "paintGreen.webp",
+  "baked": true
+ },
+ "paintBlue": {
+  "sheet": "paintBlue.webp",
+  "baked": true
+ },
+ "paintRed": {
+  "sheet": "paintRed.webp",
+  "baked": true
+ },
+ "metalGrey": {
+  "sheet": "metalGrey.webp",
+  "baked": true
+ },
+ "metalWhite": {
+  "sheet": "metalWhite.webp",
+  "baked": true
+ },
+ "metalRed": {
+  "sheet": "metalRed.webp",
+  "baked": true
+ },
+ "metalGreen": {
+  "sheet": "metalGreen.webp",
+  "baked": true
+ },
+ "metalYellow": {
+  "sheet": "metalYellow.webp",
+  "baked": true
+ },
+ "metalBlue": {
+  "sheet": "metalBlue.webp",
+  "baked": true
+ },
+ "carGrey": {
+  "sheet": "carGrey.webp",
+  "baked": true
+ },
+ "carBlue": {
+  "sheet": "carBlue.webp",
+  "baked": true
+ },
+ "steel": {
+  "sheet": "steel.webp",
+  "baked": true
+ },
+ "brass": {
+  "sheet": "brass.webp",
+  "baked": true
+ },
+ "chrome": {
+  "sheet": "chrome.webp",
+  "baked": true
+ },
+ "ironDark": {
+  "sheet": "ironDark.webp",
+  "baked": true
+ },
+ "fabricOlive": {
+  "sheet": "fabricOlive.webp",
+  "baked": true
+ },
+ "fabricRust": {
+  "sheet": "fabricRust.webp",
+  "baked": true
+ },
+ "fabricCream": {
+  "sheet": "fabricCream.webp",
+  "baked": true
+ },
+ "fabricBlue": {
+  "sheet": "fabricBlue.webp",
+  "baked": true
+ },
+ "rug": {
+  "sheet": "rug.webp",
+  "baked": true
+ },
+ "runner": {
+  "sheet": "runner.webp",
+  "baked": true
+ },
+ "curtain": {
+  "sheet": "curtain.webp",
+  "baked": true
+ },
+ "leather": {
+  "sheet": "leather.webp",
+  "baked": true
+ },
+ "parka": {
+  "sheet": "parka.webp",
+  "baked": true
+ },
+ "jeans": {
+  "sheet": "jeans.webp",
+  "baked": true
+ },
+ "jacketPale": {
+  "sheet": "jacketPale.webp",
+  "baked": true
+ },
+ "oilskin": {
+  "sheet": "oilskin.webp",
+  "baked": true
+ },
+ "boot": {
+  "sheet": "boot.webp",
+  "baked": true
+ },
+ "skin": {
+  "sheet": "skin.webp",
+  "baked": true
+ },
+ "hair": {
+  "sheet": "hair.webp",
+  "baked": true
+ },
+ "rope": {
+  "sheet": "rope.webp",
+  "baked": true
+ },
+ "ceramic": {
+  "sheet": "ceramic.webp",
+  "baked": true
+ },
+ "ceramicBlue": {
+  "sheet": "ceramicBlue.webp",
+  "baked": true
+ },
+ "plasticBlack": {
+  "sheet": "plasticBlack.webp",
+  "baked": true
+ },
+ "plasticCream": {
+  "sheet": "plasticCream.webp",
+  "baked": true
+ },
+ "plasticRed": {
+  "sheet": "plasticRed.webp",
+  "baked": true
+ },
+ "plasticBlue": {
+  "sheet": "plasticBlue.webp",
+  "baked": true
+ },
+ "plasticGreen": {
+  "sheet": "plasticGreen.webp",
+  "baked": true
+ },
+ "paper": {
+  "sheet": "paper.webp",
+  "baked": true
+ },
+ "cardboard": {
+  "sheet": "cardboard.webp",
+  "baked": true
+ },
+ "bookRed": {
+  "sheet": "bookRed.webp",
+  "baked": true
+ },
+ "bookBlue": {
+  "sheet": "bookBlue.webp",
+  "baked": true
+ },
+ "bookGreen": {
+  "sheet": "bookGreen.webp",
+  "baked": true
+ },
+ "bookTan": {
+  "sheet": "bookTan.webp",
+  "baked": true
+ },
+ "glass": {
+  "sheet": "glass.webp",
+  "baked": true
+ },
+ "glassDirty": {
+  "sheet": "glassDirty.webp",
+  "baked": true
+ },
+ "bulb": {
+  "sheet": "bulb.webp",
+  "baked": true
  }
 }

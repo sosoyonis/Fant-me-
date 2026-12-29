@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { Timeline, Cancelled } from '../src/core/timeline';
-import { DEFAULTS, QUALITY, loadSettings, saveSettings, type Store } from '../src/core/settings';
+import { DEFAULTS, QUALITY, qualityFor, loadSettings, saveSettings, type Store } from '../src/core/settings';
 import { SaveManager, parseSave } from '../src/save/save';
 import { freshData, resolveEnding } from '../src/save/state';
+import { nextIn, stick } from '../src/core/pad';
 import { Physics } from '../src/core/physics';
 import { Nav } from '../src/entities/nav';
 import { pickEvent } from '../src/entities/director';
@@ -49,4 +50,12 @@ describe('contenu', () => {
   it('horloge', () => { expect(clock(17 * 60 + 8)).toBe('17:08'); expect(clock(25 * 60 + 30)).toBe('01:30'); });
   it('chaque réplique a son fichier audio', () => { for (const id of Object.keys(VO)) expect(existsSync(`public/audio/vo/${id}.mp3`), id).toBe(true); });
   it('chaque document mène à un indice existant', () => { for (const d of Object.values(DOCS)) if (d.clue) expect(CLUES[d.clue as keyof typeof CLUES], d.clue).toBeTruthy(); expect(Object.keys(CHAPTERS)).toHaveLength(6); });
+});
+describe('manette', () => {
+  it('ignore la dérive du stick et atteint la pleine vitesse', () => { expect(stick(0.1, 0.05)).toEqual([0, 0]); expect(Math.hypot(...stick(1, 0))).toBeCloseTo(1); expect(Math.hypot(...stick(0.75, 0.75))).toBeCloseTo(1); expect(stick(0.5, 0)[0]).toBeGreaterThan(0.2); expect(stick(NaN, 0)).toEqual([0, 0]); });
+  it('se déplace dans une liste et dans une grille', () => { const g = [0, 1, 2, 3].map((i) => ({ x: (i % 2) * 100, y: Math.floor(i / 2) * 50, w: 80, h: 40 })); expect(nextIn(g, 0, 1, 0)).toBe(1); expect(nextIn(g, 0, 0, 1)).toBe(2); expect(nextIn(g, 3, -1, 0)).toBe(2); expect(nextIn(g, 3, 0, 1)).toBe(3); expect(nextIn(g, -1, 0, 1)).toBe(0); });
+  it('ne saute pas un petit interrupteur placé sur le côté', () => { const l = [{ x: 600, y: 0, w: 300, h: 20 }, { x: 850, y: 45, w: 46, h: 24 }, { x: 600, y: 90, w: 300, h: 20 }]; expect(nextIn(l, 0, 0, 1)).toBe(1); expect(nextIn(l, 1, 0, 1)).toBe(2); expect(nextIn(l, 2, 0, -1)).toBe(1); });
+});
+describe('qualité de départ', () => {
+  it('reste prudente sur puce intégrée et console', () => { const a = (s: string) => `ANGLE (X, ${s} Direct3D11 vs_5_0 ps_5_0, D3D11)`; expect(qualityFor(a('Intel(R) UHD Graphics 620'))).toBe('low'); expect(qualityFor(a('AMD Radeon(TM) Graphics'))).toBe('low'); expect(qualityFor(a('Intel(R) Iris(R) Xe Graphics'))).toBe('medium'); expect(qualityFor(a('NVIDIA GeForce RTX 3060'))).toBe('high'); expect(qualityFor(a('AMD Radeon RX 6600'))).toBe('high'); expect(qualityFor('AMD', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox Series X) Edg/120')).toBe('low'); });
 });

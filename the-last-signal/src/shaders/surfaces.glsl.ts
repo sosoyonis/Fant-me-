@@ -107,5 +107,5 @@ void surf(vec2 uv, out vec3 A, out float R, out float M, out float H, out float 
 void main(){ vec3 A,B;float R,M,H,O,h1,h2,h3,h4,t; surf(vUv,A,R,M,H,O); vec2 e=vec2(uTexel,0.);
  surf(vUv+e.xy,B,t,t,h1,t); surf(vUv-e.xy,B,t,t,h2,t); surf(vUv+e.yx,B,t,t,h3,t); surf(vUv-e.yx,B,t,t,h4,t);
  vec3 n=normalize(vec3((h2-h1)*uBump,(h4-h3)*uBump,1.));
- o0=vec4(clamp(A,0.,1.),clamp(H,0.,1.)); o1=vec4(n*.5+.5,1.); o2=vec4(clamp(O,0.,1.),clamp(R,.04,1.),clamp(M,0.,1.),1.); }`;
+ o0=vec4(clamp(A,0.,1.),1.); o1=vec4(n*.5+.5,1.); o2=vec4(clamp(O,0.,1.),clamp(R,.04,1.),clamp(M,0.,1.),1.); }`;
 export const surfaceVert = /* glsl */ `in vec3 position; out vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`;

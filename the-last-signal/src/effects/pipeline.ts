@@ -37,6 +37,12 @@ export class Pipeline {
     let x = w, y = h; for (let i = 0; i < this.q.bloomLevels; i++) { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); this.mips.push(new THREE.WebGLRenderTarget(x, y, hf)); this.ups.push(new THREE.WebGLRenderTarget(x, y, hf)); } this.first = true;
   }
   private dispose() { for (const t of [this.scene, this.half, this.half2, this.vol, this.comp, this.mb, ...this.mips, ...this.ups]) { t?.depthTexture?.dispose(); t?.dispose(); } this.mips = []; this.ups = []; }
+  /** Compile en parallèle les matériaux du monde et les passes, avec les mêmes cibles qu'au rendu. */
+  async compile(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
+    const r = this.r, g = new THREE.PlaneGeometry(), wait: Promise<unknown>[] = [], on = (t: THREE.WebGLRenderTarget | null, s: THREE.Scene) => { r.setRenderTarget(t); wait.push(r.compileAsync(s, cam)); };
+    on(this.scene, scene); const a = new THREE.Scene(), b = new THREE.Scene(); for (const [k, m] of Object.entries(this.m)) if ((k !== 'ao' && k !== 'aob') || this.q.ao) (k === 'fin' ? b : a).add(new THREE.Mesh(g, m));
+    on(this.comp, a); on(null, b); await Promise.all(wait);
+  }
   private pass(m: string, out: THREE.WebGLRenderTarget | null) { this.quad.material = this.m[m]; this.r.setRenderTarget(out); this.quad.render(this.r); }
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, env: Environment, lamps: LampManager, dt: number) {
     const r = this.r, c = this.cam, s = this.state, q = this.q; this.frame = (this.frame + 1) % 64;

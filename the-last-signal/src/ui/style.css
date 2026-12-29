@@ -29,3 +29,5 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:
 
 #ui:has(.scr.main) .subs,#ui:has(.scr.dimbg) .subs{visibility:hidden}
 .ms .m img{display:block;width:100%;border-radius:8px;margin-bottom:4px}
+.osk,.fpad{display:none}.pad .fkey{display:none}.pad .fpad{display:block}.pad .osk{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:12px}.osk button{background:#16181b;border:1px solid var(--line);border-radius:3px;height:36px;cursor:pointer}
+.pad{cursor:none}.pad .pf{outline:2px solid var(--amber);outline-offset:3px}.pad .lnk.pf{color:#fff;padding-left:14px;outline:0}.pad .lnk.pf::before{content:"";position:absolute;left:0;top:50%;width:6px;height:1px;background:var(--amber)}

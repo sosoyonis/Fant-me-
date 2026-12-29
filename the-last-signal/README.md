@@ -46,6 +46,23 @@ Si le jeu rame, passez en qualité « Faible » dans les paramètres, ou ajoutez
 | Molette | régler le poste radio |
 | Échap | pause, retour |
 
+### Manette
+
+Xbox, PlayStation et compatibles. Appuyez sur un bouton : l'affichage s'adapte.
+
+| Bouton (Xbox / PlayStation) | Action |
+|---|---|
+| Stick gauche, stick droit | marcher, regarder |
+| Clic du stick gauche ou LT / L2 | courir |
+| A / croix ou RT / R2 | agir ; maintenir pour les leviers et manivelles |
+| B / rond | s'accroupir ; retour dans les menus et le téléphone |
+| X / carré | lampe |
+| Y / triangle | téléphone |
+| Croix haut ou View / Share | carnet |
+| Croix bas | revoir l'objectif |
+| Croix gauche, droite ou stick gauche | régler le poste radio |
+| Menu / Options | pause |
+
 La partie se sauvegarde toute seule (position, portes, objets, messages, indices, décisions) dans le stockage local du navigateur.
 
 ## Organisation
@@ -71,24 +88,24 @@ La physique est écrite pour le jeu (boîtes orientées, terrain, lancer de rayo
 
 ## Textures
 
-Dix-sept matériaux (pierre, ardoise, béton, asphalte, sol forestier, gravier, écorce, planchers, bois, rouille…) utilisent des photos PBR de [Poly Haven](https://polyhaven.com), recolorées pour le jeu. Les autres sont calculés au chargement par des shaders. Si un fichier manque, sa version calculée prend le relais.
+Les textures sont livrées déjà calculées dans `public/textures/`, une planche par matériau (couleur, normale, puis occlusion/rugosité/métal, empilées de haut en bas). Dix-sept viennent de photos [Poly Haven](https://polyhaven.com) recolorées, les autres sont les surfaces originales du jeu.
 
 Pour en changer :
 
-- **Avec le script** : modifier la table `SETS` de `tools/textures.py`, puis lancer `python3 tools/textures.py` (demande Pillow et numpy).
-- **À la main** : copier les images dans `public/textures/` et les déclarer dans `public/textures/manifest.json` :
+- **Avec les scripts** : modifier `SETS` dans `tools/textures.py`, lancer `python3 tools/textures.py` (Pillow et numpy), puis `npm run dev` et `node tools/bake.mjs` (Playwright).
+- **À la main** : copier trois images dans `public/textures/` et remplacer l'entrée du matériau dans `manifest.json` :
 
 ```json
-{ "tileKitchen": { "map": "carreaux_couleur.jpg", "normal": "carreaux_normale.jpg", "orm": "carreaux_orm.jpg", "repeat": 1 } }
+{ "tileKitchen": { "map": "couleur.jpg", "normal": "normale.jpg", "orm": "arm.jpg", "repeat": 1 } }
 ```
 
-`orm` contient l'occlusion (rouge), la rugosité (vert) et le métal (bleu) ; les fichiers « arm » de Poly Haven conviennent tels quels. Les normales sont au format OpenGL. JPG, PNG, WebP et KTX2 sont acceptés. Les noms de matériaux sont dans `src/world/materials.ts`.
+Les fichiers « arm » de Poly Haven conviennent tels quels pour `orm`. Les normales sont au format OpenGL. JPG, PNG, WebP et KTX2 sont acceptés. Les noms sont dans `src/world/materials.ts`. Si un fichier manque, le jeu recalcule la surface au démarrage ; c'est lent sous Windows.
 
 ## Crédits et licences
 
 | Ressource | Origine |
 |---|---|
-| Histoire, textes, code, décors, personnages, affiches, textures calculées | création originale pour ce projet |
+| Histoire, textes, code, décors, personnages, affiches, textures originales | création originale pour ce projet |
 | Textures photographiées (`public/textures`) | Poly Haven, CC0 ; la liste exacte est dans `tools/textures.py` |
 | Voix | voix de synthèse ElevenLabs |
 | Bruitages (`public/audio/sfx`) | générés avec ElevenLabs pour ce jeu |
@@ -105,9 +122,10 @@ Machine de test : conteneur Linux, 4 cœurs, sans carte graphique (rendu logicie
 | Vérification | Résultat |
 |---|---|
 | Types TypeScript stricts, construction Vite | sans erreur |
-| Tests unitaires (sauvegardes, fins, réglages, chronologie, directeur, physique, navigation, contenu) | 22 sur 22 |
+| Tests unitaires (sauvegardes, fins, réglages, chronologie, directeur, physique, navigation, contenu) | 26 sur 26 |
 | Robot, parties complètes du menu au générique | 5 fins sur 5, aucune erreur en console |
 | Pause, quitter, recharger la page, « Continuer » | position, porte, volet, lampe, objectif et messages retrouvés |
+| Manette simulée (`node tools/pad.mjs`) | 17 points sur 17 : menus, marche, téléphone, documents, leviers, radio, Wi-Fi, vibrations |
 | Sons | 168 chargés, aucun manquant, signal mesuré en sortie |
 | Images relues | six chapitres, trois personnages, menus, téléphone, qualités Faible, Moyen, Élevé et Ultra |
 
@@ -120,8 +138,9 @@ Pour le relancer ailleurs : `npm i -D playwright && npx playwright install chrom
 - **Aucun humain n'a encore joué une partie entière.** Le robot, qui connaît tout le trajet, met environ 21 minutes. La durée visée de 45 à 75 minutes est une estimation pour quelqu'un qui cherche, lit et hésite.
 - **Les 60 images par seconde ne sont pas mesurées** : il n'y avait pas de carte graphique. En vue ordinaire le jeu dessine 170 à 1 000 appels et 0,6 à 2,2 millions de triangles, ombres comprises. La résolution dynamique est active par défaut.
 - **Testé seulement dans Chromium.** Firefox et Safari ne l'ont pas été.
-- Les textures calculées (papier peint, enduit, tissus) sont moins fines que les photos quand on colle le nez dessus.
+- Les surfaces originales (papier peint, enduit, tissus) sont moins fines que les photos quand on colle le nez dessus.
 - Les personnages sont modelés par calcul : crédibles dans l'ombre et à quelques mètres, simples en gros plan. Leurs lèvres ne bougent pas.
-- Clavier et souris uniquement : ni manette, ni mobile.
+- **Manette** : testée avec une manette simulée, pas encore avec une vraie. Pas de version mobile.
+- **Xbox** : prévu pour le navigateur Edge de la console, mais jamais essayé dessus.
 - Le jeu est en français seulement.
 - Un tremblement ou un scintillement léger reste possible sur les rideaux et tissus vus de loin.

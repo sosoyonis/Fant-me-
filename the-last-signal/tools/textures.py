@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Prépare les textures Poly Haven (CC0) du jeu : téléchargement, accord des couleurs, WebP, manifeste.
+Lancer ensuite tools/bake.mjs, qui ajoute les matériaux calculés.
 Usage : python3 tools/textures.py [dossier_cache]   (demande Pillow et numpy)
 """
 import io, json, os, sys, urllib.request
@@ -58,9 +59,10 @@ def one(item):
         diff, arm = diff.transpose(Image.ROTATE_90), arm.transpose(Image.ROTATE_90)
         n = np.asarray(nor.transpose(Image.ROTATE_90)).astype(int)
         nor = Image.fromarray(np.stack([255 - n[..., 1], n[..., 0], n[..., 2]], -1).astype('uint8'))
-    for k, im, q in (('col', diff, 82), ('nor', nor, 84), ('orm', arm, 78)):
-        im.save(os.path.join(OUT, f'{name}_{k}.webp'), quality=q, method=5)
-    e = {'map': f'{name}_col.webp', 'normal': f'{name}_nor.webp', 'orm': f'{name}_orm.webp'}
+    w = diff.width; sheet = Image.new('RGB', (w, w * 3))
+    for k, im in enumerate((diff, nor, arm)): sheet.paste(im, (0, k * w))
+    sheet.save(os.path.join(OUT, f'{name}.webp'), quality=84, method=5)
+    e = {'sheet': f'{name}.webp'}
     if rep != 1: e['repeat'] = rep
     return name, e
 

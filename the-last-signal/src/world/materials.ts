@@ -207,7 +207,8 @@ export class Materials {
   private maps = new Map<string, MapSet>();
   private quad = new FullScreenQuad();
   private progs = new Map<string, THREE.RawShaderMaterial>();
-  overrides: Record<string, Partial<Record<'map' | 'normal' | 'orm', string>> & { repeat?: number }> = {};
+  overrides: Record<string, Partial<Record<'map' | 'normal' | 'orm', string>> & { sheet?: string; repeat?: number }> = {};
+  readonly names = Object.keys(MATS) as MatName[];
   private targets = new Map<string, THREE.WebGLRenderTarget>();
   constructor(private r: THREE.WebGLRenderer, public hiRes = 1024, public loRes = 512, public aniso = 8) { G.uNoise.value = this.noiseTex(); }
 
@@ -252,7 +253,7 @@ export class Materials {
     const d = matDef(name), s = this.bake(name, d);
     const m = new THREE.MeshStandardMaterial({ map: s.map, normalMap: s.normal, aoMap: s.orm, roughnessMap: s.orm, metalnessMap: s.orm, metalness: d.metal ?? 1, roughness: d.rough ?? 1, side: d.double ? THREE.DoubleSide : THREE.FrontSide });
     m.normalScale.setScalar(d.n ?? 1); m.name = name; m.envMapIntensity = 1;
-    if (d.glass) { m.transparent = true; m.opacity = 0.28; m.depthWrite = false; m.aoMap = null; m.metalness = 0; }
+    if (d.glass) { m.transparent = true; m.opacity = 0.14; m.depthWrite = false; m.aoMap = null; m.metalness = 0; }
     if (d.emissive !== undefined) { m.emissive.set(d.emissive); m.emissiveIntensity = d.ei ?? 1; }
     patchMaterial(m, d); this.cache.set(name, m); return m;
   }
@@ -265,16 +266,27 @@ export class Materials {
     if (o.emissive) { m.emissive.set(0xffffff); m.emissiveMap = tex; m.emissiveIntensity = o.emissive; }
     return patchMaterial(m, {});
   }
-  /** Remplace une texture procédurale par un fichier (voir public/textures/manifest.json). */
-  async loadOverrides(load: (url: string) => Promise<THREE.Texture>) {
-    await Promise.all(Object.entries(this.overrides).map(async ([name, o]) => {
-      const m = this.cache.get(name) ?? (name in MATS ? this.get(name as MatName) : null); if (!m) return;
-      const res = matDef(name as MatName).hi ? this.hiRes : this.loRes, get = (u?: string) => (u ? load(u).then((t) => this.fit(t, res)) : null);
-      let l: (THREE.Texture | null)[]; try { l = await Promise.all([get(o.map), get(o.normal), get(o.orm)]); } catch (e) { console.warn('Texture de remplacement ignorée :', name, e); return; }
-      for (const t of l) if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = this.aniso; t.repeat.setScalar(o.repeat ?? 1); }
-      const [c, n, r] = l; if (c) { c.colorSpace = THREE.SRGBColorSpace; m.map = c; } if (n) m.normalMap = n; if (r) { m.aoMap = m.roughnessMap = m.metalnessMap = r; }
-      if (c && n && r) { this.targets.get(name)?.dispose(); this.targets.delete(name); this.maps.set(name, { map: c, normal: n, orm: r }); } m.needsUpdate = true;
+  /**
+   * Charge les textures déjà calculées (public/textures/manifest.json), avant la création des matériaux.
+   * `sheet` : une image contenant couleur, normale et orm empilées ; sinon trois fichiers `map`, `normal`, `orm`.
+   * Un matériau absent ou illisible est recalculé par shader : c'est lent sous Windows, donc réservé au secours.
+   */
+  async loadOverrides(load: (url: string) => Promise<THREE.Texture>, progress: (k: number) => void = () => {}) {
+    const list = Object.entries(this.overrides).filter(([n]) => n in MATS); let n = 0;
+    const again = async (u: string) => { try { return await load(u); } catch { return load(u); } };
+    await Promise.all(list.map(async ([name, o]) => {
+      const res = matDef(name as MatName).hi ? this.hiRes : this.loRes;
+      try {
+        const l = o.sheet ? this.split(await again(o.sheet), res) : o.map && o.normal && o.orm ? (await Promise.all([again(o.map), again(o.normal), again(o.orm)])).map((t) => this.fit(t, res)) : null;
+        if (l) { for (const t of l) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = this.aniso; t.repeat.setScalar(o.repeat ?? 1); } l[0].colorSpace = THREE.SRGBColorSpace; this.maps.set(name, { map: l[0], normal: l[1], orm: l[2] }); }
+      } catch (e) { console.warn('Texture recalculée faute de fichier :', name, e); }
+      progress(++n / list.length);
     }));
+  }
+  /** Découpe une planche verticale en trois textures à la définition voulue. */
+  private split(t: THREE.Texture, res: number) {
+    const i = t.image as HTMLImageElement, w = i.width, r = Math.min(res, w);
+    return [0, 1, 2].map((k) => { const c = document.createElement('canvas'); c.width = c.height = r; const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, k * w, w, w, 0, 0, r, r); return new THREE.CanvasTexture(c); });
   }
   /** Réduit l'image à la définition prévue par le niveau de qualité. */
   private fit(t: THREE.Texture, res: number) {

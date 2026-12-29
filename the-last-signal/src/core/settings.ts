@@ -10,11 +10,11 @@ export const QUALITY: Record<QualityName, Quality> = {
 };
 export interface Settings {
   quality: QualityName; resolution: number; dynamicRes: boolean; brightness: number; master: number; sfx: number; music: number; voice: number; sensitivity: number; invertY: boolean; fov: number;
-  subtitles: boolean; subtitleSize: number; motionBlur: boolean; grain: boolean; chroma: boolean; headBob: boolean; reduceFlash: boolean; holdToToggle: boolean; crosshair: boolean; captions: boolean; crouchToggle: boolean;
+  subtitles: boolean; subtitleSize: number; motionBlur: boolean; grain: boolean; chroma: boolean; headBob: boolean; reduceFlash: boolean; holdToToggle: boolean; crosshair: boolean; captions: boolean; crouchToggle: boolean; rumble: boolean;
 }
 export const DEFAULTS: Settings = {
   quality: 'high', resolution: 1, dynamicRes: true, brightness: 1, master: 0.9, sfx: 1, music: 0.8, voice: 1, sensitivity: 1, invertY: false, fov: 62,
-  subtitles: true, subtitleSize: 1, motionBlur: true, grain: true, chroma: true, headBob: true, reduceFlash: false, holdToToggle: false, crosshair: true, captions: false, crouchToggle: false,
+  subtitles: true, subtitleSize: 1, motionBlur: true, grain: true, chroma: true, headBob: true, reduceFlash: false, holdToToggle: false, crosshair: true, captions: false, crouchToggle: false, rumble: true,
 };
 const KEY = 'tls.settings';
 export interface Store { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
@@ -26,3 +26,13 @@ export function loadSettings(s: Store): Settings {
   return o;
 }
 export function saveSettings(s: Store, v: Settings) { try { s.setItem(KEY, JSON.stringify(v)); } catch { /* stockage indisponible */ } }
+/** Vrai si une qualité a déjà été enregistrée (sinon on la devine). */
+export function hasQuality(s: Store) { try { return typeof (JSON.parse(s.getItem(KEY) ?? '{}') as { quality?: unknown }).quality === 'string'; } catch { return false; } }
+/** Qualité de départ selon la puce graphique : prudente sur les puces intégrées et la console. */
+export function qualityFor(gpu: string, agent = ''): QualityName {
+  if (/xbox|playstation|android|iphone|ipad/i.test(agent) || /swiftshader|basic render|llvmpipe|adreno|mali|powervr/i.test(gpu)) return 'low';
+  if (/nvidia|geforce|rtx|gtx|quadro|radeon (rx|pro)|\barc\b.*[ab]\d{3}|apple m/i.test(gpu)) return 'high';
+  if (/iris.*xe|\barc\b|radeon.*(6[68]0m|7[68]0m|8[0-9]0m)/i.test(gpu)) return 'medium';
+  return /intel|radeon|vega|amd/i.test(gpu) ? 'low' : 'medium';
+}
+export function guessQuality(gl: WebGLRenderingContext | WebGL2RenderingContext): QualityName { const e = gl.getExtension('WEBGL_debug_renderer_info'); return qualityFor(String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER)), navigator.userAgent); }
