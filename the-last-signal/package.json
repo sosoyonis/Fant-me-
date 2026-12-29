@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:xbox": "python3 tools/xbox.py && tsc --noEmit && vite build --mode xbox",
     "preview": "vite preview",
     "start": "vite build && vite preview --open",
     "typecheck": "tsc --noEmit",

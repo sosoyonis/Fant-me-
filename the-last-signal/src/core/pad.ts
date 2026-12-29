@@ -1,3 +1,4 @@
+import { XBOX } from './platform';
 import { KEYS } from '../ui/ui';
 import type { Game } from './game';
 /** Boutons de la disposition standard (Xbox / PlayStation). */
@@ -18,7 +19,7 @@ export class Pad {
   source: () => (PadState | null)[] = () => (navigator.getGamepads ? ([...navigator.getGamepads()] as unknown as (PadState | null)[]) : []);
   constructor(private g: Game) {
     // Xbox : demande au navigateur de laisser la manette au jeu au lieu de déplacer un curseur.
-    try { if ('gamepadInputEmulation' in navigator) (navigator as unknown as { gamepadInputEmulation: string }).gamepadInputEmulation = 'gamepad'; } catch { /* non pris en charge */ }
+    try { if ('gamepadInputEmulation' in navigator) (navigator as unknown as { gamepadInputEmulation: string }).gamepadInputEmulation = 'gamepad'; } catch { /* non pris en charge */ } if (XBOX) this.use(true);
     addEventListener('keydown', (e) => { if (e.isTrusted) this.use(false); }); addEventListener('mousemove', (e) => { if (e.isTrusted && Math.abs(e.movementX) + Math.abs(e.movementY) > 6) this.use(false); });
   }
   private use(v: boolean) { if (v === this.active) return; this.active = v; document.documentElement.classList.toggle('pad', v); if (!v) { this.g.input.stick = null; this.mark(null); } const ps = /054c|playstation|dualshock|dualsense|^wireless controller/i.test(this.id); this.g.ui.keys = v ? (ps ? { act: '✕', phone: '△', crouch: '○', torch: '□', jump: '✕', skip: 'L1' } : { act: 'A', phone: 'Y', crouch: 'B', torch: 'X', jump: 'A', skip: 'LB' }) : KEYS; }

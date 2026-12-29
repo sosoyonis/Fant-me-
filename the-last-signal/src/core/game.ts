@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { FEEL, Pad } from './pad';
 import { Physics } from './physics'; import { EventBus } from './events'; import { Timeline } from './timeline'; import { Input } from './input'; import { clamp, damp, smooth } from './util';
-import { loadSettings, saveSettings, type Quality, type Settings, guessQuality, hasQuality, pickQuality, qualityOf, safeLevel } from './settings';
+import { XBOX } from './platform'; import { loadSettings, saveSettings, type Quality, type Settings, guessQuality, hasQuality, pickQuality, qualityOf, safeLevel } from './settings';
 import { HX, HY, HZ } from '../world/house'; import { Materials } from '../world/materials'; import { Environment, type SkyName } from '../world/environment'; import { buildTerrain, inHangar, inHouse, inStation, pathDist, terrainHeight, terrainSurface } from '../world/terrain'; import { buildNature, cullNature, type Nature } from '../world/nature'; import { LampManager } from '../lighting/lamps'; import { Flashlight } from '../lighting/flashlight'; import { World, type Interactable } from '../world/world'; import { buildHouse } from '../world/house'; import { buildStation } from '../world/station'; import { buildOutdoors } from '../world/outdoors'; import { buildHangar, HG } from '../world/hangar'; import { buildExtras } from '../world/extras'; import { FloodWater } from '../world/water'; import { roofMap, Weather } from '../world/weather'; import { Pipeline } from '../effects/pipeline';
 import { Player } from '../player/player'; import { Interactions } from '../interactions/interactions'; import { registerInteractions } from '../interactions/registry'; import { AudioEngine, type Handle, type PlayOpts } from '../audio/engine'; import { Ambience } from '../audio/ambience'; import { Music } from '../audio/music';
 import { State, freshData, type GameData, type Msg } from '../save/state'; import { SaveManager } from '../save/save'; import { UI } from '../ui/ui'; import { Phone } from '../ui/phone'; import { Actor } from '../entities/actor'; import { Nav } from '../entities/nav'; import { Director } from '../entities/director';
@@ -230,7 +230,20 @@ export class Game {
     if (hv) this.water.update(this.r, this.scene, this.cam, dt, { amb: this.fogC().clone().add(this.lamps.bounce), lamps: this.lamps.active.map((q) => ({ pos: q.pos, color: q.color, i: q.intensity * q.level })), fpos: this.fl.pos, fdir: this.fl.dir, fon: this.fl.level * this.fl.power, visible: true }); this.pipe.spot.on = this.fl.from ? 0 : this.fl.level * this.fl.power; this.pipe.spot.dir = this.fl.dir; this.pipe.spot.haze = this.fl.boost > 1 ? 0.5 / this.fl.boost : 1; this.pipe.state.cabin = this.seat ? 2.6 : 0; this.pipe.render(this.scene, this.cam, this.env, this.lamps, dt); this.frames++;
   }
   /** Résolution dynamique : vise 60 images/s avec hystérésis. */
-  adapt(ms: number) { this.fps = damp(this.fps, 1000 / Math.max(ms, 1), 0.9, ms / 1000); if (!this.settings.dynamicRes || this.t < this.adT) return; if (this.q.lite) { if (this.fps < (this.scale > 0.6 ? 38 : 28) && this.scale > 0.5) { this.scale = this.scale > 0.6 ? Math.max(0.6, this.scale - 0.2) : 0.5; this.adT = this.t + 4; this.resize(); } return; } if (this.fps < 50 && this.scale > 0.55) { this.scale = Math.max(0.55, this.scale - 0.08); this.adT = this.t + 1.6; this.resize(); } else if (this.fps > 59 && this.scale < 1) { this.scale = Math.min(1, this.scale + 0.05); this.adT = this.t + 6; this.resize(); } }
+  adapt(ms: number) {
+    this.fps = damp(this.fps, 1000 / Math.max(ms, 1), 0.9, ms / 1000); if (this.mode !== 'play' || ms > 250) { this.fast = this.slow = 0; if (XBOX) return; } if (XBOX) { this.adaptXbox(ms / 1000); return; } if (!this.settings.dynamicRes || this.t < this.adT) return; if (this.q.lite) { if (this.fps < (this.scale > 0.6 ? 38 : 28) && this.scale > 0.5) { this.scale = this.scale > 0.6 ? Math.max(0.6, this.scale - 0.2) : 0.5; this.adT = this.t + 4; this.resize(); } return; } if (this.fps < 50 && this.scale > 0.55) { this.scale = Math.max(0.55, this.scale - 0.08); this.adT = this.t + 1.6; this.resize(); } else if (this.fps > 59 && this.scale < 1) { this.scale = Math.min(1, this.scale + 0.05); this.adT = this.t + 6; this.resize(); } }
+  /** Une image sur deux est dessinée : 30 images/s bien régulières valent mieux que 40 irrégulières. */
+  half = false; private fast = 0; private slow = 0; private tier = 1; private top = 3;
+  /**
+   * Xbox : paliers de netteté fixes. On descend vite, on ne remonte qu'après un long moment fluide,
+   * et jamais vers un palier qui a déjà ralenti la console. Au plus bas, l'image est cadencée à 30 par seconde.
+   */
+  private adaptXbox(s: number) {
+    if (!this.settings.dynamicRes) return; const goal = this.half ? 25 : 50; this.slow = this.fps < goal ? this.slow + s : Math.max(0, this.slow - s * 0.5); this.fast = this.fps > (this.half ? 28.5 : 57.5) ? this.fast + s : 0;
+    if (this.slow > 2) { this.slow = this.fast = 0; if (this.tier > 0) { this.top = this.tier - 1; this.setTier(this.tier - 1); } else if (!this.half) { this.half = true; this.top = 1; this.fps = 30; } return; }
+    if (this.fast > 15 && this.tier < this.top) { this.fast = 0; this.setTier(this.tier + 1); }
+  }
+  private setTier(n: number) { this.tier = n; this.scale = [0.8, 1, 1.2, 1.45][n]; this.resize(); }
   private adT = 6; get perf() { return { fps: this.fps, scale: this.scale, calls: this.r.info.render.calls, tris: this.r.info.render.triangles }; }
   hidden(id: string) { return !this.wd.items.get(id)?.visible; } it(id: string) { return this.wd.items.get(id)!; } int(id: string): Interactable | undefined { return this.wd.inter.get(id); } smooth = smooth;
 }

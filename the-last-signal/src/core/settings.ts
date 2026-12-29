@@ -1,4 +1,5 @@
 import type { PipeQuality } from '../effects/pipeline';
+import { XBOX } from './platform';
 export type QualityName = 'console' | 'low' | 'medium' | 'high' | 'ultra';
 export interface Quality extends PipeQuality { hi: number; lo: number; aniso: number; sun: number; spot: number; hero: number; lamps: number; nature: number; rain: number; dust: number; refl: number; view: number; scale: number; /** Mode économe : textures réduites, son allégé, ciel et mer simplifiés. */ lite?: boolean }
 /** Modes graphiques. Tous gardent la même direction artistique ; seuls densité et précision changent. */
@@ -15,7 +16,7 @@ export interface Settings {
 }
 export const DEFAULTS: Settings = {
   quality: 'high', resolution: 1, dynamicRes: true, brightness: 1, master: 0.9, sfx: 1, music: 0.8, voice: 1, sensitivity: 1, invertY: false, fov: 62,
-  voices: true, subtitles: true, subtitleSize: 1, motionBlur: true, grain: true, chroma: true, headBob: true, reduceFlash: false, holdToToggle: false, crosshair: true, captions: false, crouchToggle: false, rumble: true, objective: true, markers: true,
+  voices: true, subtitles: true, subtitleSize: XBOX ? 1.15 : 1, motionBlur: true, grain: true, chroma: true, headBob: true, reduceFlash: false, holdToToggle: false, crosshair: true, captions: false, crouchToggle: false, rumble: true, objective: true, markers: true,
 };
 const KEY = 'tls.settings';
 export interface Store { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
@@ -42,6 +43,7 @@ export function guessQuality(gl: WebGLRenderingContext | WebGL2RenderingContext)
 export function safeLevel(s: Store) { const n = Number(s.getItem('tls.safe') ?? 0); return n >= 2 ? 2 : n === 1 ? 1 : 0; }
 /** Qualité réellement utilisée : une console repart une fois en mode Console, un plantage impose un mode plus léger. */
 export function pickQuality(s: Store, saved: QualityName, agent: string): QualityName {
+  if (XBOX) return 'console';
   if (/xbox|playstation/i.test(agent) && !s.getItem('tls.console')) { try { s.setItem('tls.console', '1'); } catch { /* stockage indisponible */ } return 'console'; }
   return safeLevel(s) > 0 ? 'console' : saved;
 }

@@ -42,3 +42,6 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:
 .prompt.big{top:62%;font-size:34px;font-weight:700;letter-spacing:.08em;transition:none}.prompt.big .key{font-size:24px;padding:6px 16px}
 .pts .ch{padding:11px 14px}.pts .ch b{font-size:16px}
 .skp{position:absolute;right:26px;bottom:22px;font-size:14px;color:#bdb7a8;opacity:0;transition:opacity .4s;pointer-events:none;text-shadow:0 1px 3px #000;z-index:6}.skp.on{opacity:.75}.skp b{display:inline-block;padding:1px 7px;border:1px solid #8a8578;border-radius:3px;font-weight:600;color:#eee}
+
+/* Version Xbox : lisible depuis le canapé, et rien dans les bords que certaines télés coupent. */
+.xbox .prompt{font-size:max(21px,2.2vh)}.xbox .key{min-width:34px;height:34px;font-size:18px}.xbox .obj{left:4.5vw;top:5vh;font-size:max(20px,2.1vh);max-width:44vw}.xbox .obj ul{font-size:max(18px,1.9vh)}.xbox .toast{right:4.5vw;top:5vh;font-size:max(19px,2vh);max-width:30vw}.xbox .stam{left:4.5vw;bottom:5vh;width:240px;height:12px}.xbox .skp{right:4.5vw;bottom:5vh;font-size:max(18px,1.9vh)}.xbox .mk span{font-size:17px;left:-130px;width:260px}.xbox .mk i{transform:rotate(45deg) scale(1.25)}
