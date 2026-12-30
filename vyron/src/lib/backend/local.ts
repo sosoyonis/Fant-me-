@@ -1,13 +1,14 @@
 import { type Backend, emptyData, UserError } from "./index";
+import { storage } from "@/lib/storage";
 import type { UserData } from "@/lib/types";
 
 /** Comptes de démonstration : tout reste dans ce navigateur. Aucune donnée n'est envoyée. */
 type Account = { id: string; email: string; salt: string; hash: string };
 const K = { accounts: "vyron:accounts", session: "vyron:session", data: (id: string) => `vyron:data:${id}` };
 
-const read = <T>(k: string, fallback: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? "null") ?? fallback; } catch { return fallback; } };
+const read = <T>(k: string, fallback: T): T => { try { return JSON.parse(storage.getItem(k) ?? "null") ?? fallback; } catch { return fallback; } };
 const write = (k: string, v: unknown) => {
-  try { localStorage.setItem(k, JSON.stringify(v)); } catch { throw new UserError("Ce navigateur refuse d'enregistrer les données (mémoire pleine ou navigation privée)."); }
+  try { storage.setItem(k, JSON.stringify(v)); } catch { throw new UserError("Ce navigateur refuse d'enregistrer les données (mémoire pleine ou navigation privée)."); }
 };
 const hex = (b: ArrayBuffer | Uint8Array) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 async function hash(password: string, salt: string) {
@@ -46,7 +47,7 @@ export const localBackend: Backend = {
     if (!a || a.hash !== (await hash(password, a.salt))) throw new UserError("E-mail ou mot de passe incorrect. Les comptes de démo n'existent que sur le navigateur où ils ont été créés.");
     write(K.session, a.id);
   },
-  async signOut() { localStorage.removeItem(K.session); },
+  async signOut() { storage.removeItem(K.session); },
   async resetPassword(email, newPassword) {
     const all = accounts(), a = all.find((x) => x.email === mail(email));
     if (!a) throw new UserError("Aucun compte avec cet e-mail sur ce navigateur.");
@@ -59,8 +60,8 @@ export const localBackend: Backend = {
     const d = current();
     if (!d) return;
     write(K.accounts, accounts().filter((a) => a.id !== d.profile.id));
-    localStorage.removeItem(K.data(d.profile.id));
-    localStorage.removeItem(K.session);
+    storage.removeItem(K.data(d.profile.id));
+    storage.removeItem(K.session);
   },
   async token() { return null; },
   async load() { return current(); },

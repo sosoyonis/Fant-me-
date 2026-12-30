@@ -75,3 +75,13 @@ Sans source, la page affiche des suggestions éditoriales, signalées comme tell
 | `src/lib/backend` | stockage local ou Supabase, même interface |
 
 VYRON est un projet indépendant, sans lien avec Rockstar Games, Take-Two ou TikTok.
+
+## Version artefact (claude.ai)
+
+`npm run artifact` construit `artifact/dist`, une version sans serveur à publier comme artefact Claude. Elle réutilise toutes les pages de `src/` ; `artifact/` ne remplace que ce qui dépend du serveur :
+
+- `router.tsx` : navigation par `#page` à la place du routeur Next.js ;
+- `backend.ts` : données privées du visiteur dans la base de l'artefact, ou dans le navigateur si elle n'est pas disponible ;
+- `server.ts` : mêmes réponses que les routes `/api`, l'IA passant par le compte Claude du visiteur.
+
+Capacités à déclarer : `db`, `user`, `sample`, `downloads`.

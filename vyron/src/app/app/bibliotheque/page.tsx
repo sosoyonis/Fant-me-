@@ -9,6 +9,7 @@ import { num } from "@/config/app";
 import { CATEGORIES, DIFFICULTIES, GOALS } from "@/lib/labels";
 import { useData } from "@/lib/store";
 import type { Idea } from "@/lib/types";
+import { currentSearch, replaceUrl } from "@/lib/platform";
 import { useIdeas } from "@/lib/use-ideas";
 
 const PER = 20;
@@ -18,10 +19,10 @@ function Library() {
   const sp = useSearchParams(), get = (k: string) => sp.get(k) ?? "", data = useData(), top = useRef<HTMLDivElement>(null);
   const [text, setText] = useState(get("q")), [open, setOpen] = useState<Idea | null>(null);
   const update = (patch: Record<string, string>) => {
-    const q = new URLSearchParams(location.search);
+    const q = new URLSearchParams(currentSearch());
     if (!("page" in patch)) q.delete("page");
     for (const [k, v] of Object.entries(patch)) if (v) q.set(k, v); else q.delete(k);
-    history.replaceState(null, "", `?${q}`);
+    replaceUrl(`?${q}`);
   };
   useEffect(() => { if (text === get("q")) return; const t = setTimeout(() => update({ q: text }), 250); return () => clearTimeout(t); }); // recherche différée
   const view = get("vue"), page = Math.max(1, Number(get("page")) || 1);

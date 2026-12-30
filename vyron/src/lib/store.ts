@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { DEMO_MODE } from "@/config/app";
 import { backend, type Row, UserError, usesSupabase } from "./backend";
 import { buildSampleData } from "./sample-data";
+import { storage } from "./storage";
 import type { Answers, Collection, PlanId, Profile, Subscription, UserData } from "./types";
 
 type Toast = { id: number; text: string; tone: "ok" | "error" | "reward" };
@@ -29,9 +30,9 @@ const DRAFT = "vyron:draft";
 export type Draft = { answers: Partial<Answers>; step: number; done: boolean; plan: PlanId | null };
 export const readDraft = (): Draft => {
   const empty: Draft = { answers: {}, step: 0, done: false, plan: null };
-  try { return { ...empty, ...JSON.parse(localStorage.getItem(DRAFT) ?? "{}") }; } catch { return empty; }
+  try { return { ...empty, ...JSON.parse(storage.getItem(DRAFT) ?? "{}") }; } catch { return empty; }
 };
-export const writeDraft = (d: Partial<Draft>) => { try { localStorage.setItem(DRAFT, JSON.stringify({ ...readDraft(), ...d })); } catch { /* navigation privée : le parcours continue sans brouillon */ } };
+export const writeDraft = (d: Partial<Draft>) => { try { storage.setItem(DRAFT, JSON.stringify({ ...readDraft(), ...d })); } catch { /* navigation privée : le parcours continue sans brouillon */ } };
 export const draftAnswers = (): Answers | null => { const d = readDraft(); return d.done ? (d.answers as Answers) : null; };
 
 export const messageOf = (e: unknown) => (e instanceof UserError ? e.message : "Quelque chose n'a pas marché. Vérifie ta connexion et réessaie.");
@@ -76,7 +77,7 @@ export const useStore = create<State>((set, get) => {
       await refresh();
     },
     async signOut() { await (await backend()).signOut(); set({ data: null, status: "guest" }); },
-    async deleteAccount() { await (await backend()).deleteAccount(); localStorage.removeItem(DRAFT); set({ data: null, status: "guest" }); },
+    async deleteAccount() { await (await backend()).deleteAccount(); storage.removeItem(DRAFT); set({ data: null, status: "guest" }); },
     async subscribe(plan) {
       const b = await backend(), token = await b.token();
       const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) }, body: JSON.stringify({ plan }) });

@@ -25,7 +25,7 @@ export function Nav() {
           <button className="btn ghost icon -mr-2 lg:hidden" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
         </div>
       </div>
-      {open && <nav className="wrap flex flex-col pb-6 lg:hidden" aria-label="Mobile">{[...LINKS, ...(member ? [] : [["/connexion", "Connexion"]])].map(([h, l]) => <a key={h} href={h} onClick={() => setOpen(false)} className="title border-t border-line py-4 text-2xl">{l}</a>)}</nav>}
+      {open && <nav className="wrap flex flex-col pb-6 lg:hidden" aria-label="Mobile">{[...LINKS, ...(member ? [] : [["/connexion", "Connexion"]])].map(([h, l]) => <Link key={h} href={h} onClick={() => setOpen(false)} className="title border-t border-line py-4 text-2xl">{l}</Link>)}</nav>}
     </header>
   );
 }

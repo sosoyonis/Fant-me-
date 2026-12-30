@@ -8,3 +8,4 @@ next-env.d.ts
 # Généré par Next.js
 AGENTS.md
 CLAUDE.md
+artifact/dist

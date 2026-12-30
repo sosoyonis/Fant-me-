@@ -8,6 +8,7 @@ import { newPost, PostModal } from "@/components/app/post";
 import { Empty, PageHead } from "@/components/app/shell";
 import { CopyButton, Cta, DemoTag, Labeled } from "@/components/ui";
 import { fmt } from "@/lib/dates";
+import { pushUrl } from "@/lib/platform";
 import { SCRIPT_OPTIONS, scriptToText } from "@/lib/script-template";
 import { api, messageOf, useData, useStore } from "@/lib/store";
 import type { Idea, IdeaCategory, Post, Scene, Script, ScriptContent, ScriptParams } from "@/lib/types";
@@ -15,7 +16,7 @@ import { fetchIdeas, findIdea } from "@/lib/use-ideas";
 import { useAiStatus } from "@/lib/use-status";
 
 type Seed = Pick<Idea, "title" | "concept" | "hook" | "steps" | "editing" | "overlay" | "caption" | "hashtags">;
-const goTo = (q: string) => history.pushState(null, "", `/app/scripts${q}`);
+const goTo = (q: string) => pushUrl(`/app/scripts${q}`);
 export default function Page() { return <Suspense><Scripts /></Suspense>; }
 
 function Scripts() {

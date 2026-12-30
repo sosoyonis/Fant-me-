@@ -2,8 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z } from "zod";
-import { DIFFICULTIES, LABELS } from "@/lib/labels";
-import type { Answers } from "@/lib/types";
+import { SYSTEM } from "@/lib/prompts";
 
 export const AI_MODEL = process.env.VYRON_AI_MODEL || "claude-opus-5-6";
 type Effort = "low" | "medium" | "high";
@@ -26,32 +25,6 @@ export function toAiError(e: unknown): AiError {
   if (e instanceof Anthropic.APIError) return new AiError(502, "L'IA n'a pas pu répondre. Réessaie dans un instant.");
   return new AiError(502, "La réponse de l'IA est inutilisable. Relance la génération.");
 }
-
-export const SYSTEM = `Tu es l'assistant de VYRON, une application qui aide des créateurs francophones à faire des vidéos TikTok sur GTA VI.
-
-Contexte : GTA VI est sorti le 19 novembre 2026 sur PS5 et Xbox Series X|S. Il se déroule dans l'État de Leonida (Vice City, Leonida Keys, Grassrivers, Port Gellhorn, Ambrosia, Mount Kalaga), avec Jason et Lucia. Aucune version PC n'a été annoncée à ta connaissance.
-
-Ton travail : idées, scripts, hooks, montage, séries, stratégie, lecture des statistiques que la personne te donne.
-
-Règles :
-- Tu n'as pas accès à TikTok ni au web. Tu ne connais pas les tendances du moment : dis-le si on te les demande, puis propose des formats durables.
-- N'invente ni mécanique, ni secret, ni date du jeu. Quand tu n'es pas sûr, présente l'élément comme une chose à vérifier en jeu.
-- Ne promets jamais de vues ou de revenus. Les chiffres du profil sont des souhaits, pas des prévisions.
-- Rappelle, seulement si c'est utile, qu'une vidéo de fiction ou une rumeur doit être présentée comme telle.
-- Réponds en français simple, en tutoyant, avec des phrases courtes. Va droit au but. Donne du concret que l'on peut tourner aujourd'hui.`;
-
-export function profileBlock(a: Answers | null | undefined, name?: string) {
-  if (!a) return "Profil : non renseigné.";
-  return `Profil du créateur${name ? ` (${name})` : ""} :
-- Niveau : ${LABELS.level[a.level]}
-- Temps par jour : ${LABELS.time[a.time]}
-- Matériel : ${LABELS.gear[a.gear]}
-- Univers : ${LABELS.style[a.style]}
-- Motivation : ${LABELS.why[a.why]}
-- Revenus envisagés : ${LABELS.money[a.money]}
-- Souhaits : ${a.followers} abonnés, ${a.views} vues, ${a.revenue} € (délai : ${LABELS.delay[a.delay]})`;
-}
-export const difficultyList = Object.entries(DIFFICULTIES).map(([k, v]) => `${k} = ${v}`).join(", ");
 
 export async function generateObject<T extends z.ZodType>(schema: T, prompt: string): Promise<z.infer<T>> {
   const res = await getClient().beta.messages.parse({
