@@ -224,7 +224,7 @@ function stepAttack(g, i) {
         const mm = m.multi && m.multi < 10 ? (lastHit ? { ...m, launch: 1, kb: m.type === 'rise' ? m.kb : [15, 9], hs: 34 } : { ...m, launch: 0, kb: m.type === 'rise' ? [2, p.vy + 2] : [m.v * .7, 1.5], hs: 20 }) : m;
         const r = strike(g, i, mm);
         if (r) { p.hit = max(p.hit === 1 ? 1 : 0, r === 1 ? 1 : 2); p.hitF = f;
-          if (m.type === 'ult' && r === 1) { const ko = e.hp <= 0; g.cine = { i, t: 0, full: ko ? 1 : 0, len: ko ? 690 : 150, kind: 'ult' }; g.stop = 0; ev(g, 'cine', i, { full: ko ? 1 : 0 }); }
+          if (m.type === 'ult' && r === 1) { const ko = e.hp <= 0; g.cine = { i, t: 0, full: ko ? 1 : 0, len: ko ? 1500 : 150, kind: 'ult' }; g.stop = 0; ev(g, 'cine', i, { full: ko ? 1 : 0 }); }
           if (r === 3) return; }
       }
     }
@@ -374,7 +374,7 @@ export function step(g, i0, i1) {
   if (g.phase === 'over') return g;
   if (g.cine) { // cinématique : fait partie de la simulation, donc synchronisée en ligne
     const c = g.cine; c.t++; if (I[0] & B.SK) g.skip |= 1; if (I[1] & B.SK) g.skip |= 2; if (g.skip === 3 && c.t > 20 && c.t < c.len - 30) c.t = c.len - 30;
-    if (c.t >= c.len) { g.cine = null; g.skip = 0; ev(g, 'cineend', c.i, { kind: c.kind, full: c.full }); } return g; }
+    if (c.t >= c.len) { g.cine = null; g.skip = 0; if (c.kind === 'ult' && c.full && g.phase === 'ko') { const w = g.p[c.i], l = g.p[1 - c.i]; w.x = clamp(w.x, -W + 260, W - 260); l.x = w.x + w.face * 210; for (const p of [w, l]) { p.y = p.vx = p.vy = 0; p.fly = 0; } w.s = 'idle'; w.f = 0; l.s = 'ko'; l.f = 60; g.pt = 100; g.slow = 0; } ev(g, 'cineend', c.i, { kind: c.kind, full: c.full }); } return g; }
   if (g.phase === 'intro') { if ((I[0] | I[1]) & B.SK) { g.skip |= (I[0] & B.SK ? 1 : 0) | (I[1] & B.SK ? 2 : 0); if (g.skip === 3 && g.pt > 40) g.pt = 40; } if (--g.pt <= 0) { g.skip = 0; phase(g, 'fight', 0); } return g; }
   if (g.stop > 0) { g.stop--; for (let i = 0; i < 2; i++) { const p = g.p[i], pv = p.h[p.h.length - 2] || 0, pr = I[i] & ~pv; if (pr & BTN) { p.buf |= pr & BTN; p.bufT = 9; } if (pr & B.GU) p.gu = 0; } return g; }
   if (g.slow > 0) { g.slow--; if (g.slow % 2) { for (let i = 0; i < 2; i++) { const p = g.p[i], pr = I[i] & ~(p.h[p.h.length - 2] || 0); if (pr & BTN) { p.buf |= pr & BTN; p.bufT = 9; } } return g; } }

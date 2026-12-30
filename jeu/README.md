@@ -78,6 +78,7 @@ Chaque joueur envoie ses commandes. Le client prédit puis corrige (rollback, 10
 ## Ce qui est fait
 
 - Moteur à 60 images par seconde : combos, annulations, gardes, parade et esquive parfaites, projections, vol, traque, duel de rayons, transformations, supers, ultimes.
+- Ultime qui met K.O. : animation de 25 secondes propre à chaque combattant (`client/js/render/ult.js`). Les deux joueurs peuvent la passer.
 - 10 combattants avec leur mécanique, 10 coups normaux, 6 spéciales, 2 supers, 1 ultime, 3 combos et 1 combo signature chacun. Deux disponibles au départ, huit à débloquer.
 - 10 cinématiques d'ultime, 10 transformations, répliques japonaises sous-titrées.
 - 10 arènes animées avec destruction progressive, dont une secrète.
@@ -97,6 +98,7 @@ Chaque joueur envoie ses commandes. Le client prédit puis corrige (rollback, 10
 - Non essayé sur un vrai téléphone, une vraie manette, ni entre deux connexions Internet réelles.
 - La fluidité à 60 images par seconde n'a pas été mesurée sur une vraie carte graphique. La qualité baisse toute seule si l'appareil peine.
 - Les voix ont été générées sans écoute humaine : à valider à l'oreille.
+- Les vibrations n'ont pas été testées sur un vrai appareil. Elles marchent sur les manettes compatibles et les téléphones Android. L'iPhone et les ordinateurs ne vibrent pas : l'écran tremble à la place.
 - L'équilibrage entre combattants reste à affiner avec de vrais joueurs.
 - L'interface n'existe qu'en français.
 - Niveau, succès et déblocages sont enregistrés dans le navigateur, donc modifiables par un joueur averti. Le serveur valide les combats en ligne et leur classement.
