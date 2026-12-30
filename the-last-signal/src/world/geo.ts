@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { Physics, type BoxOpts } from '../core/physics';
 import { Materials, matDef, type MatName } from './materials';
 import { clamp, smooth } from '../core/util';
+import { carve } from './coplanar';
 
-interface Buf { p: number[]; n: number[]; u: number[]; s: number[]; i: number[] }
+interface Buf { p: number[]; n: number[]; u: number[]; s: number[]; i: number[]; e: number[] }
 export interface PartOpts {
   ry?: number; rx?: number; rz?: number; bevel?: number; tess?: number; col?: boolean | string; tint?: number; grime?: number;
   /** Hauteur de base pour la saleté montante (murs). */
@@ -18,7 +19,7 @@ const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quatern
 export class Batch {
   private bufs = new Map<MatName, Buf>();
   private stack: THREE.Matrix4[] = [new THREE.Matrix4()];
-  private noShadow = new Set<MatName>();
+  private noShadow = new Set<MatName>(); private vol: number[] = [];
   base = 0; tintSeed = 1;
   constructor(public phys: Physics | null) {}
   get m() { return this.stack[this.stack.length - 1]; }
@@ -29,7 +30,7 @@ export class Batch {
   world(x: number, y: number, z: number) { return new THREE.Vector3(x, y, z).applyMatrix4(this.m); }
   yaw() { const e = this.m.elements; return Math.atan2(-e[2], e[0]); }
   private rnd() { this.tintSeed = (this.tintSeed * 16807) % 2147483647; return this.tintSeed / 2147483647; }
-  private buf(mat: MatName) { let b = this.bufs.get(mat); if (!b) this.bufs.set(mat, (b = { p: [], n: [], u: [], s: [], i: [] })); return b; }
+  private buf(mat: MatName) { let b = this.bufs.get(mat); if (!b) this.bufs.set(mat, (b = { p: [], n: [], u: [], s: [], i: [], e: [] })); return b; }
 
   /** Collision dans le repère courant. */
   col(x: number, y: number, z: number, w: number, h: number, d: number, o: BoxOpts = {}) {
@@ -52,6 +53,7 @@ export class Batch {
     }
     const I = g.index; const cnt = I ? I.count : P.count;
     for (let i = 0; i < cnt; i++) b.i.push((I ? I.getX(i) : i) + off);
+    g.computeBoundingBox(); const bb = g.boundingBox!, e = this.vol.push((bb.max.x - bb.min.x + 1e-3) * (bb.max.y - bb.min.y + 1e-3) * (bb.max.z - bb.min.z + 1e-3)) - 1; for (let i = 0; i < cnt; i += 3) b.e.push(e);
     return this;
   }
 
@@ -109,7 +111,7 @@ export class Batch {
 
   /** Cuit l'occlusion ambiante et la visibilité du ciel par lancer de rayons, puis crée les maillages. */
   build(mats: Materials, parent: THREE.Object3D, o: { bake?: boolean; sky?: number; ao?: number; name?: string } = {}) {
-    const out: THREE.Mesh[] = [];
+    const out: THREE.Mesh[] = []; carve([...this.bufs].filter(([m]) => !matDef(m).glass).map(([, b]) => b), this.vol); this.vol = [];
     for (const [mat, b] of this.bufs) {
       if (import.meta.env.DEV) { const k = b.p.findIndex((v) => Number.isNaN(v)); if (k >= 0) console.warn('NaN', o.name, mat, k); }
       if (o.bake !== false && this.phys) bakeAo(this.phys, b); else for (let i = 0; i < b.s.length; i += 4) { b.s[i + 2] = o.ao ?? 1; b.s[i + 3] = o.sky ?? 1; }
@@ -126,20 +128,25 @@ export class Batch {
   }
 }
 
-const HEMI: [number, number, number][] = (() => { const l: [number, number, number][] = [], n = 14; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, a = i * 2.39996, y = 0.12 + 0.88 * t, r = Math.sqrt(1 - y * y); l.push([Math.cos(a) * r, y, Math.sin(a) * r]); } return l; })();
+const hemi = (n: number) => { const l: [number, number, number][] = []; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, a = i * 2.39996, y = 0.12 + 0.88 * t, r = Math.sqrt(1 - y * y); l.push([Math.cos(a) * r, y, Math.sin(a) * r]); } return l; };
+/** Les plafonds, grands et lisses, montrent le bruit : quatre fois plus de rayons. */
+const HEMI = hemi(14), FINE = hemi(64);
 const aoCache = new Map<string, [number, number]>();
 /** 14 rayons par sommet : portée courte → AO, portée longue → fraction de ciel visible (éclaire l'intérieur près des fenêtres). */
-export function bakeAo(ph: Physics, b: { p: number[]; n: number[]; s: number[] }) {
+export function bakeAo(ph: Physics, b: { p: number[]; n: number[]; s: number[]; i?: number[] }) {
   aoCache.clear(); const opt = { dynamic: false } as const;
+  // Direction du centre des triangles voisins : un sommet noyé dans un autre mur est mesuré juste à côté, sinon l'angle s'illumine.
+  const c = new Float32Array(b.p.length), m = new Uint16Array(b.p.length / 3); const ix = b.i ?? []; for (let k = 0; k < ix.length; k += 3) for (const v of [ix[k], ix[k + 1], ix[k + 2]]) { m[v] += 3; for (const w of [ix[k], ix[k + 1], ix[k + 2]]) for (let a = 0; a < 3; a++) c[v * 3 + a] += b.p[w * 3 + a]; }
   for (let v = 0; v < b.p.length / 3; v++) {
-    const nx = b.n[v * 3], ny = b.n[v * 3 + 1], nz = b.n[v * 3 + 2], px = b.p[v * 3] + nx * 0.03, py = b.p[v * 3 + 1] + ny * 0.03, pz = b.p[v * 3 + 2] + nz * 0.03;
+    const nx = b.n[v * 3], ny = b.n[v * 3 + 1], nz = b.n[v * 3 + 2]; let px = b.p[v * 3] + nx * 0.03, py = b.p[v * 3 + 1] + ny * 0.03, pz = b.p[v * 3 + 2] + nz * 0.03;
+    if (m[v] && ph.inside(px, py, pz)) { const ex = c[v * 3] / m[v] - b.p[v * 3], ey = c[v * 3 + 1] / m[v] - b.p[v * 3 + 1], ez = c[v * 3 + 2] / m[v] - b.p[v * 3 + 2], l = Math.hypot(ex, ey, ez) || 1; for (const d of [0.07, 0.14, 0.24, 0.36]) if (d < l * 1.6 && !ph.inside(px + (ex / l) * d, py + (ey / l) * d, pz + (ez / l) * d)) { px += (ex / l) * (d + 0.02); py += (ey / l) * (d + 0.02); pz += (ez / l) * (d + 0.02); break; } }
     const k = `${Math.round(px * 7)},${Math.round(py * 7)},${Math.round(pz * 7)},${Math.round(nx)},${Math.round(ny)},${Math.round(nz)}`;
     let r = aoCache.get(k);
     if (!r) {
       let ao = 0, sky = 0, w = 0, sw = 0; const ax = Math.abs(ny) < 0.9 ? 0 : 1, ay = ax ? 0 : 1;
       let tx = ay * nz, ty = ax * -nz, tz = ax * ny - ay * nx; const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
       const bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx;
-      for (const h of HEMI) {
+      for (const h of ny < -0.9 ? FINE : HEMI) {
         const dx = tx * h[0] + nx * h[1] + bx * h[2], dy = ty * h[0] + ny * h[1] + by * h[2], dz = tz * h[0] + nz * h[1] + bz * h[2];
         const hit = ph.raycast(px, py, pz, dx, dy, dz, 22, opt), t = hit ? hit.t : 99; w += h[1]; ao += h[1] * clamp(t / 0.95); 
         const up = dy > -0.05 ? 1 : 0.35; sw += up; if (!hit) sky += up * (dy > -0.05 ? 1 : 0.6);

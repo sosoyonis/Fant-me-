@@ -270,7 +270,7 @@ export class Materials {
     const d = matDef(name), s = this.bake(name, d);
     const m = new THREE.MeshStandardMaterial({ map: s.map, normalMap: s.normal, aoMap: s.orm, roughnessMap: s.orm, metalnessMap: s.orm, metalness: d.metal ?? 1, roughness: d.rough ?? 1, side: d.double ? THREE.DoubleSide : THREE.FrontSide });
     // Murs extérieurs et toit : les deux faces portent ombre, sinon le soleil filtre au ras des plinthes et des corniches.
-    if (name === 'granite' || name === 'slate' || name === 'corrugated') m.shadowSide = THREE.DoubleSide;
+    if (name === 'granite' || name === 'slate' || name === 'corrugated' || name === 'plasterDirty' || name === 'planksGrey' || name === 'concrete') m.shadowSide = THREE.DoubleSide;
     m.normalScale.setScalar(d.n ?? 1); m.name = name; m.envMapIntensity = 1;
     if (d.glass) { m.transparent = true; m.opacity = d.opacity ?? 0.14; m.depthWrite = false; m.aoMap = null; m.metalness = 0; }
     if (d.emissive !== undefined) { m.emissive.set(d.emissive); m.emissiveIntensity = d.ei ?? 1; }

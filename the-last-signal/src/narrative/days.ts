@@ -9,9 +9,19 @@ type P3 = [number, number, number];
 const U = 2.8, FRONT: P3 = [HX(6.75), HY(0.5), HZ(8.8)], PHONE: P3 = [HX(7.72), HY(0.95), HZ(8.05)], GATE: [number, number] = [-59.2, -131.5];
 interface Job { id: string; day: number; x: number; y: number; z: number; w: number; h: number; d: number; label: string; hold?: number; reach?: number; need?: string; done: (g: Game, at: P3) => void }
 const seq = (g: Game, id: string, at: P3, n: number, gap: number, o: { gain?: number; rate?: number } = {}) => { for (let i = 0; i < n; i++) g.au.play(id, { pos: at, delay: i * gap, gain: 0.8, ...o }); };
+/** Elle se lave le visage, relève la tête : dans la glace, quelqu'un se tient derrière elle. Seulement dans la glace. */
+async function washed(g: Game) {
+  const { tl, au } = g, p = g.player, h = g.herve, GX = HX(10.3), fov = g.cam.fov, zoom = (v: number) => { g.cam.fov = v; g.cam.updateProjectionMatrix(); }, face = () => p.look(GX, HY(U + 1.6), HZ(5.09)); g.cut = true; p.frozen = p.lookFrozen = true;
+  try {
+    await tl.until(() => g.mode === 'play'); g.ui.fade(1, 0.35); await tl.wait(0.9); p.pos.x = GX; p.pos.z = HZ(5.95); g.wd.toggle('bath', true, true); await tl.wait(0.3); face(); zoom(44); g.ui.fade(0, 1.1); await tl.wait(1.8); g.think('J’ai une tête à faire peur.'); await tl.wait(3.2);
+    au.play('drip', { pos: [GX, HY(U + 0.9), HZ(5.3)], gain: 1, rate: 0.7 }); g.caption('Elle ferme les yeux, de l’eau plein le visage'); g.ui.fade(1, 0.25); await tl.wait(1.1); au.still(true); zoom(33); if (h.state === 'absente') { h.body.hood(true); h.body.smile = 1; g.ghost = { body: h.body, x: HX(10.74), z: HZ(6.62) }; } await tl.wait(0.25);
+    g.ui.fade(0, 0.05); await tl.wait(0.75); au.play('impact', { gain: 1 }); au.play('shiver', { bus: 'music', gain: 1 }); p.shake = 1.6; g.dir.spike(90); if (g.ghost) { g.ghost.x = HX(10.68); g.ghost.z = HZ(6.3); } await tl.wait(1.1); g.ui.fade(1, 0.02); await tl.wait(0.22);
+  } finally { zoom(fov); g.ghost = null; if (h.state === 'absente') { h.body.hood(false); h.body.smile = 0; } au.still(false); g.ui.fade(0, 0.1); g.cut = false; p.frozen = p.lookFrozen = false; }
+  await tl.wait(1.4); g.think('Il n’y a personne. Il était là. Juste derrière moi.');
+}
 const JOBS: Job[] = [
   { id: 'cafe', day: 1, x: 8.45, y: 1.02, z: 8.38, w: 0.4, h: 0.36, d: 0.4, label: 'Faire un café', hold: 1.4, done: (g, at) => { g.au.play('boil', { pos: at, gain: 0.8 }); g.think('Du café. Enfin quelque chose de normal.'); } },
-  { id: 'visage', day: 1, x: 10.3, y: U + 0.95, z: 5.25, w: 0.6, h: 0.5, d: 0.5, label: 'Me laver le visage', hold: 1.4, done: (g, at) => { seq(g, 'drip', at, 7, 0.16, { gain: 1, rate: 0.8 }); g.think('J’ai une tête à faire peur.'); } },
+  { id: 'visage', day: 1, x: 10.3, y: U + 0.95, z: 5.25, w: 0.6, h: 0.5, d: 0.5, label: 'Me laver le visage', hold: 1.4, done: (g, at) => { seq(g, 'drip', at, 7, 0.16, { gain: 1, rate: 0.8 }); g.tl.run(() => washed(g)); } },
   { id: 'machine', day: 1, x: 8.5, y: 0.5, z: 1.0, w: 0.65, h: 0.9, d: 0.65, label: 'Laver mes affaires mouillées', hold: 1.2, done: (g, at) => { g.au.play('cloth', { pos: at, gain: 1 }); g.au.play('handle', { pos: at, gain: 0.8, delay: 0.5 }); g.think('Une machine, et j’aurai au moins des vêtements secs.'); } },
   { id: 'feu', day: 1, x: 2.55, y: 0.35, z: 0.62, w: 1.1, h: 0.7, d: 0.5, label: 'Allumer un feu dans la cheminée', hold: 1.8, reach: 2.2, done: (g, at) => { g.au.play('torch', { pos: at, gain: 0.7, rate: 1.4 }); seq(g, 'branch', at, 3, 0.7, { gain: 0.35, rate: 1.5 }); fire(g, true); g.think('Voilà. On dirait presque des vacances.'); } },
   { id: 'mot', day: 1, x: 6.72, y: 0.05, z: 8.4, w: 0.4, h: 0.14, d: 0.4, label: 'Ramasser le papier', reach: 2.4, need: 'motLa', done: (g) => { g.it('dayNote').visible = false; g.read('dayNote'); } },
@@ -46,7 +56,7 @@ export async function day(g: Game, n: number) {
   const { tl, au, st } = g;
   if (n === 1) {
     g.think('Il fait jour. J’ai dormi quatorze heures.');
-    await g.tasks('Tenir la journée', [task(g, 'cafe', 'Cuisine : faire un café'), task(g, 'machine', 'Buanderie : laver mes affaires'), task(g, 'visage', 'Salle de bain, à l’étage : me laver le visage'), task(g, 'feu', 'Salon : allumer un feu')]); await groceries(g); g.objective('Quelqu’un est devant la porte', [{ t: 'Aller voir dans l’entrée', done: false, at: FRONT }]);
+    await g.tasks('Tenir la journée', [task(g, 'cafe', 'Cuisine : faire un café'), task(g, 'machine', 'Buanderie : laver mes affaires'), task(g, 'visage', 'Salle de bain, à l’étage : me laver le visage'), task(g, 'feu', 'Salon : allumer un feu')]); await tl.until(() => !g.cut); await groceries(g); g.objective('Quelqu’un est devant la porte', [{ t: 'Aller voir dans l’entrée', done: false, at: FRONT }]);
     for (let i = 0; i < 5; i++) au.play('step_gravel', { pos: [FRONT[0], 0.3, HZ(12 - i * 0.6)], gain: i % 2 ? 0.7 : 1.3, delay: i * 0.6, ref: 3.4 }); g.caption('Un pied qui traîne, dehors'); await tl.wait(3); au.play('paper', { pos: FRONT, gain: 1.2, ref: 3 }); st.set('motLa'); syncDays(g); g.caption('Un papier glisse sous la porte d’entrée');
     await g.tasks('Un papier sous la porte', [task(g, 'mot', 'Le ramasser dans l’entrée')]); await tl.until(() => g.mode === 'play'); await tl.wait(0.5); g.think('Quelqu’un me surveille. Ou me protège.'); await tl.wait(4);
     // L'appel anonyme, sur le fixe de l'entrée : un homme qui respire fort, et qui sait où elle est

@@ -104,6 +104,10 @@ export class Physics {
       }
     }
   }
+  /** Point pris dans un volume fixe et opaque ? */
+  inside(x: number, y: number, z: number) {
+    const l = this.grid.get(key(x, z)); if (l) for (const b of l) { if (!b.enabled || b.dynamic || b.glass || Math.abs(y - b.cy) >= b.hy) continue; const px = x - b.cx, pz = z - b.cz; if (Math.abs(b.c * px - b.s * pz) < b.hx && Math.abs(b.s * px + b.c * pz) < b.hz) return true; } return false;
+  }
   /** Lancer de rayon. ignoreGlass pour la lumière et la vue ; ignoreInside évite l'auto-occlusion. */
   raycast(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, o: { glass?: boolean; dynamic?: boolean; terrain?: boolean; ignore?: Box; tagSkip?: string; tagOnly?: string } = {}): Hit | null {
     let best = max, hit: Box | null = null, found = false; const st = ++this.stamp;
