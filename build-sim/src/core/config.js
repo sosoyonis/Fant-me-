@@ -1,9 +1,9 @@
 // Configuration : valeurs par défaut, sauvegarde locale, profils, import/export.
-const KEY = 'bms.config.v1', PROFILES = 'bms.profiles.v1';
+const KEY = 'bms.config.v2', OLD = 'bms.config.v1', PROFILES = 'bms.profiles.v1';
 
 export const DEFAULTS = {
   // --- Souris
-  mouseX: 7, mouseY: 7, mouseAds: 45, mouseBuild: 100, mouseEdit: 100,
+  mouseX: 32, mouseY: 17, mouseAds: 70.6, mouseBuild: 105, mouseEdit: 130,
   mouseAdsX: 1, mouseAdsY: 1, mouseBuildMult: 1, mouseEditMult: 1,
   rawInput: true, invertY: false, mouseCalib: 1,
   // --- Manette
@@ -35,16 +35,16 @@ export const ACTIONS = [
   ['sprint', 'Sprint', 'Déplacement', 'all', 'all', 'ShiftLeft', '', 'B10'],
   ['crouch', "S'accroupir", 'Déplacement', 'all', 'combat', 'KeyE', '', 'B11'],
 
-  ['wall', 'Mur', 'Construction', 'all', 'build', 'KeyZ', 'Mouse4', 'B7'],
-  ['floor', 'Sol', 'Construction', 'all', 'build', 'KeyX', 'Mouse3', 'B5'],
-  ['stair', 'Escalier', 'Construction', 'all', 'build', 'KeyC', '', 'B6'],
-  ['cone', 'Toit / cône', 'Construction', 'all', 'build', 'KeyV', '', 'B4'],
+  ['wall', 'Mur', 'Construction', 'all', 'build', 'Mouse4', '', 'B7'],
+  ['floor', 'Sol', 'Construction', 'all', 'build', 'CapsLock', '', 'B5'],
+  ['stair', 'Escalier', 'Construction', 'all', 'build', 'Mouse3', '', 'B6'],
+  ['cone', 'Toit / cône', 'Construction', 'all', 'build', 'KeyQ', '', 'B4'],
   ['place', 'Placer la pièce', 'Construction', 'build', 'build', 'Mouse0', '', ''],
-  ['buildMode', 'Mode build (basculer)', 'Construction', 'all', 'all', 'KeyQ', '', 'B1'],
+  ['buildMode', 'Mode build (basculer)', 'Construction', 'all', 'all', '', '', 'B1'],
   ['rotate', "Tourner l'escalier", 'Construction', 'build', 'build', 'KeyR', '', 'B11'],
   ['material', 'Changer de matériau', 'Construction', 'all', 'all', 'KeyT', '', 'B14'],
 
-  ['edit', 'Éditer (entrer / valider)', 'Édition', 'all', 'all', 'KeyG', 'KeyF', 'B3'],
+  ['edit', 'Éditer (entrer / valider)', 'Édition', 'all', 'all', 'KeyF', '', 'B3'],
   ['select', 'Sélectionner les cases', 'Édition', 'edit', 'edit', 'Mouse0', '', 'B7'],
   ['confirm', "Confirmer l'edit", 'Édition', 'edit', 'edit', 'Enter', '', ''],
   ['resetEdit', "Reset (dans l'edit)", 'Édition', 'edit', 'edit', 'Mouse2', '', 'B6'],
@@ -83,7 +83,7 @@ function sanitize(raw) {
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
-export const cfg = sanitize(read(KEY));
+export const cfg = sanitize(read(KEY) ?? { ...read(OLD), binds: null, mouseX: null, mouseY: null, mouseAds: null, mouseBuild: null, mouseEdit: null }); // v2 : nouvelles touches et sensibilités, autres réglages conservés;
 const listeners = new Set();
 export const onConfig = fn => { listeners.add(fn); fn(null); };
 const emit = key => { write(KEY, cfg); listeners.forEach(f => f(key)); };
