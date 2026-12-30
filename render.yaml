@@ -1,0 +1,13 @@
+# Configuration d'hébergement Render : salons et combats en ligne d'Astra Rupture
+services:
+  - type: web
+    name: astra-rupture
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: claude/awesome-mccarthy-psfd11
+    rootDir: jeu
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
