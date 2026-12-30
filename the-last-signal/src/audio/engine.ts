@@ -28,6 +28,16 @@ export class AudioEngine {
   private synth() { const c = this.ctx!, sr = 24000; let k = 0; for (const [id, g] of Object.entries(SYNTH)) { const a = g(sr, new Rng(100 + k++)); const b = c.createBuffer(1, a.length, sr); b.copyToChannel(a as Float32Array<ArrayBuffer>, 0); this.buf.set(id, b); this.durations.set(id, b.duration); } }
   setVolumes(v: { master: number; sfx: number; music: number; voice: number }) { this.vol = { ...v }; if (!this.ctx) return; const t = this.ctx.currentTime, s = (g: GainNode, x: number) => g.gain.setTargetAtTime(x, t, 0.05); s(this.bus.master, v.master * (this.hush ? 0.12 : 1)); s(this.bus.sfx, v.sfx); s(this.bus.amb, v.sfx * 0.9 * this.duckV * this.dead); s(this.bus.music, v.music * this.dead); s(this.bus.voice, v.voice * 1.25); }
   /** Silence de mort : ambiance et musique coupées net, puis rendues doucement. */ private dead = 1; still(on: boolean) { this.dead = on ? 0 : 1; if (!this.ctx) return; const t = this.ctx.currentTime, w = this.vol; for (const [b, v] of [[this.bus.amb, w.sfx * 0.9 * this.duckV], [this.bus.music, w.music]] as [GainNode, number][]) { b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(v * this.dead, t, on ? 0.012 : 0.9); } }
+  /** Musique du chargement et du menu : fichier à part, prêt avant tout le reste. Elle attend le premier geste si le navigateur l'exige. */
+  private tb: AudioBuffer | null = null; private tn: { s: AudioBufferSourceNode; g: GainNode } | null = null; themeOn = false; private tl = false;
+  get waiting() { return !!this.ctx && this.ctx.state !== 'running'; }
+  get themePlaying() { return !!this.tn && !this.waiting; }
+  async theme(on: boolean) {
+    this.themeOn = on; const c = this.ctx;
+    if (!on) { const n = this.tn; this.tn = null; if (n && c) { const t = c.currentTime; n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, 0.5); n.s.stop(t + 3); n.s.onended = () => n.g.disconnect(); } return; }
+    if (!this.tb && !this.tl) { this.tl = true; try { this.tb = this.loopable(await new OfflineAudioContext(1, 1, this.lite ? 24000 : 44100).decodeAudioData(await bytes('music/theme.mp3'))); } catch { /* le menu reste sans musique */ } this.tl = false; }
+    const k = this.ctx; if (!k || !this.tb || this.tn || !this.themeOn) return; const s = k.createBufferSource(), g = k.createGain(); s.buffer = this.tb; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(0.85, k.currentTime, 0.7); s.connect(g); g.connect(this.bus.music); s.start(); this.tn = { s, g };
+  }
   /** Charge les fichiers ; tout échec est remplacé par une synthèse, jamais par un silence bloquant. */
   async load(voices: string[], progress: (k: number) => void) {
     const list: [string, string][] = []; for (const f of FILES) for (let i = 0; i < VARIANTS[f]; i++) list.push([`${f}_${i}`, `audio/sfx/${f}_${i}.mp3`]); for (const f of [...LOOPS, ...ONE]) list.push([f, `audio/sfx/${f}.mp3`]); for (const v of voices) list.push(['vo:' + v, `audio/vo/${v}.mp3`]);
