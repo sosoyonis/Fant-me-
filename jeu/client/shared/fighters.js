@@ -13,6 +13,8 @@ const N = {
   'jM': { n: 'Coup de pied aérien', cmd: 'jM', s: 6, a: 5, r: 11, d: 42, w: 122, h: 80, y: 85, hs: 23, bs: 13, kb: [4, 5], lv: 'over', pw: 2, air: 1 },
   'jH': { n: 'Météore', cmd: 'jH', s: 10, a: 5, r: 18, d: 72, w: 122, h: 120, y: 70, hs: 38, bs: 16, kb: [7, -24], lv: 'over', pw: 3, air: 1, launch: 1 },
 };
+// INFINI : attaque fatale de l'éveil II
+export const INFINI = { kaia: 'Dernière livraison', brann: 'Chef-d’œuvre', neree: 'Le chant du récif', izel: 'Le théâtre de sable', solene: 'Le serment de l’aube', vesper: 'La chanson de l’étoile', rouille: 'La promesse de Mira', otso: 'Le dernier hiver', onyx: 'Le poids d’une montagne', eclipse: 'Le nom oublié' };
 // Fabriques d'attaques spéciales (type = comportement moteur)
 const base = { hs: 26, bs: 16, kb: [9, 6], lv: 'mid', ki: 15, r: 20, a: 4, y: 100, h: 80, w: 130, df: 2 };
 const M = (type, n, o) => ({ ...base, type, n, ...o });
@@ -40,7 +42,7 @@ const F = (id, o) => {
   const mv = { ...nm, KI: ki };
   for (const k in o.sp) { mv[k] = { id: k, ...o.sp[k] }; if (cm[k]) { mv[k].cmd = cm[k][0]; mv[k].cmd2 = cm[k][1]; } }
   for (const k of ['U1', 'U2']) { mv[k].ki = 50; mv[k].df = 4; mv[k].super = 1; }
-  mv.UL.id = 'UL';
+  mv.UL.id = 'UL'; mv.INF = ultim(INFINI[id], { id: 'INF', cmd: 'FORME', cmd2: '', s: 36, a: 13, r: 72, d: 1, v: 26, w: 230, h: 220, ki: 0, inv: 0, df: 5, fat: 1 }); // une fois par éveil II : lent, parable, mais fatal
   return { id, ...o, mv };
 };
 const st = (a) => { const k = ['5L', '5M', '5H', '2L', '2M', '2H', '6H', 'jL', 'jM', 'jH'], r = {}; k.forEach((x, i) => r[x] = a[i]); return r; };

@@ -25,7 +25,7 @@ Ouvre ensuite `http://localhost:8080`. `npm test` lance les tests.
 | Garde / Dash | O / E | LB / RT |
 | Projection | R | A + X |
 | Charge | T | LT |
-| Transformation | Y | Y + B |
+| Éveil I, Éveil II, puis INFINI | Y | Y + B |
 | Ultime | H | B + RB |
 
 Tout se change dans Paramètres. Vol libre : saut deux fois. Sur téléphone, des commandes tactiles apparaissent ; joue à l'horizontale.
@@ -80,7 +80,7 @@ Chaque joueur envoie ses commandes. Le client prédit puis corrige (rollback, 10
 - Moteur à 60 images par seconde : combos, annulations, gardes, parade et esquive parfaites, projections, vol, traque, duel de rayons, transformations, supers, ultimes.
 - Ultime qui met K.O. : animation de 25 secondes propre à chaque combattant (`client/js/render/ult.js`). Les deux joueurs peuvent la passer.
 - 10 combattants avec leur mécanique, 10 coups normaux, 6 spéciales, 2 supers, 1 ultime, 3 combos et 1 combo signature chacun. Deux disponibles au départ, huit à débloquer.
-- 10 cinématiques d'ultime, 10 transformations, répliques japonaises sous-titrées.
+- 10 cinématiques d'ultime, 20 éveils (2 par combattant, avec un nouveau look chacun), 10 INFINI (une histoire d'une minute par combattant, K.O. si le coup touche), répliques japonaises sous-titrées.
 - 10 arènes animées avec destruction progressive, dont une secrète.
 - Techniques avec démonstration en direct, laboratoire, 14 leçons, 40 défis de combo.
 - Lobby, amis, invitations, salons à code, salons publics, matchmaking, vote d'arène, reconnexion.
