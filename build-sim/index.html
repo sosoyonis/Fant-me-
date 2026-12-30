@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Build Mechanics Simulator</title>
+<meta name="claude:search" content="A solo 3D trainer for building, editing and aiming, playable in the browser with keyboard and mouse or a gamepad. The player places walls, floors, stairs and cones on a grid, edits them tile by tile, and practises triple edits, quad edits, 90s, retakes, shotgun aim and AR tracking in a white arena with photo-textured wood, brick and metal builds. Dark menus for sensitivity, keybinds and HUD.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud">
+  <div id="tl"><div id="fps"><b>0</b> FPS</div><div id="lat">Latence locale <b>0</b> ms <small>(hors ligne, pas un ping serveur)</small></div><div id="zone"></div></div>
+  <pre id="stats"></pre>
+  <svg id="cross" viewBox="-150 -150 300 300" width="300" height="300"></svg><div id="hitm"></div>
+  <div id="modes"><span id="mBuild">BUILD OFF</span><span id="mEdit">EDIT OFF</span><span id="mat">Bois</span></div>
+  <div id="bar"><div id="weapons"></div><div id="pieces"></div></div>
+  <div id="hints"></div>
+</div>
+<div id="menu">
+  <aside><strong>Build Mechanics<br>Simulator</strong>
+    <nav><button data-p="play">PLAY</button><button data-p="map">TRAINING MAP</button><button data-p="sensitivity">SENSITIVITY</button><button data-p="keybinds">KEYBINDS</button><button data-p="hud">HUD</button><button data-p="settings">SETTINGS</button></nav>
+    <p id="pad">Clavier + souris (branche une manette et appuie sur un bouton)</p></aside>
+  <main id="page"></main>
+</div>
+<div id="toast" role="status"></div><div id="load">Chargement des textures…</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
