@@ -1,3 +1,4 @@
+import { whyKey, whyVoices } from '../src/narrative/why';
 import { FUSE, cursor } from '../src/ui/fuse';
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
@@ -91,4 +92,7 @@ describe('mini-jeu du tableau électrique', () => {
     expect(cursor(0, 1)).toBe(0); expect(cursor(0.5, 1)).toBeCloseTo(0.5); expect(cursor(1.5, 1)).toBeCloseTo(0.5); expect(cursor(2, 1)).toBe(0);
     FUSE.zone.forEach((z, i) => expect(z * 2 * FUSE.sweep[i]).toBeGreaterThan(0.11));
   });
+});
+describe('raisons des quêtes', () => {
+  it('chaque phrase dite existe, et les états d’une même tâche ne la répètent pas', () => { for (const v of whyVoices()) expect(VO[v], v).toBeTruthy(); expect(whyKey('Soupe : trouver une casserole')).toBe(whyKey('Soupe : servir')); expect(whyKey('')).toBe(''); });
 });

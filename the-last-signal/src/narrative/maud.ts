@@ -29,8 +29,8 @@ export async function warn(g: Game) {
 /** Elle est rentrée : Hervé s'écrase contre la vitre, puis elle reprend son souffle dans le salon. Le noir est déjà fait. */
 export async function rescue(g: Game, h: Actor, X: number, y: number, light: (o: THREE.Vector3, k: number) => void) {
   const { tl, au, stop: a, player: p } = g, win: [number, number, number] = [X, y + 1.5, HZ(8.9)]; a.look(null); a.despawn(); au.play('shutter', { pos: win, gain: 1.3, ref: 3 }); au.play('cloth', { gain: 1.4 }); await tl.wait(0.9);
-  h.pos.set(X, y, HZ(9.34)); h.yaw = Math.PI; h.look(g.cam.position); h.body.terror(true); light(h.pos, 0.2); await tl.wait(0.15); g.ui.fade(0, 0.03); au.play('scare', { gain: 1.35, bus: 'sfx', jitter: 0 }); au.play('impact', { gain: 1.1 }); g.dir.spike(100); p.shake = 2; g.caption('Il s’écrase contre la vitre'); h.wantReach = 1;
-  await tl.wait(1.3); for (const k of [0, 0.35]) au.play('impact', { pos: win, gain: 0.9, ref: 4, delay: k }); p.shake = 1; await tl.wait(1.2); g.ui.fade(1, 0.04); h.body.terror(false); h.wantReach = 0; h.look(null); h.despawn(); au.play('breaker', { gain: 0.7 }); await tl.wait(1.2);
+  h.pos.set(X, y, HZ(9.34)); h.yaw = Math.PI; h.look(g.cam.position); au.still(true); light(h.pos, 0.2); await tl.wait(0.45); g.ui.fade(0, 0.03); g.jolt(h, 1.2); g.caption('Il s’écrase contre la vitre'); h.wantReach = 1;
+  await tl.wait(1.3); for (const k of [0, 0.35]) au.play('impact', { pos: win, gain: 0.9, ref: 4, delay: k }); p.shake = 1; await tl.wait(1.2); g.ui.fade(1, 0.04); au.still(false); h.body.terror(false); h.wantReach = 0; h.look(null); h.despawn(); au.play('breaker', { gain: 0.7 }); await tl.wait(1.2);
 }
 export async function safe(g: Game) {
   const { tl, au, stop: a, player: p } = g; let q: [number, number] = [HX(4), HZ(7.2)]; for (const c of [[4.1, 7.3], [3.9, 6.8], [2.6, 6.7], [4.6, 6.4]]) if (g.phys.free(HX(c[0]), HZ(c[1]), p.pos.y, 0.2, 1.7, 0.3)) { q = [HX(c[0]), HZ(c[1])]; break; }
