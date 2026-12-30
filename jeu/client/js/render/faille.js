@@ -1,5 +1,5 @@
 // Faille d'Éclipse : la coupure s'ouvre dans l'espace-temps ; croissants d'ombre ; images rémanentes et doubles des combattants
-import * as T from 'three'; import { NOISE, rnd } from './fx.js'; import { mat, inst, lit, mesh, box, cyl } from './arenas.js';
+import * as T from '../../vendor/three.module.min.js'; import { NOISE, rnd } from './fx.js'; import { mat, inst, lit, mesh, box, cyl } from './arenas.js';
 const VS = 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const riftM = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { k: { value: 0 }, s: { value: 1 }, t: { value: 0 }, o: { value: 1 } }, vertexShader: VS, fragmentShader: NOISE + `uniform float k,s,t,o;varying vec2 u;
 float sp(float x){float a=0.;for(int i=0;i<3;i++){float f=9.+float(i)*13.;float q=x*f+float(i)*3.7,c=floor(q),h=hs(vec2(c,float(i)));float w=1.-abs(fract(q)-.5)*2.;a=max(a,pow(w,2.2)*(.35+.65*h)*(1.-float(i)*.22));}return a;}

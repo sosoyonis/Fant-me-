@@ -6,20 +6,57 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="claude:search" content="Astra Rupture est un jeu de combat 2.5D original en français, à jouer dans le navigateur au clavier, à la manette ou au doigt. On choisit parmi 10 combattants et 10 arènes, on enchaîne combos, vol, rayons et ultimes animés. Entraînement, défis, mode arcade et deux joueurs local ; le combat en ligne demande un serveur séparé. Jeu de baston façon arcade, versus fighting.">
 <meta name="theme-color" content="#07080f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Astra Rupture">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./assets/img/icone192.png">
+<link rel="apple-touch-icon" href="./assets/img/icone192.png">
 <link rel="stylesheet" href="./style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<link rel="modulepreload" href="./js/adapt.js">
+<link rel="modulepreload" href="./js/audio.js">
+<link rel="modulepreload" href="./js/ai.js">
+<link rel="modulepreload" href="./js/input.js">
+<link rel="modulepreload" href="./js/lines.js">
+<link rel="modulepreload" href="./js/main.js">
+<link rel="modulepreload" href="./js/match.js">
+<link rel="modulepreload" href="./js/net.js">
+<link rel="modulepreload" href="./js/rollback.js">
+<link rel="modulepreload" href="./js/script.js">
+<link rel="modulepreload" href="./js/store.js">
+<link rel="modulepreload" href="./js/ui.js">
+<link rel="modulepreload" href="./js/render/arenas.js">
+<link rel="modulepreload" href="./js/render/cine.js">
+<link rel="modulepreload" href="./js/render/eveil.js">
+<link rel="modulepreload" href="./js/render/faille.js">
+<link rel="modulepreload" href="./js/render/fighter3d.js">
+<link rel="modulepreload" href="./js/render/formes.js">
+<link rel="modulepreload" href="./js/render/fx.js">
+<link rel="modulepreload" href="./js/render/geo.js">
+<link rel="modulepreload" href="./js/render/infini.js">
+<link rel="modulepreload" href="./js/render/ouv.js">
+<link rel="modulepreload" href="./js/render/poses.js">
+<link rel="modulepreload" href="./js/render/stage.js">
+<link rel="modulepreload" href="./js/render/ult.js">
+<link rel="modulepreload" href="./shared/fighters.js">
+<link rel="modulepreload" href="./shared/meta.js">
+<link rel="modulepreload" href="./shared/sim.js">
+<link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="modulepreload" href="./vendor/three.core.min.js">
 </head>
 <body>
 <div id="gl"></div>
 <div id="hud" hidden></div>
 <div id="touch" hidden></div>
 <div id="cine"><i></i><i></i><p></p></div>
-<div id="ui"></div>
+<div id="ui"><div class="old"><b>Astra Rupture</b><p>Chargement…</p></div></div>
 <div id="modal"></div>
 <div id="toasts" role="status"></div>
 <div id="dbg"></div>
 <div id="wipe"></div>
 <div id="rot">Tourne ton téléphone à l’horizontale pour jouer</div>
+<script src="./js/boot.js"></script>
 <script type="module" src="./js/main.js"></script>
 </body>
 </html>

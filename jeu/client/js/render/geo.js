@@ -1,5 +1,5 @@
 // Sculpture procédurale : formes lisses fusionnées par os, matériaux cel-shading et contours
-import * as T from 'three';
+import * as T from '../../vendor/three.module.min.js';
 T.ColorManagement.enabled = false; // couleurs traitées telles quelles, comme en illustration
 const D = Math.PI / 180;
 export const DETAIL = { q: 1, k: 1 }; // q : niveau de qualité, k : finesse des volumes

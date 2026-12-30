@@ -1,6 +1,6 @@
 // Ouvertures des ultimes K.O. (images 0 à 236) : une mise en scène différente par combattant.
 // Brann, Rouille et Solène gardent l'ouverture commune (regard, cri, mise en charge) écrite dans ult.js.
-import * as T from 'three'; import { ST, ATK, IDLE } from './poses.js'; import { mat, lit, mesh, box, cyl, sph, ROCK } from './arenas.js'; import { rnd, NOISE } from './fx.js'; import { Rift } from './faille.js';
+import * as T from '../../vendor/three.module.min.js'; import { ST, ATK, IDLE } from './poses.js'; import { mat, lit, mesh, box, cyl, sph, ROCK } from './arenas.js'; import { rnd, NOISE } from './fx.js'; import { Rift } from './faille.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ss = (a, b, t) => { t = cl((t - a) / (b - a)); return t * t * (3 - 2 * t); }, eo = (a, b, t) => 1 - Math.pow(1 - cl((t - a) / (b - a)), 3), ei = (a, b, t) => Math.pow(cl((t - a) / (b - a)), 3), DEG = 57.2958, L3 = (a, b, k) => a.clone().lerp(b, k);
 const yw = (from, to) => Math.atan2(to.x - from.x, to.z - from.z) * DEG;
 const O = {

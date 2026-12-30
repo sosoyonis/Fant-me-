@@ -1,6 +1,6 @@
 // Apparences d'éveil : deux par combattant. map recolore les pièces d'origine ([couleur, lueur] pour les faire briller),
 // def assombrit le reste, up ajoute les pièces nouvelles. La peau et le dessin du visage ne changent jamais (seule la couleur des iris).
-import * as T from 'three';
+import * as T from '../../vendor/three.module.min.js';
 const SKIN = new Set(['#9a5b3c', '#c98260', '#d9b48f', '#a86b43', '#f0c9a8', '#d6b3c9', '#8fa9c0', '#d8936e', '#b87452', '#fff']);
 const mul = (c, k) => '#' + new T.Color(c).multiplyScalar(k).getHexString(), LR = [['L', 1], ['R', -1]], S = Math.sin, C = Math.cos;
 export const recolore = (map = {}, def = 0) => (c, e) => { const m = map[c]; if (m) return m.map ? m : [m, e]; return def && !e && !SKIN.has(c) ? [mul(c, def), e] : [c, e]; };

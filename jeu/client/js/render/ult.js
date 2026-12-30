@@ -1,6 +1,6 @@
 // Mise en scène des K.O. à l'ultime : 25 s, 7 temps, tout calculé depuis g.cine.t (identique chez les deux joueurs).
 // regard -> cri -> rafale de coups -> poursuite -> écrasement -> coup fatal (décor propre à chacun) -> victoire
-import * as T from 'three'; import { ST, ATK, WIN, IDLE } from './poses.js'; import { FIGHTERS } from '../../shared/fighters.js'; import { mat, lit, mesh, box, cyl, sph, ROCK, sky } from './arenas.js'; import { rnd, glowMat } from './fx.js'; import { opening, ENT } from './ouv.js'; import { Rift, Crescents, Doubles, blade } from './faille.js';
+import * as T from '../../vendor/three.module.min.js'; import { ST, ATK, WIN, IDLE } from './poses.js'; import { FIGHTERS } from '../../shared/fighters.js'; import { mat, lit, mesh, box, cyl, sph, ROCK, sky } from './arenas.js'; import { rnd, glowMat } from './fx.js'; import { opening, ENT } from './ouv.js'; import { Rift, Crescents, Doubles, blade } from './faille.js';
 export const U = { IN: 58, GO: 236, LA: 604, SL: 892, FI: 930, HIT: 1190, BOOM: 1216, WIN: 1350, KO: 1392, END: 1500 };
 // temps du décor (écrit à l'origine pour 500 images avant l'explosion)
 export const decor = (t) => t < U.GO ? t * .83 : t < U.FI ? 196 : t < U.HIT ? 196 + (t - U.FI) / (U.HIT - U.FI) * 303.5 : t < U.BOOM ? 499.5 : 500 + (t - U.BOOM);

@@ -1,4 +1,4 @@
-import * as T from 'three'; import { Sculpt, Ribbon, toonMats, DETAIL } from './geo.js'; import { Z, IDLE, WIN, ST, ATK, CINEPOSE } from './poses.js'; import { FIGHTERS } from '../../shared/fighters.js'; import { FORMES, recolore } from './formes.js';
+import * as T from '../../vendor/three.module.min.js'; import { Sculpt, Ribbon, toonMats, DETAIL } from './geo.js'; import { Z, IDLE, WIN, ST, ATK, CINEPOSE } from './poses.js'; import { FIGHTERS } from '../../shared/fighters.js'; import { FORMES, recolore } from './formes.js';
 const D = Math.PI / 180, S = .01, lerp = (a, b, k) => a + (b - a) * k;
 // silhouette de chaque corps : rayon épaules, buste, taille, bras, jambes
 const BODY = { kaia: [.165, .13, .085, .042, .062, 1], brann: [.25, .2, .17, .078, .088, 1], neree: [.185, .14, .095, .046, .066, 1], izel: [.17, .13, .095, .045, .066, 1], solene: [.165, .13, .082, .042, .064, 1], vesper: [.165, .125, .082, .04, .058, 1], rouille: [.23, .2, .17, .055, .06, 1], otso: [.29, .24, .22, .095, .105, 1.12], onyx: [.225, .175, .15, .07, .08, 1], eclipse: [.175, .135, .085, .042, .06, 1.02] };

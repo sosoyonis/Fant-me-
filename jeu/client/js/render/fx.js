@@ -1,4 +1,4 @@
-import * as T from 'three'; import { rough } from './geo.js';
+import * as T from '../../vendor/three.module.min.js'; import { rough } from './geo.js';
 // ---- atlas de particules dessiné au démarrage ----
 const rnd = (a = 1, b) => b === undefined ? (Math.random() - .5) * 2 * a : a + Math.random() * (b - a);
 function atlas() { const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const x = c.getContext('2d'); x.scale(2, 2); const cell = (i, f) => { x.save(); x.beginPath(); x.rect(i * 128, 0, 128, 128); x.clip(); x.translate(i * 128 + 64, 64); f(); x.restore(); }, cell2 = (i, f) => { x.save(); x.beginPath(); x.rect(i * 128, 128, 128, 128); x.clip(); x.translate(i * 128 + 64, 192); f(); x.restore(); }, rg = (r, s) => { const g = x.createRadialGradient(0, 0, 0, 0, 0, r); s.forEach(([o, k]) => g.addColorStop(o, k)); return g; };
