@@ -27,6 +27,17 @@ export const VO: Record<string, { who: string; text: string }> = {
   hitch_1: { who: 'Auto-stoppeuse', text: "Hé ! S'il vous plaît ! Vous pouvez me déposer ?" },
   hitch_c: { who: 'Camille', text: "Non, désolée. Je prends personne la nuit." },
   hitch_2: { who: 'Auto-stoppeuse', text: "Mais quelle connasse ! C'est ça, casse-toi ! Tu vas l'avoir, ton karma ! Tu m'entends ? Tu vas l'avoir !" },
+  maud_c1: { who: 'Camille', text: "Montez. Moi, c'est Camille." },
+  maud_1: { who: 'Maud', text: "Oh, merci ! T'es la première qui s'arrête en deux heures. Moi, c'est Maud. Je vais à Port-Hellac." },
+  maud_2: { who: 'Maud', text: "Un conseil. Dis jamais à quelqu'un que tu es toute seule. Même par message." },
+  maud_3: { who: 'Maud', text: "La femme qu'ils cherchent… je l'ai vue, lundi soir. Elle descendait vers le port. Et une voiture grise la suivait. Tous feux éteints." },
+  maud_4: { who: 'Maud', text: "Je descends là. Je plante ma tente derrière la station. Ferme bien tes volets, la nuit. Et merci, Camille. Je te revaudrai ça." },
+  maud_5: { who: 'Maud', text: "Camille ! Tu m'as fait une de ces peurs ! Écoute. Cette nuit, un type a tourné autour de ta maison. Avec une cagoule. Il essayait toutes les portes. Doucement. Comme s'il avait tout son temps." },
+  maud_6: { who: 'Maud', text: "Tiens. Prends ma bombe lacrymogène. Moi, je cours vite." },
+  maud_7: { who: 'Maud', text: "Camille ! C'est Maud ! Ouvre-moi, vite ! Il est derrière moi !" },
+  maud_8: { who: 'Maud', text: "Merci… Merci. Il m'aurait tuée. Dès que la mer descend, je file chercher les gendarmes. Toi, tu n'ouvres à personne." },
+  cross_m: { who: 'CROSS', text: "Port-Hellac, une jeune femme nous a déjà alertés. Elle dit s'appeler Maud. La patrouille est presque chez vous. Tenez bon." },
+  news_maud: { who: 'Radio Iroise', text: "Élise Kermadec a été retrouvée vivante cette nuit, à Port-Hellac. Grâce au témoignage d'une auto-stoppeuse, un commerçant de la commune a été mis en examen, et écroué." },
   back_1: { who: 'Auto-stoppeuse', text: "Bonjour… connasse." },
   back_c: { who: 'Camille', text: "Vous ?! Mais… qu'est-ce que vous faites là ?" },
   back_2: { who: 'Auto-stoppeuse', text: "J'ai marché. Toute la nuit. Sous la pluie. Grâce à toi. Elle est jolie, ta maison. J'ai vu ta lumière, au salon. J'ai regardé longtemps." },
@@ -122,7 +133,7 @@ export const CLUES: Record<string, string> = {
 };
 export const CHAPTERS: { n: number; title: string; time: string }[] = [{ n: 1, title: 'Le trajet', time: '17 h 08' }, { n: 2, title: 'La maison', time: '18 h 10' }, { n: 3, title: "Quelqu'un dehors", time: '21 h 40' }, { n: 4, title: 'La panne', time: '23 h 50' }, { n: 5, title: 'Le hangar maritime', time: '01 h 30' }, { n: 6, title: 'Le dernier signal', time: '03 h 20' }];
 export const ENDINGS: Record<string, { title: string; line: string }> = {
-  toutvabien: { title: 'Tout va bien', line: "Vous avez ouvert la porte." }, mareehaute: { title: 'Marée haute', line: "Les secours sont arrivés. La mer aussi." }, quarantesept: { title: 'Quarante-sept minutes', line: 'La vérité, avec une nuit de retard.' }, preuves: { title: 'Faute de preuves', line: 'Élise est vivante. Lui est rentré chez lui.' }, signal: { title: 'Le dernier signal', line: 'Cette fois, quelqu’un a répondu.' }, demitour: { title: 'Demi-tour', line: 'Fin secrète. Vous avez écouté la voix. Elle, personne ne l’a écoutée.' },
+  toutvabien: { title: 'Tout va bien', line: "Vous avez ouvert la porte." }, mareehaute: { title: 'Marée haute', line: "Les secours sont arrivés. La mer aussi." }, quarantesept: { title: 'Quarante-sept minutes', line: 'La vérité, avec une nuit de retard.' }, preuves: { title: 'Faute de preuves', line: 'Élise est vivante. Lui est rentré chez lui.' }, temoin: { title: 'Le témoin', line: 'Vous vous étiez arrêtée pour elle. Elle est revenue pour vous.' }, signal: { title: 'Le dernier signal', line: 'Cette fois, quelqu’un a répondu.' }, demitour: { title: 'Demi-tour', line: 'Fin secrète. Vous avez écouté la voix. Elle, personne ne l’a écoutée.' },
 };
 /** Mot de passe Wi-Fi : tolérant aux accents, espaces et majuscules. */
 export const wifiOk = (s: string) => ['astree1998', 'lastree1998'].includes(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''));

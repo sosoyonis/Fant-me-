@@ -3,7 +3,7 @@
 Jeu d'horreur psychologique narratif, à la première personne, jouable dans le navigateur.
 Jeudi 14 novembre 2019 : Camille arrive à Port-Hellac pour garder la maison d'Élise Kermadec. Élise répond aux messages. Élise ne vouvoie personne, d'habitude.
 
-Six chapitres, cinq fins, une histoire et des personnages originaux.
+Six chapitres, six fins (plus une secrète), une histoire et des personnages originaux.
 Avertissement : le jeu aborde la disparition, l'enfermement et la noyade.
 
 ![Le salon de la maison](captures/salon.webp)
@@ -124,7 +124,7 @@ Machine de test : conteneur Linux, 4 cœurs, sans carte graphique (rendu logicie
 |---|---|
 | Types TypeScript stricts, construction Vite | sans erreur |
 | Tests unitaires (sauvegardes, fins, réglages, chronologie, directeur, physique, navigation, contenu) | 28 sur 28 |
-| Robot, parties complètes du menu au générique | 5 fins sur 5, aucune erreur en console |
+| Robot, parties complètes du menu au générique | 6 fins sur 6, aucune erreur en console |
 | Pause, quitter, recharger la page, « Continuer » | position, porte, volet, lampe, objectif et messages retrouvés |
 | Manette simulée (`node tools/pad.mjs`) | 17 points sur 17 : menus, marche, téléphone, documents, leviers, radio, Wi-Fi, vibrations |
 | Reprise d'une partie (`node tools/resume.mjs`) | image visible à 26 étapes sur 26 |

@@ -18,6 +18,8 @@ export class State {
 }
 /** Choix comptés du premier au dernier chapitre : [texte du bilan, effet]. 1 : quelqu'un vous croit ou vous retrouve ; -1 : vous vous livrez à la mauvaise personne. */
 export const CHOICES: Record<string, [string, number][]> = {
+  stop: [['Vous avez fait monter l’auto-stoppeuse', 1], ['Vous avez laissé l’auto-stoppeuse au bord de la route', 0]],
+  fenetre: [['La nuit, vous avez fait entrer Maud', 1], ['La nuit, vous avez laissé Maud dehors, avec lui', 0]],
   car: [['Vous avez écrit à « Élise » que vous veniez seule', -1], ['Vous avez écrit que des amis savaient où vous étiez', 0]],
   phone: [['Au téléphone, vous avez voulu savoir qui parlait', 1], ['Vous avez raccroché au nez de l’inconnu', 0]],
   maman: [['Votre mère savait où vous étiez', 1], ['Vous n’avez pas dit à votre mère où vous étiez', 0]],
@@ -33,9 +35,9 @@ export const CHOICES: Record<string, [string, number][]> = {
 export const LIEN = 4, PIEGE = 4;
 export function tally(f: Record<string, Flag>) { let lien = 0, piege = 0; const said: string[] = []; for (const [k, o] of Object.entries(CHOICES)) { const v = f['ch_' + k]; if (typeof v !== 'number' || !o[v]) continue; said.push(o[v][0]); if (o[v][1] > 0) lien++; else if (o[v][1] < 0) piege++; } return { lien, piege, said }; }
 /** Détermine la fin à partir de tous les choix de la partie (fonction pure, testée). */
-export type EndingId = 'toutvabien' | 'mareehaute' | 'quarantesept' | 'preuves' | 'signal' | 'demitour';
-export function resolveEnding(f: { openedHerve: boolean; eliseFreed: boolean; tapeBroadcast: boolean; lien: number; piege: number }): EndingId {
+export type EndingId = 'toutvabien' | 'mareehaute' | 'quarantesept' | 'preuves' | 'temoin' | 'signal' | 'demitour';
+export function resolveEnding(f: { openedHerve: boolean; eliseFreed: boolean; tapeBroadcast: boolean; lien: number; piege: number; temoin?: boolean }): EndingId {
   if (f.openedHerve || f.piege >= PIEGE) return 'toutvabien';
-  if (f.eliseFreed) return f.tapeBroadcast && f.lien >= LIEN ? 'signal' : 'preuves';
+  if (f.eliseFreed) return f.tapeBroadcast && f.lien >= LIEN ? 'signal' : f.temoin ? 'temoin' : 'preuves';
   return f.tapeBroadcast ? 'quarantesept' : 'mareehaute';
 }

@@ -18,7 +18,7 @@ async function leave(g: Game) {
   tl.run(async () => { await tl.until(() => { const dt = tl.t - last; last = tl.t; v = damp(v, 12.4, 0.5, dt); z += v * dt; put(); wheel.rotation.z = damp(wheel.rotation.z, 0, 3, dt); return end; }); });
   try {
     await tl.wait(3); g.think('Pas ce soir. Pas toute seule. Je rappellerai Élise demain.'); await tl.wait(4.5); g.msg('elise', 'Vous avez trouvé les clés ?'); await tl.wait(4.5);
-    { const at = z + 95, x = roadX(at) - 4.4; a.spawn(x, terrainHeight(x, at), at, Math.PI); a.look(g.cam.position); tl.run(async () => { await tl.until(() => z > at - 26); g.think('L’auto-stoppeuse. Elle ne lève même plus le pouce.'); await tl.until(() => z > at + 30); a.despawn(); }); }
+    { const at = z + 95, x = roadX(at) - 4.4; a.spawn(x, terrainHeight(x, at), at, Math.PI); a.look(g.cam.position); tl.run(async () => { await tl.until(() => z > at - 26); g.think(st.is('maud') ? 'Maud. Elle me fait signe. Elle, elle reste.' : 'L’auto-stoppeuse. Elle ne lève même plus le pouce.'); if (st.is('maud')) a.wantReach = 1; await tl.until(() => z > at + 30); a.despawn(); }); }
     await g.say('radio2', { fx: 'radio', gain: 0.85 }); await tl.wait(1.5); g.msg('elise', 'Camille ?'); await tl.wait(4); g.dir.spike(55); g.msg('elise', 'Vous roulez dans le mauvais sens.'); au.play('shiver', { bus: 'music', gain: 0.8, delay: 0.6 }); await tl.wait(3.5); g.think('… Comment elle peut savoir ça ?'); await tl.wait(5);
   } finally { eng.stop(3); tyre.stop(3); a.despawn(); }
   await g.black(2.6); end = true; st.set('left'); await endings(g, 'demitour');
