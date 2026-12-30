@@ -8,10 +8,13 @@ import { terrainHeight } from '../world/terrain';
 const L = (g: Game, id: string) => g.say(id, { follow: g.stop.body.bones.head, ref: 3 });
 /** Assise à la place du passager : suit la voiture à chaque image, mains sur les genoux. */
 export function sit(g: Game) {
-  const { tl, stop: a } = g, car = g.it('car'), q = new THREE.Vector3(), put = () => { q.set(0.37, 0, -0.36).applyEuler(car.rotation).add(car.position); a.pos.copy(q); a.yaw = Math.PI + car.rotation.y; };
+  const { tl, stop: a } = g, car = g.it('car'), q = new THREE.Vector3(), put = () => { q.set(0.37, 0, 0.1).applyEuler(car.rotation).add(car.position); a.pos.copy(q); a.yaw = Math.PI + car.rotation.y; a.sync(); a.body.root.updateMatrixWorld(true); }, w = new THREE.Vector3(), F = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), hq = new THREE.Quaternion();
   car.updateMatrixWorld(); a.spawn(car.position.x, car.position.y, car.position.z, Math.PI, 'evenement'); a.look(null); a.wantReach = 0; put(); a.body.lookAt = g.cam.position;
-  a.body.act = (B) => { B.hips.position.y = 0.47; B.hips.rotation.x = -0.12; for (const s of ['L', 'R']) { const m = s === 'L' ? 1 : -1; B['thigh' + s].rotation.set(-1.38, 0, m * 0.07); B['shin' + s].rotation.set(1.05, 0, 0); B['foot' + s].rotation.set(0.25, 0, 0); B['arm' + s].rotation.set(-0.28, 0, m * 0.1); B['fore' + s].rotation.set(-0.85, 0, -m * 0.35); } };
-  tl.run(async () => { await tl.until(() => { if (!a.body.act) return true; put(); a.body.lookAt = Math.sin(tl.t * 0.37) > -0.35 || a.body.talking ? g.cam.position : null; return false; }); });
+  a.body.act = (B) => { B.hips.position.y = 0.47; B.hips.rotation.x = -0.12; for (const s of ['L', 'R']) { const m = s === 'L' ? 1 : -1; B['thigh' + s].rotation.set(-1.38, 0, m * 0.07); B['shin' + s].rotation.set(1.05, 0, 0); B['foot' + s].rotation.set(0.25, 0, 0); }
+    // mains à plat sur les cuisses
+    a.body.root.updateMatrixWorld(true); F.set(Math.sin(a.yaw), 0, Math.cos(a.yaw)); S.set(Math.cos(a.yaw), 0, -Math.sin(a.yaw)); for (const s of ['L', 'R'] as const) { const m = s === 'L' ? 1 : -1; B['thigh' + s].getWorldPosition(w).lerp(B['shin' + s].getWorldPosition(new THREE.Vector3()), 0.62).addScaledVector(Y, 0.115).addScaledVector(S, m * 0.015); const by = F.clone().multiplyScalar(-0.97).addScaledVector(Y, 0.2).addScaledVector(S, m * 0.12).normalize(), bx = Y.clone().multiplyScalar(m).addScaledVector(by, -Y.dot(by) * m).normalize(); hq.setFromRotationMatrix(M.makeBasis(bx, by, bx.clone().cross(by))); a.body.hold(s, w, hq, S.clone().multiplyScalar(m).addScaledVector(Y, -0.8).addScaledVector(F, -0.5), 1); } }; a.body.curl(0.1);
+  g.ride = () => { if (a.body.act) put(); else g.ride = null; };
+  tl.run(async () => { await tl.until(() => { if (!a.body.act) return true; a.body.lookAt = Math.sin(tl.t * 0.37) > -0.35 || a.body.talking ? g.cam.position : null; return false; }); });
 }
 /** Elle monte : portière, noir bref, et la voilà à côté. */
 export async function getIn(g: Game) {

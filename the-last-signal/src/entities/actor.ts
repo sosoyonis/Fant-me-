@@ -26,7 +26,7 @@ export class Actor {
   private nextSearch(speed = this.speed) { const p = this.route.shift(); if (!p) { this.finish(); return; } this.route.push(p); this.goto(p, speed, 'recherche', () => { this.wait = 2.2 + Math.random() * 2.5; }); }
   look(p: THREE.Vector3 | null) { this.face = p; this.body.lookAt = p; }
   private finish() { this.path = []; this.arrived = true; const f = this.after; this.after = null; f?.(); }
-  private sync() { this.body.root.position.copy(this.pos); this.body.root.rotation.y = this.yaw; }
+  sync() { this.body.root.position.copy(this.pos); this.body.root.rotation.y = this.yaw; }
   update(dt: number, cam: THREE.PerspectiveCamera, s: Sense) {
     if (this.state === 'absente') return; let v = 0;
     if (this.path.length && this.pi < this.path.length) {
