@@ -1,4 +1,4 @@
-export const VERSION = '1.4';
+export const VERSION = '1.5';
 // Rangs, arènes (métadonnées), succès et règles de progression, partagés client/serveur
 export const RANKS = [['Bronze', 0, '#c98a5a'], ['Argent', 300, '#cfd9e6'], ['Or', 700, '#ffc93d'], ['Platine', 1200, '#7ff0e0'], ['Diamant', 1800, '#7db4ff'], ['Comète', 2500, '#ff8a4a'], ['Supernova', 3300, '#ff4d7d'], ['Pulsar', 4200, '#b98bff'], ['Rupture', 5200, '#ffffff']];
 export const rankOf = (rp) => { let r = 0; RANKS.forEach((x, i) => { if (rp >= x[1]) r = i; }); return r; };

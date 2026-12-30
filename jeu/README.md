@@ -109,5 +109,5 @@ Chaque joueur envoie ses commandes. Le client prédit puis corrige (rollback, 10
 
 - `client/js/adapt.js` choisit la qualité selon l'appareil, puis suit la durée réelle des images et ajuste (effets, puis définition). Le niveau trouvé est gardé pour la fois suivante. Réglage manuel : Paramètres > Image.
 - Il faut un navigateur avec WebGL 2 et les modules JavaScript ; sinon `client/js/boot.js` affiche un message.
-- Téléphone, tablette, ordinateur, télé (flèches + manette) et Xbox (navigateur Edge + manette). Sur iPhone, « Sur l'écran d'accueil » donne le plein écran.
+- Téléphone, tablette, ordinateur, télé (flèches + manette) et Xbox (navigateur Edge + manette, clavier à l’écran, deux manettes en local, vibration des gâchettes). Sur iPhone, « Sur l’écran d’accueil » donne le plein écran.
 - `/health` renvoie la version et le commit en ligne : pratique pour savoir si Render est à jour.
