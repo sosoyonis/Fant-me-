@@ -11,12 +11,12 @@ interface Job { id: string; day: number; x: number; y: number; z: number; w: num
 const seq = (g: Game, id: string, at: P3, n: number, gap: number, o: { gain?: number; rate?: number } = {}) => { for (let i = 0; i < n; i++) g.au.play(id, { pos: at, delay: i * gap, gain: 0.8, ...o }); };
 /** Elle se lave le visage, relève la tête : dans la glace, quelqu'un se tient derrière elle. Seulement dans la glace. */
 async function washed(g: Game) {
-  const { tl, au } = g, p = g.player, h = g.herve, GX = HX(10.3), fov = g.cam.fov, zoom = (v: number) => { g.cam.fov = v; g.cam.updateProjectionMatrix(); }, face = () => p.look(GX, HY(U + 1.6), HZ(5.09)); g.cut = true; p.frozen = p.lookFrozen = true;
+  const { tl, au } = g, p = g.player, h = g.herve, x0 = p.pos.x, z0 = p.pos.z, GX = HX(10.3), fov = g.cam.fov, zoom = (v: number) => { g.cam.fov = v; g.cam.updateProjectionMatrix(); }, face = () => p.look(GX, HY(U + 1.6), HZ(5.09)); g.cut = true; p.frozen = p.lookFrozen = true;
   try {
     await tl.until(() => g.mode === 'play'); g.ui.fade(1, 0.35); await tl.wait(0.9); p.pos.x = GX; p.pos.z = HZ(5.95); g.wd.toggle('bath', true, true); await tl.wait(0.3); face(); zoom(44); g.ui.fade(0, 1.1); await tl.wait(1.8); g.think('J’ai une tête à faire peur.'); await tl.wait(3.2);
     au.play('drip', { pos: [GX, HY(U + 0.9), HZ(5.3)], gain: 1, rate: 0.7 }); g.caption('Elle ferme les yeux, de l’eau plein le visage'); g.ui.fade(1, 0.25); await tl.wait(1.1); au.still(true); zoom(33); if (h.state === 'absente') { h.body.hood(true); h.body.smile = 1; g.ghost = { body: h.body, x: HX(10.74), z: HZ(6.62) }; } await tl.wait(0.25);
     g.ui.fade(0, 0.05); await tl.wait(0.75); au.play('impact', { gain: 1 }); au.play('shiver', { bus: 'music', gain: 1 }); p.shake = 1.6; g.dir.spike(90); if (g.ghost) { g.ghost.x = HX(10.68); g.ghost.z = HZ(6.3); } await tl.wait(1.1); g.ui.fade(1, 0.02); await tl.wait(0.22);
-  } finally { zoom(fov); g.ghost = null; if (h.state === 'absente') { h.body.hood(false); h.body.smile = 0; } au.still(false); g.ui.fade(0, 0.1); g.cut = false; p.frozen = p.lookFrozen = false; }
+  } finally { zoom(fov); p.pos.x = x0; p.pos.z = z0; g.ghost = null; if (h.state === 'absente') { h.body.hood(false); h.body.smile = 0; } au.still(false); g.ui.fade(0, 0.1); g.cut = false; p.frozen = p.lookFrozen = false; }
   await tl.wait(1.4); g.think('Il n’y a personne. Il était là. Juste derrière moi.');
 }
 const JOBS: Job[] = [

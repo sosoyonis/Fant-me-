@@ -78,6 +78,7 @@ export const VO: Record<string, { who: string; text: string }> = {
   herve_open: { who: 'Hervé Lannic', text: "Ah, voilà. Le courant saute, par ici, quand il pleut. Le local est derrière la maison. Si vous voyez un vieux rôder, ne lui parlez pas, il n'a plus toute sa tête. C'est drôle. Vous ressemblez à quelqu'un que j'ai connu." },
   chase_1: { who: 'Hervé', text: 'CAMILLE ! Cours ! Allez, cours !' },
   chase_2: { who: 'Hervé', text: 'Je connais chaque arbre, ici ! Tu vas tomber, Camille !' },
+  herve_radio: { who: 'Voix sur la radio', text: "Camille... Je vous entends... tourner le bouton. Personne ne viendra." },
   herve_house: { who: 'Hervé', text: "Je sais que vous êtes là. On va discuter. C'est tout." },
   herve_hangar1: { who: 'Hervé', text: "Camille ! Ce n'est pas un endroit pour se promener la nuit." },
   herve_hangar2: { who: 'Hervé', text: 'Elle non plus, elle ne voulait pas écouter.' },

@@ -19,14 +19,15 @@ function common(q: P2[], t: P2[]) { let r = q; for (let i = 0; i < 3 && r.length
 
 /** `vol` : volume de chaque pièce, la plus petite l'emporte (un détail posé sur un mur). */
 export function carve(bufs: CutBuf[], vol: number[]) {
-  const planes = new Map<string, Tri[]>();
+  if (vol.length < 2) return 0;
+  const planes = new Map<number, Tri[]>();
   for (const b of bufs) for (let k = 0; k < b.i.length; k += 3) {
     const o = [b.i[k] * 3, b.i[k + 1] * 3, b.i[k + 2] * 3], P = b.p; const ex = P[o[1]] - P[o[0]], ey = P[o[1] + 1] - P[o[0] + 1], ez = P[o[1] + 2] - P[o[0] + 2], fx = P[o[2]] - P[o[0]], fy = P[o[2] + 1] - P[o[0] + 1], fz = P[o[2] + 2] - P[o[0] + 2];
     let nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx; const l = Math.hypot(nx, ny, nz); if (l < MIN * 2) continue; nx /= l; ny /= l; nz /= l;
     const n = [nx, ny, nz], ax = Math.abs(nx) > Math.abs(ny) && Math.abs(nx) > Math.abs(nz) ? 0 : Math.abs(ny) > Math.abs(nz) ? 1 : 2, U = (ax + 1) % 3, V = (ax + 2) % 3, sg = Math.sign(n[ax]), d = nx * P[o[0]] + ny * P[o[0] + 1] + nz * P[o[0] + 2];
     const q = o.map((v) => [P[v + U], P[v + V]] as P2); if (area(q) < 0) q.reverse(); const us = q.map((v) => v[0]), vs = q.map((v) => v[1]);
     const t: Tri = { b, k, e: b.e[k / 3], d, ax, sg, u0: Math.min(...us), u1: Math.max(...us), v0: Math.min(...vs), v1: Math.max(...vs), q, cut: null };
-    const N = `${Math.round(nx * 60)},${Math.round(ny * 60)},${Math.round(nz * 60)},`, D = Math.round(d / 0.005); for (const h of [D, D + 1]) { const key = N + h, a = planes.get(key); if (a) a.push(t); else planes.set(key, [t]); }
+    const N = ((Math.round(nx * 60) + 60) * 121 + Math.round(ny * 60) + 60) * 121 + Math.round(nz * 60) + 60, D = Math.round(d / 0.005); for (const h of [D, D + 1]) { const key = N * 262144 + h + 131072, a = planes.get(key); if (a) a.push(t); else planes.set(key, [t]); }
   }
   let cuts = 0; const hit = new Set<Tri>();
   for (const L of planes.values()) {

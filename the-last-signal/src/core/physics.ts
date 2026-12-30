@@ -124,12 +124,10 @@ export class Physics {
         const lx = b.c * px - b.s * pz, lz = b.s * px + b.c * pz, ly = oy - b.cy, vx = b.c * dx - b.s * dz, vz = b.s * dx + b.c * dz;
         let t0 = 0, t1 = best;
         if (Math.abs(lx) < b.hx && Math.abs(ly) < b.hy && Math.abs(lz) < b.hz) continue; // origine à l'intérieur
-        const ax = (p: number, v: number, hh: number) => {
-          if (Math.abs(v) < 1e-9) return Math.abs(p) <= hh;
-          let a = (-hh - p) / v, c = (hh - p) / v; if (a > c) { const q = a; a = c; c = q; }
-          if (a > t0) t0 = a; if (c < t1) t1 = c; return t0 <= t1;
-        };
-        if (ax(lx, vx, b.hx) && ax(ly, dy, b.hy) && ax(lz, vz, b.hz) && t0 < best) { best = t0; hit = b; found = true; }
+        if (dy > -1e-9 && dy < 1e-9) { if (ly > b.hy || ly < -b.hy) continue; } else { const q = 1 / dy, a = (-b.hy - ly) * q, c = (b.hy - ly) * q; if (a < c) { if (a > t0) t0 = a; if (c < t1) t1 = c; } else { if (c > t0) t0 = c; if (a < t1) t1 = a; } if (t0 > t1) continue; }
+        if (vx > -1e-9 && vx < 1e-9) { if (lx > b.hx || lx < -b.hx) continue; } else { const q = 1 / vx, a = (-b.hx - lx) * q, c = (b.hx - lx) * q; if (a < c) { if (a > t0) t0 = a; if (c < t1) t1 = c; } else { if (c > t0) t0 = c; if (a < t1) t1 = a; } if (t0 > t1) continue; }
+        if (vz > -1e-9 && vz < 1e-9) { if (lz > b.hz || lz < -b.hz) continue; } else { const q = 1 / vz, a = (-b.hz - lz) * q, c = (b.hz - lz) * q; if (a < c) { if (a > t0) t0 = a; if (c < t1) t1 = c; } else { if (c > t0) t0 = c; if (a < t1) t1 = a; } if (t0 > t1) continue; }
+        if (t0 < best) { best = t0; hit = b; found = true; }
       }
       const t = Math.min(tx, tz); if (t > best) break;
       if (tx < tz) { cx += sx; tx += tdx; } else { cz += sz; tz += tdz; }

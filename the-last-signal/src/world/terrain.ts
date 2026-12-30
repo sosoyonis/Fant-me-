@@ -22,13 +22,16 @@ export const CHASE_LEN = CH[CH.length - 1];
 export function chaseAt(s: number) { s = Math.max(0, Math.min(CHASE_LEN - 1e-3, s)); let i = 0; while (CH[i + 1] <= s) i++; const [ax, az] = PATH_CHASE[i], [bx, bz] = PATH_CHASE[i + 1], t = (s - CH[i]) / (CH[i + 1] - CH[i]); return { x: ax + (bx - ax) * t, z: az + (bz - az) * t, yaw: Math.atan2(bx - ax, bz - az) }; }
 /** Projection sur la sente : distance parcourue et écart. `from` évite de sauter à un autre tronçon. */
 export function chaseNear(x: number, z: number, from = -1) { let s = 0, d = 1e9; for (let i = 0; i < PATH_CHASE.length - 1; i++) { if (from >= 0 && (CH[i + 1] < from - 6 || CH[i] > from + 8)) continue; const [ax, az] = PATH_CHASE[i], [bx, bz] = PATH_CHASE[i + 1], vx = bx - ax, vz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz))), e = Math.hypot(x - ax - vx * t, z - az - vz * t); if (e < d) { d = e; s = CH[i] + (CH[i + 1] - CH[i]) * t; } } return { s, d }; }
-export const chaseDist = (x: number, z: number) => (z > -135 || z < -205 || x < -92 || x > 9 ? 99 : segDist(x, z, PATH_CHASE));
-const segDist = (x: number, z: number, pts: P2[]) => {
-  let d = 1e9;
-  for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], vx = bx - ax, vz = bz - az; const t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz))); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); }
-  return d;
+export const chaseDist = (x: number, z: number) => (z > -135 || z < -205 || x < -92 || x > 9 ? 99 : segDist(x, z, F_CHASE));
+/** Segments mis à plat une fois pour toutes : appelé des millions de fois au chargement. */
+const flat = (pts: P2[]) => { const f = new Float64Array((pts.length - 1) * 5); for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], vx = pts[i + 1][0] - ax, vz = pts[i + 1][1] - az; f.set([ax, az, vx, vz, 1 / (vx * vx + vz * vz)], i * 5); } return f; };
+const segDist = (x: number, z: number, f: Float64Array) => {
+  let d = 1e18;
+  for (let i = 0; i < f.length; i += 5) { const px = x - f[i], pz = z - f[i + 1], vx = f[i + 2], vz = f[i + 3]; let t = (px * vx + pz * vz) * f[i + 4]; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = px - vx * t, ez = pz - vz * t, e = ex * ex + ez * ez; if (e < d) d = e; }
+  return Math.sqrt(d);
 };
-export const pathDist = (x: number, z: number) => Math.min(segDist(x, z, PATH_FOREST), segDist(x, z, PATH_SHORE), segDist(x, z, PATH_SHED));
+const F_FOREST = flat(PATH_FOREST), F_SHORE = flat(PATH_SHORE), F_SHED = flat(PATH_SHED), F_CHASE = flat(PATH_CHASE); let lx = NaN, lz = NaN, ld = 0;
+export const pathDist = (x: number, z: number) => { if (x === lx && z === lz) return ld; lx = x; lz = z; return (ld = Math.min(segDist(x, z, F_FOREST), segDist(x, z, F_SHORE), segDist(x, z, F_SHED))); };
 const rectDist = (x: number, z: number, x0: number, x1: number, z0: number, z1: number) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
 export const inStation = (x: number, z: number) => rectDist(x, z, 27, 59, -9, 15);
 export const inHouse = (x: number, z: number) => rectDist(x, z, -70, -49, -162, -128);
